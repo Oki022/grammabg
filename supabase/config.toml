@@ -1,4 +1,4 @@
-project_id = "kkkooxfzqndzpkwttwtv"
+project_id = "qpfrckcumebcvwljdxfw"
 [functions.fix-text]
 enabled = true
 # Anonymous visitors get a free daily quota, so this endpoint must be reachable

@@ -165,7 +165,6 @@ const Editor = () => {
 
   const { user, isPro } = useAuth();
   const { t, language } = useLanguage();
-  console.log("Editor isPro:", isPro, "user plan:", user?.user_metadata?.plan);
 
  const limitReached = !isPro && !!user && count >= FREE_LIMIT && !docx;
  const remaining = Math.max(0, FREE_LIMIT - count);
@@ -284,7 +283,11 @@ const handleFix = async () => {
                 setLoading(false);
                 return;
               }
-              toast.error(data.error || 'Limit reached.');
+              toast.error(data.error || (
+                res.status === 401 || res.status === 403 ? t.errors.unauthorized
+                : res.status === 429 ? t.errors.limitReached
+                : `${t.errors.generic} (HTTP ${res.status})`
+              ));
               setLoading(false); 
               return;
             }
@@ -366,7 +369,11 @@ const handleFix = async () => {
             return;
           }
           
-          toast.error(data.error || 'Limit reached.'); 
+          toast.error(data.error || (
+            res.status === 401 || res.status === 403 ? t.errors.unauthorized
+            : res.status === 429 ? t.errors.limitReached
+            : `${t.errors.generic} (HTTP ${res.status})`
+          )); 
           setLoading(false); 
           return;
         }

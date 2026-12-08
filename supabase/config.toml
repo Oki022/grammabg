@@ -1,7 +1,10 @@
 project_id = "kkkooxfzqndzpkwttwtv"
 [functions.fix-text]
 enabled = true
-verify_jwt = true
+# Anonymous visitors get a free daily quota, so this endpoint must be reachable
+# without a Supabase session. The function itself distinguishes anonymous from
+# signed-in callers and enforces per-fingerprint and per-IP limits.
+verify_jwt = false
 import_map = "./functions/fix-text/deno.json"
 # Uncomment to specify a custom file path to the entrypoint.
 # Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx

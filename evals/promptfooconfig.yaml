@@ -11,6 +11,12 @@ providers:
 
 # Assertions below run on EVERY test case, in addition to each case's own asserts.
 defaultTest:
+  # Judge model for llm-rubric assertions, pinned explicitly.
+  # Without this, promptfoo picks its own default grader, so the grading
+  # criteria silently change whenever the tool is updated.
+  options:
+    provider: openai:chat:gpt-4o
+
   assert:
     # 1) Output sanity: the model must return plain corrected text, nothing else.
     - type: javascript

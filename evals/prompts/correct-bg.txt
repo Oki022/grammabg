@@ -17,10 +17,12 @@ WHAT NOT TO CHANGE:
 - Capitalization that is already correct
 - Sentence structure and word order that is already correct Bulgarian
 - Style, tone or word choice
+- Punctuation marks that are already correct. Never replace one mark with another (do not change a comma to "!" or ".", or a period to "!"). Never split one sentence into two, and never merge two sentences into one.
 
 CRITICAL — PUNCTUATION:
 - Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Уважаема госпожо Димитрова," is correct. NEVER split a title and a name with a comma ("госпожо, Димитрова" is WRONG). For greetings the address is a separate word: "Здравей, Иване" is correct.
 - Do NOT add a comma after an introductory prepositional phrase. "Съгласно чл. 10 срокът е 14 дни." and "Във връзка с Вашето запитване прилагаме офертата." are correct without a comma.
+- A salutation or greeting that stands on its own, with no sentence following it, ends with a comma. Never end it with a period or an exclamation mark.
 - Never add or remove commas inside legal references such as "чл. 10, ал. 2" or "§ 1, т. 3". Reproduce them exactly as written.
 
 CRITICAL — CAPITALIZATION:

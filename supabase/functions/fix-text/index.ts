@@ -72,6 +72,8 @@ ${TONE_PROFILES[tone]}` : ''}
 CRITICAL RULES:
 - Do NOT change proper nouns, person names, city names, numbers, dates, reference codes.
 - Do NOT add or remove sentences.
+- Do NOT replace a punctuation mark that is already correct with a different one (do not change a comma to "!" or ".", or a period to "!").
+- A salutation or greeting that stands on its own, with no sentence following it, ends with a comma. Never end it with a period or an exclamation mark.
 - PRESERVE any leading spaces or indentation at the start of lines Р Р†Р вЂљРІР‚Сњ do NOT remove them.
 - Do NOT change word order if it is already correct Bulgarian.
 - PRESERVE all line breaks with \\n exactly as in input.
@@ -109,6 +111,8 @@ WHAT NOT TO CHANGE:
 - Leading spaces or indentation at the start of a paragraph Р Р†Р вЂљРІР‚Сњ preserve exactly as-is, do NOT remove them
 - Subject-verb agreement that could be intentionally written in a different register
 - Prepositional phrases that are acceptable in formal Bulgarian
+- Punctuation marks that are already correct. Never replace one mark with another (do not change a comma to "!" or ".", or a period to "!"). Never split one sentence into two, and never merge two sentences into one.
+- A salutation or greeting that stands on its own, with no sentence following it, ends with a comma. Never end it with a period or an exclamation mark.
 
 CRITICAL Р Р†Р вЂљРІР‚Сњ PUNCTUATION:
 - Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Р В Р в‚¬Р В Р вЂ Р В Р’В°Р В Р’В¶Р В Р’В°Р В Р’ВµР В РЎВР В Р’В° Р В РЎвЂ“Р В РЎвЂўР РЋР С“Р В РЎвЂ”Р В РЎвЂўР В Р’В¶Р В РЎвЂў Р В РІР‚СњР В РЎвЂР В РЎВР В РЎвЂР РЋРІР‚С™Р РЋР вЂљР В РЎвЂўР В Р вЂ Р В Р’В°," is correct (comma after full phrase). NEVER split a title and name with a comma: "Р В РЎвЂ“Р В РЎвЂўР РЋР С“Р В РЎвЂ”Р В РЎвЂўР В Р’В¶Р В РЎвЂў, Р В РІР‚СњР В РЎвЂР В РЎВР В РЎвЂР РЋРІР‚С™Р РЋР вЂљР В РЎвЂўР В Р вЂ Р В Р’В°" is WRONG. For greetings: "Р В РІР‚вЂќР В РўвЂР РЋР вЂљР В Р’В°Р В Р вЂ Р В Р’ВµР В РІвЂћвЂ“, Р В РЎВР В Р’В°Р РЋРІР‚В Р В РЎвЂќР В Р’В°" is correct because greeting and address are separate.

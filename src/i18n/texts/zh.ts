@@ -337,6 +337,17 @@ export const zh: Texts = {
   findings: {
     title: "这些也请核对",
     note: "这是通过计算发现的，不是人工智能的判断。我们没有改动这些地方。",
+    edit: {
+      open: "改正",
+      label: "请写出正确内容",
+      right: "校验通过，但仍请与原件核对。",
+      unreadable: "请按原来的格式填写，以便我们检查。",
+      use: "按计算应为：",
+      save: "保存",
+      done: "您已改正",
+      undo: "撤销",
+      limit: "这里只能修改标出的位置。",
+    },
     kinds: {
       iban: { label: "这个 IBAN 有误", hint: "校验码对不上。请与原件核对。" },
       ibanLength: { label: "这个 IBAN 不完整或过长", hint: "应为 {expected} 个字符。" },

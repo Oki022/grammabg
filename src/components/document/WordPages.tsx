@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { isEdit } from "@/lib/document/edits";
 import type { WordFile } from "@/lib/document/docx";
 import { markDelay, PAGE_GAP, type PageViewHandle, type PageViewProps } from "./types";
 
@@ -26,6 +27,9 @@ del[data-off] { display: inline; background: #e9ecea; color: inherit; text-decor
 .original ins[data-change] { display: none; }
 .original del[data-change] { display: inline; background: #fde3e1; box-shadow: 0 1.5px 0 #c9362b; color: inherit; text-decoration: none; }
 [data-finding] { background: #ffe9b0; box-shadow: 0 1.5px 0 #c98a12; }
+/* Written by the user, and still not right. */
+ins[data-change][data-finding] { background: #ffe9b0; box-shadow: 0 1.5px 0 #c98a12; }
+[data-finding][data-can-edit] { cursor: pointer; }
 [data-flash] { animation: flash 1.1s ease-out; }
 @keyframes mark { from { background: #fff; box-shadow: 0 1.5px 0 transparent; } }
 @keyframes flash { 0%, 60% { outline: 3px solid #d99a1c; outline-offset: 4px; } 100% { outline: 3px solid transparent; outline-offset: 4px; } }
@@ -47,6 +51,10 @@ const WordPages = forwardRef<PageViewHandle, PageViewProps & { file: WordFile }>
   const marks = useRef(new Map<number, HTMLElement[]>());
   const select = useRef(props.onSelect);
   select.current = props.onSelect;
+  const selectFinding = useRef(props.onSelectFinding);
+  selectFinding.current = props.onSelectFinding;
+  /** Marks that were already on the page do not appear anew when the user writes in a place. */
+  const seen = useRef(new Set<number>());
   const state = useRef({ reverted, showOriginal, activeId });
   state.current = { reverted, showOriginal, activeId };
 
@@ -93,11 +101,17 @@ const WordPages = forwardRef<PageViewHandle, PageViewProps & { file: WordFile }>
       for (const element of body.querySelectorAll<HTMLElement>('ins, del, [id^="gbg_"], [id^="gbgs_"]')) {
         if (element.id.startsWith("gbgs_")) {
           const index = element.id.slice(5);
-          for (let next = element.nextElementSibling; next && next.id !== `gbge_${index}`; next = next.nextElementSibling) next.setAttribute("data-finding", index);
+          for (let next = element.nextElementSibling; next && next.id !== `gbge_${index}`; next = next.nextElementSibling) {
+            // The bookmark of an edit stands here too, and there is nothing in it to see.
+            if (next.id) continue;
+            next.setAttribute("data-finding", index);
+            next.setAttribute("data-can-edit", "");
+          }
         } else if (element.id) current = Number(element.id.slice(4));
         else if (current >= 0) {
           element.dataset.change = String(current);
-          element.style.animationDelay = markDelay(current);
+          if (seen.current.has(current)) element.style.animation = "none";
+          else element.style.animationDelay = markDelay(isEdit({ id: current }) ? 0 : current);
           marks.current.set(current, [...(marks.current.get(current) ?? []), element]);
         }
       }
@@ -105,6 +119,7 @@ const WordPages = forwardRef<PageViewHandle, PageViewProps & { file: WordFile }>
         if (!elements.some((element) => element.tagName === "INS")) elements.forEach((element) => element.setAttribute("data-alone", ""));
       }
 
+      seen.current = new Set(marks.current.keys());
       const inner = document.createElement("div");
       inner.className = "scaler";
       inner.append(body);
@@ -113,7 +128,9 @@ const WordPages = forwardRef<PageViewHandle, PageViewProps & { file: WordFile }>
         // Links in the document must not lead the user away from the correction.
         if (target.closest("a")) event.preventDefault();
         const mark = target.closest<HTMLElement>("[data-change]");
-        if (mark) select.current(Number(mark.dataset.change), mark);
+        const finding = target.closest<HTMLElement>("[data-finding]");
+        if (finding && (!mark || isEdit({ id: Number(mark.dataset.change) }))) selectFinding.current(Number(finding.dataset.finding), finding);
+        else if (mark) select.current(Number(mark.dataset.change), mark);
       });
       scaler.current = inner;
       const own = document.createElement("style");
@@ -128,7 +145,7 @@ const WordPages = forwardRef<PageViewHandle, PageViewProps & { file: WordFile }>
     return () => { stale = true; };
     // The page is drawn again only for another document or other corrections.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [file, changes]);
+  }, [file, changes, findings]);
 
   useEffect(paint, [reverted, showOriginal, activeId]);
 
@@ -141,9 +158,16 @@ const WordPages = forwardRef<PageViewHandle, PageViewProps & { file: WordFile }>
   useImperativeHandle(ref, () => ({
     showChange: (id) => {
       const elements = marks.current.get(id) ?? [];
-      elements.find((element) => element.offsetParent !== null)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      const element = elements.find((one) => one.offsetParent !== null);
+      element?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return element;
     },
-    showFinding: (index) => flash(scaler.current?.querySelector(`[data-finding="${index}"]`) ?? undefined),
+    showFinding: (index) => {
+      const all = [...(scaler.current?.querySelectorAll<HTMLElement>(`[data-finding="${index}"]`) ?? [])];
+      const element = all.find((one) => one.offsetParent !== null);
+      flash(element);
+      return element;
+    },
   }), []);
 
   return <div ref={host} data-testid="word-pages" className="min-h-[320px] w-full overflow-hidden" />;

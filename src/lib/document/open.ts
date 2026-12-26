@@ -1,7 +1,8 @@
-import { findDocumentChanges, isReadersMistake, type DocumentDiff } from "./changes";
+import { findDocumentChanges, isReadersMistake, type DocumentChange, type DocumentDiff } from "./changes";
 import { PAGE_CHARS } from "@/lib/plans";
 import { checkDocument, type CheckReport } from "./checks";
 import type { WordFile } from "./docx";
+import { applyEdits, toOpened } from "./edits";
 import type { PdfFile } from "./pdf";
 
 export type OpenDocument = { kind: "docx"; file: WordFile } | { kind: "pdf"; file: PdfFile };
@@ -47,8 +48,18 @@ export const findChanges = (doc: OpenDocument, corrected: (string | undefined)[]
   return { changes: clear, skipped: diff.skipped, unclear: changes.length - clear.length };
 };
 
-export const checkOpenDocument = (doc: OpenDocument): CheckReport => {
-  const report = checkDocument(doc.file.blocks, doc.file.tables);
+/** Checks the document as it reads with the user's edits. The places are those of the text as it was opened. */
+export const checkOpenDocument = (doc: OpenDocument, edits: DocumentChange[] = []): CheckReport => {
+  const { blocks, tables } = applyEdits(doc.file.blocks, doc.file.tables, edits);
+  const found = checkDocument(blocks, tables);
+  const report = {
+    ...found,
+    findings: found.findings.map((finding) => {
+      // A table cell is checked without the spaces around it.
+      const start = Math.max(finding.start, blocks[finding.block]?.indexOf(finding.text, finding.start) ?? 0);
+      return toOpened({ ...finding, start, end: start + finding.text.length }, edits);
+    }),
+  };
   if (doc.kind !== "pdf") return report;
   return { ...report, findings: report.findings.filter(({ block, start, end }) => !doc.file.isUnclear(block, start, end)) };
 };

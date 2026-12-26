@@ -337,6 +337,17 @@ export const tr: Texts = {
   findings: {
     title: "Bunlara da bakın",
     note: "Yapay zekâyla değil, hesapla bulundu. Bu yerleri değiştirmedik.",
+    edit: {
+      open: "Düzelt",
+      label: "Doğrusunu yazın",
+      right: "Kontrol tutuyor. Yine de aslıyla karşılaştırın.",
+      unreadable: "Kontrol edebilmemiz için öncekiyle aynı biçimde yazın.",
+      use: "Hesaba göre:",
+      save: "Kaydet",
+      done: "Siz düzelttiniz",
+      undo: "Geri al",
+      limit: "Burada yalnızca işaretli yerleri değiştirebilirsiniz.",
+    },
     kinds: {
       iban: { label: "Bu IBAN yanlış", hint: "Kontrol rakamları tutmuyor. Asıl numarayla karşılaştırın." },
       ibanLength: { label: "Bu IBAN eksik ya da fazla uzun", hint: "{expected} karakter olmalı." },

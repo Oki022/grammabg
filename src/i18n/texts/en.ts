@@ -337,6 +337,17 @@ export const en: Texts = {
   findings: {
     title: "Check this too",
     note: "Found by calculation, not by artificial intelligence. We did not change these places.",
+    edit: {
+      open: "Correct it",
+      label: "Write what is right",
+      right: "The check comes out right. Still compare it with your source.",
+      unreadable: "Write it in the same form as before, so that we can check it.",
+      use: "By calculation:",
+      save: "Save",
+      done: "Corrected by you",
+      undo: "Undo",
+      limit: "Here you can change only the marked places.",
+    },
     kinds: {
       iban: { label: "This IBAN is wrong", hint: "The check digits do not match. Compare it with the original." },
       ibanLength: { label: "This IBAN is incomplete or too long", hint: "It should have {expected} characters." },

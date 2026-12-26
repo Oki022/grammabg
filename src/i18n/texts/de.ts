@@ -337,6 +337,17 @@ export const de: Texts = {
   findings: {
     title: "Prüfen Sie auch das",
     note: "Durch Nachrechnen gefunden, nicht durch künstliche Intelligenz. Wir haben diese Stellen nicht geändert.",
+    edit: {
+      open: "Korrigieren",
+      label: "Schreiben Sie es richtig",
+      right: "Die Prüfung geht auf. Vergleichen Sie trotzdem mit dem Original.",
+      unreadable: "Schreiben Sie es in derselben Form wie vorher, damit wir es prüfen können.",
+      use: "Berechnet:",
+      save: "Speichern",
+      done: "Von Ihnen korrigiert",
+      undo: "Rückgängig",
+      limit: "Hier können Sie nur die markierten Stellen ändern.",
+    },
     kinds: {
       iban: { label: "Diese IBAN ist falsch", hint: "Die Prüfziffern stimmen nicht. Vergleichen Sie sie mit dem Original." },
       ibanLength: { label: "Diese IBAN ist unvollständig oder zu lang", hint: "Sie sollte {expected} Zeichen haben." },

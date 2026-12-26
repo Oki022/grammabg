@@ -10,13 +10,14 @@ export interface PageViewProps {
   activeId: number | null;
   /** A correction was clicked on the page. The card opens beside the element. */
   onSelect: (id: number, element: Element) => void;
+  onSelectFinding: (index: number, element: Element) => void;
   onError: () => void;
 }
 
 /** What the list beside the page can ask from the page. */
 export interface PageViewHandle {
-  showChange: (id: number) => void;
-  showFinding: (index: number) => void;
+  showChange: (id: number) => Element | undefined;
+  showFinding: (index: number) => Element | undefined;
 }
 
 export const PAGE_GAP = 16;

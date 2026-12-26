@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { correctBlocks, LimitError, NetworkError, SignedOutError, type BlocksResult } from "@/lib/corrector";
 import { applyChanges, type DocumentChange } from "@/lib/document/changes";
+import { isEdit, overlaps, placeOf, withEdits, writeAt, type Place } from "@/lib/document/edits";
 import { baseName, checkOpenDocument, countPages, findChanges, type OpenDocument, type OpenDocumentDiff } from "@/lib/document/open";
 import { saveBlob } from "@/lib/files";
 import { saveToHistory } from "@/lib/history";
@@ -15,6 +16,7 @@ import { isKept, keepWord, readKeptWords } from "@/lib/keptWords";
 import { FREE_PAGES, PRO_PAGES, REQUEST_CHARS } from "@/lib/plans";
 import type { Remaining } from "@/lib/usage";
 import { cn } from "@/lib/utils";
+import FindingEditor, { EditedPlaces } from "./FindingEditor";
 import FindingsList from "./FindingsList";
 import PdfPages from "./PdfPages";
 import type { PageViewHandle } from "./types";
@@ -44,15 +46,20 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
   const [showOriginal, setShowOriginal] = useState(false);
   const [selected, setSelected] = useState<{ id: number; element: Element } | null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
+  /** What the user wrote in the marked places. */
+  const [edits, setEdits] = useState<DocumentChange[]>(NO_CHANGES);
+  const [editing, setEditing] = useState<{ place: Place; element: Element } | null>(null);
   const [saving, setSaving] = useState(false);
   const [list, setList] = useState<"changes" | "findings">("changes");
   const pages = useRef<PageViewHandle>(null);
   const panel = useRef<HTMLDivElement>(null);
 
   const { blocks } = doc.file;
-  const report = useMemo(() => checkOpenDocument(doc), [doc]);
+  const report = useMemo(() => checkOpenDocument(doc, edits), [doc, edits]);
   const pageCount = useMemo(() => countPages(blocks), [blocks]);
-  const changes = result?.changes ?? NO_CHANGES;
+  const changes = useMemo(() => withEdits(result?.changes ?? NO_CHANGES, edits).filter((change) => !isEdit(change)), [result, edits]);
+  const shown = useMemo(() => withEdits(changes, edits), [changes, edits]);
+  const rightEdits = edits.filter((edit) => !report.findings.some((finding) => overlaps(finding, edit)));
   const applied = useMemo(() => changes.filter((change) => !reverted.has(change.id)), [changes, reverted]);
   const isTooLong = pageCount > (isPro ? PRO_PAGES : FREE_PAGES);
   const isFixing = progress !== null;
@@ -85,7 +92,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
       if (!answer.complete) toast.warning(d.incomplete, { duration: 8000 });
       if (!sample) {
         const text = (parts: string[]) => parts.filter((part) => part.trim()).join("\n");
-        saveToHistory({ title: name, original: text(blocks), corrected: text(applyChanges(blocks, diff.changes)) }, user?.id);
+        saveToHistory({ title: name, original: text(blocks), corrected: text(applyChanges(blocks, withEdits(diff.changes, edits))) }, user?.id);
       }
     } catch (error) {
       if (error instanceof LimitError) onLimit(error.reason);
@@ -109,22 +116,24 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
   };
 
   const explain = (change: DocumentChange) => {
+    if (isEdit(change)) return t.findings.edit.done;
     const kind = t.editor.kinds[change.kind];
     return `${kind.label}. ${kind.rule}`;
   };
 
   const save = async (kind: "clean" | "tracked" | "marked" | "text") => {
     setSaving(true);
+    const written = withEdits(applied, edits);
     try {
       const file = `${baseName(name)} (${kind === "tracked" || kind === "marked" ? d.suffixMarked : d.suffixClean})`;
       if (doc.kind === "docx") {
         const mode = kind === "tracked" ? "tracked" : "clean";
-        saveBlob(await doc.file.build(applied, mode, { explain }), `${file}.docx`);
+        saveBlob(await doc.file.build(written, mode, { explain }), `${file}.docx`);
       } else if (kind === "marked") {
-        saveBlob(await doc.file.build(applied, explain), `${file}.pdf`);
+        saveBlob(await doc.file.build(written, explain), `${file}.pdf`);
       } else {
         const { createDocx, DOCX_MIME } = await import("@/lib/document/docx");
-        saveBlob(new Blob([(await createDocx(applyChanges(blocks, applied))) as BlobPart], { type: DOCX_MIME }), `${file}.docx`);
+        saveBlob(new Blob([(await createDocx(applyChanges(blocks, written))) as BlobPart], { type: DOCX_MIME }), `${file}.docx`);
       }
     } catch {
       toast.error(t.editor.errors.download);
@@ -133,7 +142,16 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
     }
   };
 
+  const openPlace = (place: Place, element: Element | undefined) => {
+    if (!element || isFixing) return;
+    closeCard();
+    setEditing({ place: placeOf(place, edits), element });
+  };
+  const openFinding = (index: number, element: Element | undefined) => openPlace(report.findings[index], element);
+
   const select = (id: number, element: Element) => {
+    const edit = edits.find((one) => one.id === id);
+    if (edit) return openPlace(edit, element);
     setSelected({ id, element });
     setActiveId(id);
   };
@@ -144,15 +162,16 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
 
   const view = {
     ref: pages,
-    changes,
+    changes: shown,
     reverted,
     findings: report.findings,
     showOriginal,
     activeId,
     onSelect: select,
+    onSelectFinding: openFinding,
     onError: () => toast.error(t.editor.errors[doc.kind]),
   };
-  const hasBoth = changes.length > 0 && report.findings.length > 0;
+  const hasBoth = changes.length > 0 && report.findings.length + edits.length > 0;
   const selectedChange = selected && changes.find((change) => change.id === selected.id);
   const { ibans, ids, dates, amounts } = report.checked;
   const checkedNumbers = [[d.checkedIbans, ibans], [d.checkedIds, ids], [d.checkedDates, dates], [d.checkedAmounts, amounts]]
@@ -232,7 +251,10 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
                 ))}
               </div>
             )}
-            {(!hasBoth || list === "findings") && <FindingsList findings={report.findings} onShow={(index) => pages.current?.showFinding(index)} />}
+            {(!hasBoth || list === "findings") && <>
+              <FindingsList canEdit findings={report.findings} onShow={(index) => { setShowOriginal(false); openFinding(index, pages.current?.showFinding(index)); }} />
+              <EditedPlaces edits={rightEdits} onOpen={(edit) => { setShowOriginal(false); openPlace(edit, pages.current?.showChange(edit.id)); }} />
+            </>}
             {!report.findings.length && checkedNumbers && (
               <p className="flex gap-2 text-sm text-muted-foreground">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /> {checkedNumbers}. {d.checkedOk}
@@ -284,7 +306,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
                 {isFixing && <Loader2 className="animate-spin" />}
                 {isFixing ? `${Math.round(progress * 100)}%` : isTooLong ? d.fixFirst.replace("{n}", String(isPro ? PRO_PAGES : FREE_PAGES)) : d.fix}
               </Button>
-            ) : changes.length > 0 && (
+            ) : shown.length > 0 && (
               <>
                 <Button variant="emerald" size="lg" className="w-full text-[15px]" disabled={saving} onClick={() => save(doc.kind === "docx" ? "clean" : "marked")}>
                   <Download /> {doc.kind === "docx" ? d.saveWord : d.savePdf}
@@ -295,12 +317,31 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
                 <p className="text-xs text-muted-foreground">{doc.kind === "docx" ? d.trackedHint : d.pdfHint}</p>
               </>
             )}
+            {!result && edits.length > 0 && !isFixing && (
+              <Button variant="outline" size="lg" className="w-full text-[15px]" disabled={saving} onClick={() => save(doc.kind === "docx" ? "clean" : "marked")}>
+                <Download /> {doc.kind === "docx" ? d.saveWord : d.savePdf}
+              </Button>
+            )}
             {!result && isTooLong && !isPro && (
               <Button variant="outline" size="lg" className="w-full text-[15px]" onClick={() => onLimit("long")}>{d.fixAll}</Button>
             )}
           </div>
         </aside>
       </div>
+
+      <Popover open={!!editing} onOpenChange={(open) => !open && setEditing(null)}>
+        {editing && <PopoverAnchor virtualRef={{ current: editing.element }} />}
+        <PopoverContent align="start" sideOffset={10} collisionPadding={16} className="w-80 max-w-[calc(100vw-2rem)] rounded-xl p-4" lang={language}>
+          {editing && (
+            <FindingEditor
+              doc={doc}
+              place={editing.place}
+              edits={edits}
+              onSave={(text) => { setEdits(writeAt(blocks, editing.place, text, edits)); setEditing(null); }}
+            />
+          )}
+        </PopoverContent>
+      </Popover>
 
       <Popover open={!!selectedChange} onOpenChange={(open) => !open && closeCard()}>
         {selected && <PopoverAnchor virtualRef={{ current: selected.element }} />}

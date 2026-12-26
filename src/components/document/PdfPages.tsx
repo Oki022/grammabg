@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { isEdit } from "@/lib/document/edits";
 import type { PdfFile, PdfNote } from "@/lib/document/pdf";
 import { cn } from "@/lib/utils";
 import { markDelay, PAGE_GAP, type PageViewHandle, type PageViewProps } from "./types";
@@ -17,12 +18,17 @@ const PdfPages = forwardRef<PageViewHandle, PageViewProps & { file: PdfFile }>((
   }, []);
 
   useImperativeHandle(ref, () => ({
-    showChange: (id) => host.current?.querySelector(`[data-change="${id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    showChange: (id) => {
+      const element = host.current?.querySelector(`[data-change="${id}"]`) ?? undefined;
+      element?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return element;
+    },
     showFinding: (index) => {
-      const element = host.current?.querySelector(`[data-finding="${index}"]`);
+      const element = host.current?.querySelector(`[data-finding="${index}"]`) ?? undefined;
       element?.scrollIntoView({ behavior: "smooth", block: "center" });
       element?.classList.remove("finding-flash");
       requestAnimationFrame(() => element?.classList.add("finding-flash"));
+      return element;
     },
   }), []);
 
@@ -57,7 +63,7 @@ interface PageProps extends PageViewProps {
   findingBoxes: ReturnType<PdfFile["boxes"]>[];
 }
 
-const Page = ({ file, page, width, height, scale, notes, findingBoxes, reverted, showOriginal, activeId, onSelect, onError }: PageProps) => {
+const Page = ({ findings, file, page, width, height, scale, notes, findingBoxes, reverted, showOriginal, activeId, onSelect, onSelectFinding, onError }: PageProps) => {
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [toView, setToView] = useState<((x: number, y: number) => [number, number]) | null>(null);
@@ -93,8 +99,12 @@ const Page = ({ file, page, width, height, scale, notes, findingBoxes, reverted,
     >
       <canvas ref={canvas} className="h-full w-full" />
       {toView && findingBoxes.map((boxes, index) => boxes.filter((box) => box.page === page).map((box, k) => (
-        <span
+        <button
           key={`f${index}-${k}`}
+          type="button"
+          tabIndex={-1}
+          aria-label={findings[index].text}
+          onClick={(ev) => onSelectFinding(index, ev.currentTarget)}
           data-finding={index}
           className="absolute rounded-sm bg-[#f5b93a]/35 ring-1 ring-[#c98a12]"
           style={{ ...at(box.x, box.y + box.size * 0.85), width: box.width * scale, height: box.size * 1.12 * scale }}
@@ -103,7 +113,7 @@ const Page = ({ file, page, width, height, scale, notes, findingBoxes, reverted,
       {toView && notes.map((note) => {
         const isOff = reverted.has(note.id);
         const isActive = activeId === note.id;
-        const animation = { animationDelay: markDelay(note.id) };
+        const animation = { animationDelay: markDelay(isEdit(note) ? 0 : note.id) };
         return (
           <span key={note.id}>
             {note.boxes.filter((box) => box.page === page).map((box, k) => (

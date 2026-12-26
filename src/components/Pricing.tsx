@@ -27,7 +27,6 @@ const Pricing = () => {
   const goToEditor = () => {
     if (window.location.pathname !== "/") navigate("/");
     window.scrollTo({ top: 0, behavior: "smooth" });
-    document.getElementById("source")?.focus({ preventScroll: true });
   };
 
   const checkout = async () => {
@@ -42,7 +41,7 @@ const Pricing = () => {
       const response = await fetch(CHECKOUT_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({ priceId: PRICES[period].priceId, userId: session.user.id }),
+        body: JSON.stringify({ period }),
       });
       const { url } = await response.json();
       if (!url) throw new Error("No checkout url");

@@ -222,6 +222,24 @@
     }
   }
 
+  /* Marks and notes on the pages of a PDF */
+  .pdf-mark {
+    animation: mark-appear 0.35s ease-out backwards;
+  }
+  .finding-flash {
+    animation: finding-flash 0.5s ease-in-out 3;
+  }
+  @keyframes mark-appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes finding-flash {
+    50% {
+      box-shadow: 0 0 0 5px rgb(217 154 28 / 0.55);
+    }
+  }
+
   /* The whole picture is the slider; the visible handle is drawn above it */
   .compare-range {
     appearance: none;

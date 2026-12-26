@@ -8,7 +8,7 @@ test('homepage loads correctly', async ({ page }) => {
   await expect(page).toHaveTitle(/GRAMMABG/i, { timeout: 15000 });
 
   // Hero başlık görünüyor mu
-  await expect(page.getByText('Безупречен български')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('heading', { name: 'Вашият документ, без грешките.' })).toBeVisible({ timeout: 10000 });
 
   // Editor bölümü görünüyor mu
   await expect(page.locator('#editor')).toBeVisible({ timeout: 10000 });
@@ -18,7 +18,8 @@ test('homepage loads correctly', async ({ page }) => {
 test('text fix works for anonymous user', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
 
-  // Textarea'ya metin gir
+  // Metin sekmesine geç ve metin gir
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
   const textarea = page.locator('textarea').first();
   await expect(textarea).toBeVisible({ timeout: 10000 });
   await textarea.fill('Здравей свят това е тест.');
@@ -32,7 +33,16 @@ test('text fix works for anonymous user', async ({ page }) => {
   await expect(page.getByTestId('result')).toContainText(/тест/i, { timeout: 30000 });
 });
 
-// ── TEST 3: Pricing sayfası doğru mu? ─────────────────────────────────────
+// ── TEST 3: Örnek belge açılıp düzeltiliyor mu? (sunucuya gitmez, hak harcamaz) ──
+test('sample document opens and shows corrections', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Виж примерен документ' }).first().click();
+  await page.getByRole('button', { name: 'Поправи документа' }).first().click();
+  await expect(page.getByTestId('change').first()).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole('button', { name: 'Изтегли Word файла' })).toBeVisible();
+});
+
+// ── TEST 4: Pricing sayfası doğru mu? ─────────────────────────────────────
 test('pricing section shows correct plans', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   
@@ -46,12 +56,12 @@ test('pricing section shows correct plans', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Pro план', exact: true })).toBeVisible({ timeout: 10000 });
 
   // Fiyatlar doğru mu
-  await expect(page.locator('#pricing').getByText(/7,90\s€/)).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('#pricing').getByText(/2,99\s€/)).toBeVisible({ timeout: 10000 });
   await page.getByRole('button', { name: 'Годишно' }).click();
-  await expect(page.locator('#pricing').getByText(/69,99\s€/)).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('#pricing').getByText(/19,99\s€/)).toBeVisible({ timeout: 10000 });
 });
 
-// ── TEST 4: Login sayfası çalışıyor mu? ───────────────────────────────────
+// ── TEST 5: Login sayfası çalışıyor mu? ───────────────────────────────────
 test('login page renders correctly', async ({ page }) => {
   await page.goto('/login', { waitUntil: 'networkidle' });
 

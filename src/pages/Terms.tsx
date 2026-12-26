@@ -16,14 +16,14 @@ const content: Record<"bg" | "en", {
   bg: {
     title: "Условия за",
     titleAccent: "ползване",
-    updated: "Последна актуализация: 17 октомври 2026 г.",
+    updated: "Последна актуализация: 26 декември 2026 г.",
     intro:
       "Настоящите условия уреждат използването на услугата GrammaBG, достъпна на адрес grammabg.com. Чрез създаване на акаунт или използване на услугата вие се съгласявате с тях. Ако не приемате тези условия, моля не използвайте услугата.",
     sections: [
       {
         h: "1. Описание на услугата",
         p: [
-          "GrammaBG е онлайн инструмент за езикова корекция на български текстове и документи. Услугата коригира правопис, граматика, пунктуация и стил, като запазва оригиналното форматиране на Word (.docx) и PDF документите.",
+          "GrammaBG е онлайн инструмент за езикова корекция на български текстове и документи. Услугата коригира правопис, граматика и пунктуация. В Word (.docx) файловете оформлението се запазва. В PDF файловете поправките се изписват върху страниците.",
           "Корекцията се извършва автоматично чрез езикови модели. Резултатът е помощно средство и не замества професионална редакторска или юридическа проверка, когато такава е необходима.",
         ],
       },
@@ -39,10 +39,10 @@ const content: Record<"bg" | "en", {
       {
         h: "3. Планове и лимити",
         p: [
-          "Безплатен план: 5 текстови корекции и 1 поправка на Word файл на ден. Лимитът се нулира на всеки 24 часа.",
-          "Pro план: 200 текстови корекции, 50 поправки на Word файлове и 15 PDF експорта на месец, както и достъп до историята на корекциите.",
+          "Безплатен план: 10 проверки на ден, всяка до 10 страници. Една страница е 1800 знака. Новите проверки идват в полунощ българско време.",
+          "Pro план: без дневен лимит, до 100 страници на файл, до 20 файла наведнъж и общо до 1000 страници на календарен месец.",
           "Годишен Pro план: същите месечни лимити при годишно плащане на намалена цена.",
-          "Неизползваните корекции не се прехвърлят към следващия период. При изчерпване на лимита можете да изчакате следващия период или да закупите допълнителни кредити, когато такива се предлагат.",
+          "Неизползваните проверки и страници не се прехвърлят към следващия период.",
           "Запазваме си правото да коригираме лимитите на плановете, като уведомяваме потребителите предварително.",
         ],
       },
@@ -128,14 +128,14 @@ const content: Record<"bg" | "en", {
   en: {
     title: "Terms of",
     titleAccent: "Service",
-    updated: "Last updated: 17 October 2026",
+    updated: "Last updated: 26 December 2026",
     intro:
       "These terms govern your use of the GrammaBG service available at grammabg.com. By creating an account or using the service you agree to them. If you do not accept these terms, please do not use the service.",
     sections: [
       {
         h: "1. Description of the service",
         p: [
-          "GrammaBG is an online tool for correcting Bulgarian text and documents. The service corrects spelling, grammar, punctuation and style while preserving the original formatting of Word (.docx) and PDF documents.",
+          "GrammaBG is an online tool for correcting Bulgarian text and documents. The service corrects spelling, grammar and punctuation. Word (.docx) files keep their layout. In PDF files the corrections are written on the pages.",
           "Corrections are produced automatically by language models. The result is an aid and does not replace professional editorial or legal review where such review is required.",
         ],
       },
@@ -151,10 +151,10 @@ const content: Record<"bg" | "en", {
       {
         h: "3. Plans and limits",
         p: [
-          "Free plan: 5 text corrections and 1 Word file fix per day. The limit resets every 24 hours.",
-          "Pro plan: 200 text corrections, 50 Word file fixes and 15 PDF exports per month, plus access to correction history.",
+          "Free plan: 10 checks a day, up to 10 pages each. One page is 1800 characters. New checks come at midnight Bulgarian time.",
+          "Pro plan: no daily limit, up to 100 pages per file, up to 20 files at once and up to 1000 pages in total per calendar month.",
           "Yearly Pro plan: the same monthly limits, paid annually at a reduced price.",
-          "Unused corrections do not carry over to the next period. When a limit is reached you may wait for the next period or purchase additional credits where offered.",
+          "Unused checks and pages do not carry over to the next period.",
           "We reserve the right to adjust plan limits, giving users advance notice.",
         ],
       },

@@ -1,11 +1,19 @@
-/** Prices and limits in one place. The price ids must match what Stripe charges. */
+import { PAGE_CHARS } from "@/lib/document/open";
+
+/** Prices and limits in one place. The same numbers stand in the server functions, which decide. */
 export const PRICES = {
-  monthly: { amount: 7.9, priceId: "price_1TXyw6H7gfnEgeld5CKh7qaq" },
-  yearly: { amount: 69.99, priceId: "price_1TXywmH7gfnEgeldS7AL13om" },
+  monthly: { amount: 2.99 },
+  yearly: { amount: 19.99 },
 } as const;
 
-export const FREE_TEXTS_PER_DAY = 5;
-export const FREE_WORD_FILES_PER_DAY = 1;
+export const FREE_CHECKS_PER_DAY = 10;
+export const FREE_PAGES = 10;
+export const PRO_PAGES = 100;
+export const PRO_PAGES_PER_MONTH = 1000;
+export const PRO_FILES_AT_ONCE = 20;
+
+/** The server takes this much text in one request. A longer document is sent in parts. */
+export const REQUEST_CHARS = FREE_PAGES * PAGE_CHARS;
 
 export const formatPrice = (amount: number, language: "bg" | "en") =>
   new Intl.NumberFormat(language === "bg" ? "bg-BG" : "en-IE", {

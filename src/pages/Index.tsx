@@ -23,18 +23,13 @@ const Index = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const uploadFile = () => {
-    document.getElementById("editor")?.scrollIntoView({ behavior: "smooth" });
-    document.getElementById("file-input")?.click();
-  };
-
   return (
     <div className="page-glow min-h-screen">
       <Header />
       <main>
         <Hero />
         <Editor />
-        <DocumentCompare onUpload={uploadFile} />
+        <DocumentCompare onSample={() => window.dispatchEvent(new Event("grammabg:sample"))} />
         <Pricing />
         <FAQ />
       </main>

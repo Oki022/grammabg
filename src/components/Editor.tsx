@@ -1,27 +1,33 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import {
-  Check, ChevronDown, ClipboardPaste, Copy, Download, FileText, History, Loader2, Lock, Upload, X,
-} from "lucide-react";
+import { Check, ClipboardPaste, Copy, Download, FileText, History, Loader2, Type, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import HistoryDrawer from "@/components/HistoryDrawer";
+import DropZone from "@/components/document/DropZone";
+import FindingsList from "@/components/document/FindingsList";
 import CorrectedText from "@/components/editor/CorrectedText";
 import LimitDialog, { type LimitKind } from "@/components/editor/LimitDialog";
 import SourceField from "@/components/editor/SourceField";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { supabase } from "@/integrations/supabase/client";
-import { getFingerprint, readQuota, saveQuota } from "@/lib/anonymousQuota";
-import { readDocx, readPdf, saveDocx, savePdf, saveTxt, ScannedPdfError, toBase64 } from "@/lib/files";
-import { FREE_TEXTS_PER_DAY } from "@/lib/plans";
-import { composeText, diffTexts } from "@/lib/textDiff";
+import { correctBlocks, correctText, LimitError, NetworkError, SignedOutError } from "@/lib/corrector";
+import { touchesData } from "@/lib/document/changes";
+import { checkDocument } from "@/lib/document/checks";
+import { kindOf, openDocument, type OpenDocument } from "@/lib/document/open";
+import { savePdf, saveTxt } from "@/lib/files";
+import { saveToHistory } from "@/lib/history";
+import { isKept, keepWord, readKeptWords } from "@/lib/keptWords";
+import { PRO_FILES_AT_ONCE, REQUEST_CHARS } from "@/lib/plans";
+import { composeText, diffTexts, type Change } from "@/lib/textDiff";
+import { useChecks } from "@/lib/usage";
 import { cn } from "@/lib/utils";
 
-const FIX_TEXT_URL = "https://qpfrckcumebcvwljdxfw.supabase.co/functions/v1/fix-text";
+const DocumentWorkspace = lazy(() => import("@/components/document/DocumentWorkspace"));
+const BatchWorkspace = lazy(() => import("@/components/document/BatchWorkspace"));
+
 const DRAFT_KEY = "grammabg-draft";
+const MODE_KEY = "grammabg-mode";
 
 /** A real answer of the corrector, kept here so that trying it costs the visitor nothing. */
 const EXAMPLE = {
@@ -29,25 +35,24 @@ const EXAMPLE = {
   output: "Здравейте, изпращам договора, който обсъдихме. Срокът за подписване е петък. Не знам дали ще мога по-рано.",
 };
 
-const TONES = ["Standard", "Formal", "Friendly", "Academic"] as const;
-type Tone = (typeof TONES)[number];
-const toneKey = (tone: Tone) => tone.toLowerCase() as Lowercase<Tone>;
-
-interface LoadedFile {
-  file: File;
-  kind: "docx" | "pdf";
-}
+type Mode = "text" | "document";
 
 interface Result {
   /** The text that was sent. The marks on the left are shown only while it is unchanged. */
   source: string;
   output: string;
-  tone: Tone;
   isExample?: boolean;
-  docx?: { base64: string; name: string };
 }
 
-const exampleResult: Result = { ...EXAMPLE, tone: "Standard", isExample: true };
+interface Opened {
+  /** A new number for every opened file, so that nothing of the previous one stays on the screen. */
+  id: number;
+  document: OpenDocument;
+  name: string;
+  sample?: string[];
+}
+
+const exampleResult: Result = { ...EXAMPLE, isExample: true };
 
 const readDraft = () => {
   const shared = new URLSearchParams(window.location.search).get("text");
@@ -56,31 +61,38 @@ const readDraft = () => {
 
 const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 
+/** Numbers and links come back as the user wrote them, whatever the corrector answered. */
+const protectData = (source: string, output: string) => {
+  const { changes, corrected, rewritten } = diffTexts(source, output);
+  const unsafe = changes.filter(touchesData);
+  return rewritten || !unsafe.length ? output : composeText(corrected, new Set(unsafe.map((change) => change.id)));
+};
+
 const Editor = () => {
   const { user, isPro } = useAuth();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const e = t.editor;
+  const { checks, update: updateChecks } = useChecks();
 
   const [input, setInput] = useState(readDraft);
-  const [loaded, setLoaded] = useState<LoadedFile | null>(null);
-  const [tone, setTone] = useState<Tone>("Standard");
+  // Whoever came to correct text last time finds the text field again.
+  const [mode, setMode] = useState<Mode>(() => (input || localStorage.getItem(MODE_KEY) === "text" ? "text" : "document"));
   const [result, setResult] = useState<Result>(exampleResult);
   const [reverted, setReverted] = useState<ReadonlySet<number>>(new Set());
   const [activeId, setActiveId] = useState<number | null>(null);
   /** Counts the results, so that the marks appear again for every new one. */
   const [run, setRun] = useState(0);
-
   const [fixing, setFixing] = useState(false);
-  const [reading, setReading] = useState(false);
-  const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const [quota, setQuota] = useState(readQuota);
-  const [usedToday, setUsedToday] = useState(0);
-  const [wordUsed, setWordUsed] = useState(false);
-  const [dialog, setDialog] = useState<LimitKind | null>(null);
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const openedCount = useRef(0);
+  const [batch, setBatch] = useState<File[] | null>(null);
+  const [opening, setOpening] = useState(false);
+  const [dragging, setDragging] = useState(false);
+
+  const [limit, setLimit] = useState<LimitKind | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [history, setHistory] = useState<any[]>([]);
 
   const fileInput = useRef<HTMLInputElement>(null);
   const sourceField = useRef<HTMLTextAreaElement>(null);
@@ -88,36 +100,47 @@ const Editor = () => {
 
   const diff = useMemo(() => diffTexts(result.source, result.output), [result.source, result.output]);
   const finalText = useMemo(() => composeText(diff.corrected, reverted), [diff, reverted]);
+  const findings = useMemo(() => checkDocument(input.split("\n")).findings, [input]);
 
-  const isUnchanged = input === result.source && tone === result.tone;
-  const showsExampleOnly = !!result.isExample && input !== result.source;
+  const isUnchanged = input === result.source;
+  const showsExampleOnly = !!result.isExample && !isUnchanged;
   const hasInput = !!input.trim();
-  const checksLeft = user ? Math.max(0, FREE_TEXTS_PER_DAY - usedToday) : quota.text;
-  const outOfTexts = !isPro && !!user && checksLeft === 0 && loaded?.kind !== "docx";
+  const isDone = hasInput && isUnchanged;
+
+  useEffect(() => { sessionStorage.setItem(DRAFT_KEY, input); }, [input]);
+  useEffect(() => { localStorage.setItem(MODE_KEY, mode); }, [mode]);
+
+  // Text or a file can be pasted anywhere on the page while nothing is open.
+  useEffect(() => {
+    if (mode !== "document" || opened || batch) return;
+    const onPaste = (event: ClipboardEvent) => {
+      if ((event.target as Element).closest?.("input, textarea")) return;
+      if (event.clipboardData?.files.length) { openFiles(event.clipboardData.files); return; }
+      const text = event.clipboardData?.getData("text/plain");
+      if (!text?.trim()) return;
+      setMode("text");
+      setInput(text.replace(/\r\n/g, "\n"));
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  });
 
   useEffect(() => {
-    sessionStorage.setItem(DRAFT_KEY, loaded ? "" : input);
-  }, [input, loaded]);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("payment") === "success") toast.success(e.creditsAdded, { duration: 5000 });
-    if (params.has("payment") || params.has("text")) {
+    if (new URLSearchParams(window.location.search).has("text")) {
       window.history.replaceState({}, "", window.location.pathname + window.location.hash);
     }
+    // The sections further down open the sample from here.
+    const openFromPage = () => openSample();
+    window.addEventListener("grammabg:sample", openFromPage);
+    return () => window.removeEventListener("grammabg:sample", openFromPage);
     // Runs once: it only reads the address the page was opened with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    setWordUsed(false);
-    if (!user) return;
-    supabase.from("user_credits" as any).select("credits").eq("user_id", user.id).single()
-      .then(({ data }: any) => { if (data) setUsedToday(FREE_TEXTS_PER_DAY - data.credits); });
-  }, [user, isPro]);
-
   const show = (next: Result) => {
-    setReverted(new Set());
+    const kept = readKeptWords();
+    const { changes } = diffTexts(next.source, next.output);
+    setReverted(new Set(changes.filter((change) => isKept(kept, change.original)).map((change) => change.id)));
     setActiveId(null);
     setResult(next);
     setRun((n) => n + 1);
@@ -130,113 +153,107 @@ const Editor = () => {
 
   const clear = () => {
     setInput("");
-    setLoaded(null);
     show(exampleResult);
     sourceField.current?.focus();
   };
 
   const tryExample = () => {
-    setLoaded(null);
-    setTone("Standard");
     setInput(EXAMPLE.source);
-    show({ ...exampleResult });
+    show(exampleResult);
   };
 
   const paste = async () => {
     try {
       const text = await navigator.clipboard.readText();
       if (text) setInput(text);
-      sourceField.current?.focus();
     } catch {
       toast.error(e.errors.paste);
-      sourceField.current?.focus();
     }
+    sourceField.current?.focus();
   };
 
-  const openFile = async (file: File | undefined) => {
-    if (!file) return;
-    const name = file.name.toLowerCase();
-    const kind = name.endsWith(".docx") ? "docx" : name.endsWith(".pdf") ? "pdf" : null;
-    if (!kind) { toast.error(e.errors.type); return; }
-    if (kind === "pdf" && !isPro) { setDialog("pdf"); return; }
-    if (kind === "docx" && !isPro && (user ? wordUsed : quota.word === 0)) { setDialog(user ? "word" : "anonWord"); return; }
+  const openFiles = async (list: FileList | null | undefined) => {
+    const files = Array.from(list ?? []);
+    if (!files.length || opening) return;
+    if (files.length === 1 && /\.txt$/i.test(files[0].name)) {
+      setMode("text");
+      setInput((await files[0].text()).replace(/\r\n/g, "\n"));
+      return;
+    }
+    if (files.some((file) => !kindOf(file))) { toast.error(e.errors.type); return; }
+    if (files.length > 1) {
+      if (!isPro) { setLimit("batch"); return; }
+      if (files.length > PRO_FILES_AT_ONCE) { toast.error(t.doc.batchMax.replace("{n}", String(PRO_FILES_AT_ONCE))); return; }
+      setMode("document");
+      setOpened(null);
+      setBatch(files);
+      return;
+    }
 
-    setReading(true);
+    const [file] = files;
+    setMode("document");
+    setOpening(true);
     try {
-      const text = kind === "docx" ? await readDocx(file) : await readPdf(file);
-      setLoaded({ file, kind });
-      setTone("Standard");
-      setInput(text);
-      show(exampleResult);
+      const document = await openDocument(file);
+      if (!document.file.blocks.some((text) => text.trim())) throw new Error("Empty document");
+      setBatch(null);
+      setOpened({ id: ++openedCount.current, document, name: file.name });
     } catch (error) {
-      toast.error(error instanceof ScannedPdfError ? e.errors.scanned : e.errors[kind]);
+      const { ScannedPdfError } = await import("@/lib/document/pdf");
+      toast.error(error instanceof ScannedPdfError ? e.errors.scanned : e.errors[kindOf(file)!]);
     } finally {
-      setReading(false);
+      setOpening(false);
     }
   };
 
-  const showLimit = (reason: string | undefined, resetAt: string | undefined) => {
-    if (reason === "text_limit_buy_more") setDialog("textCredits");
-    else if (reason === "word_limit_buy_more") setDialog("wordCredits");
-    else if (reason === "pdf_limit_buy_more") setDialog("pdfCredits");
-    else if (reason === "pdf_pro_only") setDialog("pdf");
-    else if (reason === "daily_word_limit") { setWordUsed(true); setDialog("word"); }
-    else if (user) { setUsedToday(FREE_TEXTS_PER_DAY); setDialog("text"); }
-    else {
-      setQuota(saveQuota(reason?.includes("word") ? { ...quota, word: 0, resetAt } : { ...quota, text: 0, resetAt }));
-      setDialog(reason?.includes("word") ? "anonWord" : "anon");
+  const openSample = async () => {
+    setMode("document");
+    setOpening(true);
+    document.getElementById("editor")?.scrollIntoView({ behavior: "smooth" });
+    try {
+      const [{ default: sample }, response] = await Promise.all([import("@/assets/sample/corrected.json"), fetch("/primer.docx")]);
+      const name = `${t.doc.sampleName}.docx`;
+      setBatch(null);
+      const document = await openDocument(new File([await response.arrayBuffer()], name));
+      setOpened({ id: ++openedCount.current, document, name, sample });
+    } catch {
+      toast.error(t.errors.network);
+    } finally {
+      setOpening(false);
     }
+  };
+
+  const showLimit = (reason: string) => {
+    if (reason === "long" || reason === "batch" || reason === "monthly") setLimit(reason);
+    else setLimit("daily");
   };
 
   const fix = async () => {
-    if (fixing || reading) return;
+    if (fixing) return;
     if (!hasInput) { sourceField.current?.focus(); return; }
-    if (outOfTexts) { setDialog("text"); return; }
+    if (input.length > REQUEST_CHARS && !isPro) { setLimit("long"); return; }
 
     setFixing(true);
-    const isDocx = loaded?.kind === "docx";
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const payload = isDocx
-        ? { fileBase64: await toBase64(loaded.file), fileName: loaded.file.name, isFile: true }
-        : { text: input, isFile: loaded?.kind === "pdf", fileName: loaded?.kind === "pdf" ? "document.pdf" : undefined };
-
-      const res = await fetch(FIX_TEXT_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
-        },
-        body: JSON.stringify({ ...payload, tone, fingerprint: await getFingerprint() }),
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (res.status === 429 || data.limitReason) { showLimit(data.limitReason, data.resetAt); return; }
-      if (!res.ok || data.error || typeof data.result !== "string") {
-        toast.error(res.status === 401 || res.status === 403 ? t.errors.unauthorized : t.errors.generic);
-        return;
+      let output: string;
+      if (input.length > REQUEST_CHARS) {
+        const lines = input.split("\n");
+        const { corrected, complete, failure } = await correctBlocks(lines);
+        output = lines.map((line, i) => corrected[i] ?? line).join("\n");
+        if (failure instanceof LimitError) showLimit(failure.reason);
+        if (!complete) toast.warning(t.doc.incomplete);
+      } else {
+        const answer = await correctText(input);
+        output = answer.text;
+        updateChecks(answer.remaining);
       }
-
-      const output = data.result.replace(/\r\n/g, "\n").trim();
-      const baseName = loaded?.file.name.replace(/\.docx$/i, "");
-      show({
-        source: input,
-        output,
-        tone,
-        docx: isDocx && data.fileResult
-          ? { base64: data.fileResult, name: `${baseName} (${language === "bg" ? "поправен" : "corrected"}).docx` }
-          : undefined,
-      });
-
-      if (data.anonRemaining) setQuota(saveQuota(data.anonRemaining));
-      if (isDocx && !isPro) setWordUsed(true);
-      if (!isDocx) setUsedToday((n) => n + 1);
-      if (user && isPro) {
-        await supabase.from("history" as any).insert({ user_id: user.id, original_text: input, fixed_text: output, tone });
-      }
+      output = protectData(input, output);
+      show({ source: input, output });
+      saveToHistory({ original: input, corrected: output }, user?.id);
       if (window.innerWidth < 768) resultPane.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch {
-      toast.error(t.errors.network);
+    } catch (error) {
+      if (error instanceof LimitError) showLimit(error.reason);
+      else toast.error(error instanceof NetworkError ? t.errors.network : error instanceof SignedOutError ? t.errors.unauthorized : t.errors.generic);
     } finally {
       setFixing(false);
     }
@@ -252,21 +269,17 @@ const Editor = () => {
     }
   };
 
-  const downloadPdf = async () => {
-    if (!isPro) { setDialog("pdf"); return; }
+  const download = async (kind: "docx" | "pdf" | "txt") => {
     try {
-      await savePdf(finalText, "GrammaBG.pdf");
+      if (kind === "txt") saveTxt(finalText, "GrammaBG.txt");
+      else if (kind === "pdf") await savePdf(finalText, "GrammaBG.pdf");
+      else {
+        const [{ createDocx, DOCX_MIME }, { saveBlob }] = await Promise.all([import("@/lib/document/docx"), import("@/lib/files")]);
+        saveBlob(new Blob([(await createDocx(finalText.split("\n"))) as BlobPart], { type: DOCX_MIME }), "GrammaBG.docx");
+      }
     } catch {
       toast.error(e.errors.download);
     }
-  };
-
-  const openHistory = async () => {
-    if (!isPro) { setDialog("history"); return; }
-    const { data } = await supabase.from("history" as any).select("*").eq("user_id", user!.id)
-      .order("created_at", { ascending: false }).limit(20);
-    setHistory(data ?? []);
-    setHistoryOpen(true);
   };
 
   const toggleChange = (id: number) =>
@@ -276,78 +289,79 @@ const Editor = () => {
       return next;
     });
 
+  const keepChange = (change: Change) => {
+    const kept = keepWord(change.original);
+    setReverted((current) => new Set([...current, ...diff.changes.filter((other) => isKept(kept, other.original)).map((other) => other.id)]));
+    toast.success(e.wordKept.replace("{word}", change.original));
+  };
+
   const applied = diff.changes.length - reverted.size;
   const words = countWords(input);
-  const isDone = hasInput && isUnchanged;
 
   return (
     <section id="editor" aria-label={t.nav.editor} className="page-width scroll-mt-20 pb-20 md:pb-24">
       <div
         className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-card-premium"
-        onDragOver={(ev) => { ev.preventDefault(); setDragging(true); }}
+        onDragOver={(ev) => { if (ev.dataTransfer.types.includes("Files")) { ev.preventDefault(); setDragging(true); } }}
         onDragLeave={(ev) => { if (!ev.currentTarget.contains(ev.relatedTarget as Node)) setDragging(false); }}
-        onDrop={(ev) => { ev.preventDefault(); setDragging(false); openFile(ev.dataTransfer.files[0]); }}
+        onDrop={(ev) => { if (ev.dataTransfer.files.length) { ev.preventDefault(); setDragging(false); openFiles(ev.dataTransfer.files); } }}
       >
-        <div className="flex items-center gap-1 border-b border-border px-2 py-2 sm:px-3">
-          <Button variant="ghost" size="sm" onClick={() => fileInput.current?.click()} disabled={reading || fixing}>
-            {reading ? <Loader2 className="animate-spin" /> : <Upload />}
-            {reading ? e.reading : (
-              <>
-                <span className="sm:hidden">{t.buttons.upload}</span>
-                <span className="hidden sm:inline">{e.upload}</span>
-              </>
-            )}
-          </Button>
+        <div className="flex items-center gap-2 border-b border-border px-2 py-2 sm:px-3">
+          <div role="group" aria-label={e.whatToFix} className="inline-flex rounded-lg bg-foreground/[0.07] p-1">
+            {([["document", FileText, e.tabDocument], ["text", Type, e.tabText]] as const).map(([value, Icon, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={mode === value}
+                onClick={() => setMode(value)}
+                className={cn(
+                  "inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4",
+                  mode === value ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon className="h-4 w-4 max-sm:hidden" aria-hidden="true" /> {label}
+              </button>
+            ))}
+          </div>
           <input
             ref={fileInput}
             id="file-input"
             type="file"
-            accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            aria-label={e.upload}
+            multiple
+            accept=".docx,.pdf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            aria-label={t.doc.choose}
             className="hidden"
-            onChange={(ev) => { openFile(ev.target.files?.[0]); ev.target.value = ""; }}
+            onChange={(ev) => { openFiles(ev.target.files); ev.target.value = ""; }}
           />
-          {!loaded && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" disabled={fixing}>
-                  <span className="hidden text-muted-foreground sm:inline">{t.labels.tone}:</span>
-                  {t.tones[toneKey(tone)]}
-                  <ChevronDown className="opacity-60" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuRadioGroup value={tone} onValueChange={(value) => setTone(value as Tone)}>
-                  {TONES.map((value) => (
-                    <DropdownMenuRadioItem key={value} value={value} className="cursor-pointer">
-                      {t.tones[toneKey(value)]}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-          <Button variant="ghost" size="sm" className="ml-auto" onClick={openHistory} aria-label={e.history}>
+          <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setHistoryOpen(true)} aria-label={e.history}>
             <History />
             <span className="hidden sm:inline">{e.history}</span>
-            {!isPro && <Lock className="!size-3 opacity-60" />}
           </Button>
         </div>
 
-        <div className="grid md:grid-cols-2">
+        {mode === "document" && (
+          <Suspense fallback={<div className="grid min-h-[340px] place-items-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}>
+            {batch ? <BatchWorkspace files={batch} onClose={() => setBatch(null)} onLimit={showLimit} />
+              : opened ? (
+                <DocumentWorkspace
+                  key={opened.id}
+                  document={opened.document}
+                  name={opened.name}
+                  sample={opened.sample}
+                  onClose={() => setOpened(null)}
+                  onLimit={showLimit}
+                  onRemaining={updateChecks}
+                />
+              ) : <DropZone isOpening={opening} onChoose={() => fileInput.current?.click()} onSample={openSample} />}
+          </Suspense>
+        )}
+
+        <div className={cn("grid md:grid-cols-2", mode !== "text" && "hidden")}>
           {/* What the user wrote */}
           <div className="flex min-w-0 flex-col">
             <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
               <label htmlFor="source" className="shrink-0 text-sm font-semibold">{e.yourText}</label>
-              {loaded ? (
-                <span className="flex min-w-0 items-center gap-1.5 rounded-lg bg-secondary py-1 pl-2.5 pr-1 text-sm">
-                  <FileText className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="truncate">{loaded.file.name}</span>
-                  <IconButton label={e.removeFile} onClick={clear}><X className="h-4 w-4" /></IconButton>
-                </span>
-              ) : hasInput && (
-                <IconButton label={t.buttons.clear} onClick={clear}><X className="h-4 w-4" /></IconButton>
-              )}
+              {hasInput && <IconButton label={t.buttons.clear} onClick={clear}><X className="h-4 w-4" /></IconButton>}
             </div>
             <div
               className="h-[200px] cursor-text overflow-y-auto px-4 sm:px-6 md:h-[clamp(220px,33vh,400px)]"
@@ -359,9 +373,9 @@ const Editor = () => {
                 lang="bg"
                 spellCheck={false}
                 value={input}
-                parts={input === result.source ? diff.original : undefined}
+                parts={isUnchanged ? diff.original : undefined}
                 activeId={activeId}
-                readOnly={fixing || loaded?.kind === "docx"}
+                readOnly={fixing}
                 placeholder={e.placeholder}
                 onChange={(ev) => editInput(ev.target.value)}
                 onKeyDown={(ev) => { if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); fix(); } }}
@@ -380,12 +394,12 @@ const Editor = () => {
                 variant="emerald"
                 size="lg"
                 className="shrink-0 px-5 text-[15px] max-sm:w-full sm:px-6"
-                disabled={fixing || reading || (isDone && !outOfTexts)}
+                disabled={fixing || isDone}
                 onClick={fix}
                 title="Ctrl + Enter"
               >
                 {fixing ? <Loader2 className="animate-spin" /> : isDone && <Check />}
-                {fixing ? e.fixing : isDone ? e.done : outOfTexts ? e.upgradeToPro : e.fix}
+                {fixing ? e.fixing : isDone ? e.done : e.fix}
               </Button>
             </div>
           </div>
@@ -402,7 +416,7 @@ const Editor = () => {
                 )}
               </p>
             </div>
-            <div className="min-h-[140px] max-h-[60vh] overflow-y-auto px-4 sm:px-6 md:h-[clamp(220px,33vh,400px)]">
+            <div className="max-h-[60vh] min-h-[140px] overflow-y-auto px-4 sm:px-6 md:h-[clamp(220px,33vh,400px)]">
               {fixing ? (
                 <div className="space-y-4 pt-2.5" aria-hidden="true">
                   {[92, 100, 78, 60].map((width) => (
@@ -420,7 +434,8 @@ const Editor = () => {
                     parts={diff.corrected}
                     reverted={reverted}
                     onActiveChange={setActiveId}
-                    onToggle={result.docx ? undefined : toggleChange}
+                    onToggle={toggleChange}
+                    onKeep={keepChange}
                   />
                 </div>
               )}
@@ -437,28 +452,24 @@ const Editor = () => {
                     <Button variant="outline" size="lg" className="px-4" onClick={copy}>
                       {copied ? <Check className="text-primary" /> : <Copy />} {copied ? e.copied : t.buttons.copy}
                     </Button>
-                    {result.docx ? (
-                      <Button variant="emerald" size="lg" className="px-4" onClick={() => saveDocx(result.docx!.base64, result.docx!.name)}>
-                        <Download /> {e.downloadWord}
-                      </Button>
-                    ) : (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="lg" className="px-4"><Download /> {e.download}</Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem className="cursor-pointer" onClick={() => saveTxt(finalText, "GrammaBG.txt")}>{e.asTxt}</DropdownMenuItem>
-                          <DropdownMenuItem className="cursor-pointer" onClick={downloadPdf}>
-                            {e.asPdf} {!isPro && <Lock className="ml-auto h-3 w-3 opacity-60" />}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="lg" className="px-4"><Download /> {e.download}</Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {([["docx", e.asDocx], ["pdf", e.asPdf], ["txt", e.asTxt]] as const).map(([kind, label]) => (
+                          <DropdownMenuItem key={kind} className="cursor-pointer" onClick={() => download(kind)}>{label}</DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </>
               )}
             </div>
           </div>
+          {findings.length > 0 && (
+            <div className="border-t border-border p-4 sm:px-6 md:col-span-2"><FindingsList findings={findings} /></div>
+          )}
         </div>
 
         {dragging && (
@@ -470,22 +481,19 @@ const Editor = () => {
 
       {!isPro && (
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          {checksLeft === 0 ? e.checksNone : checksLeft === 1 ? e.checksLeftOne : e.checksLeft.replace("{n}", String(checksLeft))}
-          {!user && checksLeft > 0 && ` ${e.noAccount}`}
+          {checks === 0 ? e.checksNone : checks === 1 ? e.checksLeftOne : e.checksLeft.replace("{n}", String(checks))}
+          {!user && checks > 0 && ` ${e.noAccount}`}
         </p>
       )}
 
-      <LimitDialog kind={dialog} onClose={() => setDialog(null)} />
+      <LimitDialog kind={limit} onClose={() => setLimit(null)} />
       <HistoryDrawer
         open={historyOpen}
         onOpenChange={setHistoryOpen}
-        history={history}
         onSelect={(item) => {
-          const savedTone = TONES.includes(item.tone) ? item.tone : "Standard";
-          setLoaded(null);
-          setTone(savedTone);
-          setInput(item.original_text);
-          show({ source: item.original_text, output: item.fixed_text, tone: savedTone });
+          setMode("text");
+          setInput(item.original);
+          show({ source: item.original, output: item.corrected });
         }}
       />
     </section>

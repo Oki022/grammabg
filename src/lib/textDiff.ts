@@ -10,6 +10,7 @@ export type ChangeKind =
   | "punctuation"
   | "case"
   | "spacing"
+  | "letters"
   | "fullArticle"
   | "shortArticle"
   | "ending"
@@ -23,6 +24,9 @@ export interface Change {
   original: string;
   corrected: string;
   kind: ChangeKind;
+  /** Where the original words stand in the original text. Equal numbers mean that a word was added there. */
+  start: number;
+  end: number;
 }
 
 export interface Part {
@@ -73,6 +77,13 @@ const editDistance = (x: string, y: string): number => {
   }
   return row[y.length];
 };
+
+/** Latin letters that look exactly like Cyrillic ones. */
+const LOOKALIKES: Record<string, string> = {
+  a: "а", c: "с", e: "е", o: "о", p: "р", x: "х", y: "у",
+  A: "А", B: "В", C: "С", E: "Е", H: "Н", K: "К", M: "М", O: "О", P: "Р", T: "Т", X: "Х",
+};
+export const toCyrillicLookalikes = (s: string) => s.replace(/[a-zA-Z]/g, (letter) => LOOKALIKES[letter] ?? letter);
 
 const isSimilar = (x: string, y: string): boolean => {
   const a = lettersOf(x).toLowerCase();
@@ -162,6 +173,7 @@ const splitChunk = (chunk: Chunk, a: Word[], b: Word[]): Chunk[] => {
 
 const classify = (original: string, corrected: string): ChangeKind => {
   if (!original) return "added";
+  if (original !== corrected && toCyrillicLookalikes(original) === toCyrillicLookalikes(corrected)) return "letters";
   const before = wordsOnly(original);
   const after = wordsOnly(corrected);
   if (before === after) return "punctuation";
@@ -242,6 +254,8 @@ export const diffTexts = (originalText: string, correctedText: string): TextDiff
       original: before,
       corrected: after,
       kind: classify(before, after.replace(/\s+/g, " ")),
+      start: c.a[0] < c.a[1] ? aFrom : c.a[0] > 0 ? a[c.a[0] - 1].end : 0,
+      end: c.a[0] < c.a[1] ? aTo : c.a[0] > 0 ? a[c.a[0] - 1].end : 0,
     };
     changes.push(change);
     push(original, originalText.slice(atA, aFrom));

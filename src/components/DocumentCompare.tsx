@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronsLeftRight } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 
-/** The words of a real check: what was in the Word file and what came back. */
+/** A sample offer: what was in the Word file and what came back. */
 const DOC = {
   title: "Оферта № 24",
   rows: [
@@ -71,7 +71,7 @@ const Sheet = ({ fixed }: { fixed: boolean }) => (
 const REST = 48;
 
 /** One Word file before and after. Dragging the line shows that only the wrong words change. */
-const DocumentCompare = ({ onUpload }: { onUpload?: () => void }) => {
+const DocumentCompare = ({ onSample }: { onSample?: () => void }) => {
   const { t } = useLanguage();
   const [at, setAt] = useState(REST);
   const frame = useRef<HTMLDivElement>(null);
@@ -105,13 +105,20 @@ const DocumentCompare = ({ onUpload }: { onUpload?: () => void }) => {
   return (
     <section className="border-y border-border bg-card">
       <div className="page-width grid items-center gap-10 py-16 md:grid-cols-[5fr_7fr] md:gap-16 md:py-24">
-        <div className="max-w-md">
+        <div className="max-w-xl">
           <h2 className="text-balance font-display text-3xl font-bold tracking-tight md:text-4xl">{t.document.title}</h2>
-          <p className="mt-4 text-pretty text-lg leading-relaxed text-muted-foreground">{t.document.desc}</p>
-          {onUpload && (
+          <dl className="mt-6 space-y-5">
+            {t.document.facts.map(({ title, text }) => (
+              <div key={title}>
+                <dt className="text-lg font-semibold">{title}</dt>
+                <dd className="mt-1 text-pretty leading-relaxed text-muted-foreground">{text}</dd>
+              </div>
+            ))}
+          </dl>
+          {onSample && (
             <button
               type="button"
-              onClick={onUpload}
+              onClick={onSample}
               className="mt-6 font-semibold text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {t.document.cta}
@@ -148,7 +155,7 @@ const DocumentCompare = ({ onUpload }: { onUpload?: () => void }) => {
             />
           </div>
           <figcaption className="mt-4 text-sm text-muted-foreground">
-            {t.document.drag} {t.document.note}
+            {t.document.drag}
           </figcaption>
         </figure>
       </div>

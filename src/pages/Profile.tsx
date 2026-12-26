@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Mail, User as UserIcon, Gauge, CreditCard, ArrowLeft, Clock, FileText, FileType2 } from "lucide-react";
+import { Mail, User as UserIcon, Gauge, CreditCard, ArrowLeft, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -9,38 +9,15 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import Logo from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
-
-const DAILY_LIMIT = 5;
-const FREE_WORD_DAILY = 1;
-const PRO_TEXT_MONTHLY = 200;
-const PRO_WORD_MONTHLY = 50;
-const PRO_PDF_MONTHLY = 15;
-
-const formatCountdown = () => {
-  const now = new Date();
-  const midnight = new Date(now);
-  midnight.setHours(24, 0, 0, 0);
-  const diff = Math.max(0, midnight.getTime() - now.getTime());
-  const h = Math.floor(diff / 3_600_000);
-  const m = Math.floor((diff % 3_600_000) / 60_000);
-  const s = Math.floor((diff % 60_000) / 1000);
-  const pad = (n: number) => n.toString().padStart(2, "0");
-  return `${pad(h)}:${pad(m)}:${pad(s)}`;
-};
+import { FREE_CHECKS_PER_DAY, PRO_PAGES_PER_MONTH } from "@/lib/plans";
+import { loadMyUsage, type MyUsage } from "@/lib/usage";
 
 const Profile = () => {
   const navigate = useNavigate();
   const { user, loading, isPro, refreshUser } = useAuth();
   const { t } = useLanguage();
-  const [resetIn, setResetIn] = useState(formatCountdown);
-  const [remainingCredits, setRemainingCredits] = useState<number>(DAILY_LIMIT);
-  const [textCount, setTextCount] = useState<number>(0);
-  const [wordCount, setWordCount] = useState<number>(0);
-  const [pdfCount, setPdfCount] = useState<number>(0);
-  const [extraTextCredits, setExtraTextCredits] = useState<number>(0);
-  const [extraWordCredits, setExtraWordCredits] = useState<number>(0);
-  const [extraPdfCredits, setExtraPdfCredits] = useState<number>(0);
-  const [fetchingCredits, setFetchingCredits] = useState(true);
+  const [usage, setUsage] = useState<MyUsage | null>(null);
+  const [loadingUsage, setLoadingUsage] = useState(true);
 
   const meta = (user?.user_metadata as { display_name?: string } | null) ?? null;
   const billing = (user?.app_metadata as { plan?: string; canceling?: boolean; stripe_subscription_id?: string; stripe_period_end?: string } | null) ?? null;
@@ -56,8 +33,6 @@ const Profile = () => {
       ? (isCanceling ? t.profile.yearlyProCanceling : t.profile.yearlyPro)
       : (isCanceling ? t.profile.proCanceling : t.profile.proPlan)
     : t.profile.freePlan;
-
-  const usedToday = isPro ? 0 : DAILY_LIMIT - remainingCredits;
 
   const handleCancelSubscription = async () => {
     if (!billing?.stripe_subscription_id) { toast.error(t.errors.subscription); return; }
@@ -89,49 +64,24 @@ const Profile = () => {
   };
 
   useEffect(() => {
-    const id = setInterval(() => setResetIn(formatCountdown()), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
     if (!loading && !user) navigate("/login", { replace: true });
   }, [user, loading, navigate]);
 
   useEffect(() => {
-    const fetchCredits = async () => {
-      if (!user) return;
-      try {
-        const { data } = await (supabase as any)
-          .from('user_credits')
-          .select('credits, text_count, word_count, pdf_count, extra_text_credits, extra_word_credits, extra_pdf_credits')
-          .eq('user_id', user.id)
-          .single();
-
-        if (data) {
-          if (data.credits !== undefined) setRemainingCredits(data.credits);
-          if (data.text_count !== undefined) setTextCount(data.text_count);
-          if (data.word_count !== undefined) setWordCount(data.word_count);
-          if (data.pdf_count !== undefined) setPdfCount(data.pdf_count);
-          if (data.extra_text_credits !== undefined) setExtraTextCredits(data.extra_text_credits);
-          if (data.extra_word_credits !== undefined) setExtraWordCredits(data.extra_word_credits);
-          if (data.extra_pdf_credits !== undefined) setExtraPdfCredits(data.extra_pdf_credits);
-        }
-      } catch (err) {
-        console.error("Credits fetch error:", err);
-      } finally {
-        setFetchingCredits(false);
-      }
-    };
-    fetchCredits();
+    if (!user) return;
+    loadMyUsage().then(setUsage).finally(() => setLoadingUsage(false));
   }, [user]);
 
-  if (loading || !user || fetchingCredits) {
+  if (loading || !user || loadingUsage) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground">
         {t.profile.loading}
       </div>
     );
   }
+
+  const total = isPro ? PRO_PAGES_PER_MONTH : FREE_CHECKS_PER_DAY;
+  const used = !usage ? 0 : isPro ? Math.min(total, usage.pages) : total - usage.checks;
 
   const displayName = meta?.display_name ?? user.email?.split("@")[0] ?? "User";
   const initial = displayName.charAt(0).toUpperCase();
@@ -192,106 +142,15 @@ const Profile = () => {
             </div>
             <div>
               <h2 className="font-display text-lg font-semibold">{t.profile.usage}</h2>
-              <div className="text-xs text-muted-foreground">
-                {isPro
-                  ? <span className="text-emerald-500 font-medium">{t.profile.proPlanMonthly}</span>
-                  : <span>{t.profile.freePlanDaily}</span>}
-              </div>
+              <p className="text-xs text-muted-foreground">{isPro ? t.profile.usageMonth : t.profile.usageToday}</p>
             </div>
           </div>
-
-          <div className="flex flex-col gap-4">
-            {/* Text */}
-            {!isPro ? (
-              <div className="rounded-xl border border-border/60 bg-background/40 p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <Gauge className="h-4 w-4 text-primary" /> {t.profile.textCorrections}
-                  </div>
-                  <span className="text-xs text-muted-foreground tabular-nums">{usedToday}/{DAILY_LIMIT} {t.profile.usedToday}</span>
-                </div>
-                <Progress value={(usedToday / DAILY_LIMIT) * 100} className="h-1.5" />
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  {remainingCredits > 0 ? `${remainingCredits} ${t.profile.remainingToday}` : t.profile.limitReachedDaily}
-                </p>
-              </div>
-            ) : (
-              <div className="rounded-xl border border-border/60 bg-background/40 p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <Gauge className="h-4 w-4 text-primary" /> {t.profile.textCorrections}
-                  </div>
-                  <span className="text-xs text-muted-foreground tabular-nums">{textCount}/{PRO_TEXT_MONTHLY} {t.profile.used}</span>
-                </div>
-                <Progress value={(textCount / PRO_TEXT_MONTHLY) * 100} className="h-1.5" />
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  {PRO_TEXT_MONTHLY - textCount > 0 ? `${PRO_TEXT_MONTHLY - textCount} ${t.profile.remainingMonth}` : t.profile.limitReachedMonthly}
-                </p>
-                {extraTextCredits > 0 && (
-                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
-                    +{extraTextCredits} {t.profile.extraCredits}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Word */}
-            <div className="rounded-xl border border-border/60 bg-background/40 p-4">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <FileText className="h-4 w-4 text-primary" /> {t.profile.wordFiles}
-                </div>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {wordCount}/{isPro ? PRO_WORD_MONTHLY : FREE_WORD_DAILY} {t.profile.used}
-                </span>
-              </div>
-              <Progress value={isPro ? (wordCount / PRO_WORD_MONTHLY) * 100 : (wordCount / FREE_WORD_DAILY) * 100} className="h-1.5" />
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                {isPro
-                  ? `${PRO_WORD_MONTHLY - wordCount} ${t.profile.remainingMonth}`
-                  : wordCount >= FREE_WORD_DAILY
-                    ? t.profile.limitReachedDaily
-                    : `${FREE_WORD_DAILY - wordCount} ${t.profile.remainingToday}`}
-              </p>
-              {isPro && extraWordCredits > 0 && (
-                <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
-                  +{extraWordCredits} {t.profile.extraCredits}
-                </div>
-              )}
-            </div>
-
-            {/* PDF */}
-            {isPro ? (
-              <div className="rounded-xl border border-border/60 bg-background/40 p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <FileType2 className="h-4 w-4 text-primary" /> {t.profile.pdfFiles}
-                  </div>
-                  <span className="text-xs text-muted-foreground tabular-nums">{pdfCount}/{PRO_PDF_MONTHLY} {t.profile.used}</span>
-                </div>
-                <Progress value={(pdfCount / PRO_PDF_MONTHLY) * 100} className="h-1.5" />
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  {PRO_PDF_MONTHLY - pdfCount > 0 ? `${PRO_PDF_MONTHLY - pdfCount} ${t.profile.remainingMonth}` : t.profile.limitReachedMonthly}
-                </p>
-                {extraPdfCredits > 0 && (
-                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
-                    +{extraPdfCredits} {t.profile.extraCredits}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="rounded-xl border border-border/60 bg-background/40 p-4 opacity-60">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <FileType2 className="h-4 w-4" /> {t.profile.pdfFiles}
-                  </div>
-                  <Link to="/pricing">
-                    <span className="text-[11px] text-primary underline cursor-pointer">{t.profile.proOnly}</span>
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
+          <p className="flex items-baseline gap-2 tabular-nums">
+            <span className="font-display text-3xl font-bold">{used}</span>
+            <span className="text-muted-foreground">/ {total} {isPro ? t.profile.pagesUsed : t.profile.checksUsed}</span>
+          </p>
+          <Progress value={(used / total) * 100} className="mt-3 h-2" aria-label={t.profile.usage} />
+          <p className="mt-3 text-sm text-muted-foreground">{isPro ? t.profile.resetsMonthly : t.profile.resetsDaily}</p>
         </Card>
 
         {/* Subscription */}

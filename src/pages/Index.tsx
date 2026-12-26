@@ -4,7 +4,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Editor from "@/components/Editor";
-import DocumentCompare from "@/components/DocumentCompare";
+import CompareSection from "@/components/compare/CompareSection";
 import Pricing from "@/components/Pricing";
 import FAQ from "@/components/FAQ";
 import Footer from "@/components/Footer";
@@ -36,7 +36,7 @@ const Index = () => {
       <main>
         <Hero />
         <Editor />
-        <DocumentCompare onSample={() => window.dispatchEvent(new Event("grammabg:sample"))} />
+        <CompareSection onSample={() => window.dispatchEvent(new Event("grammabg:sample"))} />
         <Pricing />
         <FAQ />
       </main>

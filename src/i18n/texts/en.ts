@@ -63,20 +63,37 @@ export const en: Texts = {
   document: {
     title: "Ready to send, nothing to retype.",
     facts: [
-      { title: "The layout stays", text: "We change only the wrong words. Tables, pictures and the signature do not move." },
-      { title: "You decide", text: "In Word every correction is a tracked change with an explanation. Accept it or reject it." },
+      { title: "You can check the meaning", text: "We translate the Bulgarian text back for you. If it says what you meant, send it." },
+      { title: "The layout stays", text: "In a Bulgarian Word file we change only the wrong words. You accept or reject every correction. Tables, pictures and the signature do not move." },
       { title: "Numbers are never touched", text: "Amounts, dates, IBANs and e-mails stay yours. We check them by calculation and tell you when something does not add up." },
       { title: "The file stays with you", text: "It opens in your browser. We send only the text to be corrected." },
     ],
-    drag: "Drag the line to compare.",
+    drag: "Drag the line and the letter turns into Bulgarian.",
     before: "Before",
     after: "After",
-    compare: "Before and after the correction",
+    compare: "The letter in English and in Bulgarian",
     cta: "See a sample document",
+    letter: {
+      from: [
+        "Dear Mr Petrov,",
+        "I would like to rent your shop from March.",
+        "Could we meet on Friday at 10 o'clock?",
+        "Please send me the contract before the meeting.",
+        "Kind regards,",
+      ],
+      to: [
+        "Уважаеми господин Петров,",
+        "Искам да наема магазина Ви от март.",
+        "Може ли да се срещнем в петък в 10 часа?",
+        "Моля, изпратете ми договора преди срещата.",
+        "С уважение,",
+      ],
+    },
   },
   faq: {
     title: "Frequently asked",
     titleAccent: "questions",
+    letter: { hint: "Click the letter.", meanings: ["Bulgaria", "house", "apple", "life", "key"] },
     items: [
       { q: "Do I have to write in Bulgarian?", a: "No. Write in English or in another language and you get the text in Bulgarian. Below it we translate the Bulgarian text back, so you can check what it says. This works for text that you write or paste. Word and PDF files are corrected only when they are in Bulgarian." },
       { q: "Can I use it for official papers?", a: "For letters and messages, yes. If an office asks for a certified translation, you need a sworn translator." },

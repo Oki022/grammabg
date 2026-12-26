@@ -264,6 +264,23 @@
     border-radius: 0.5rem;
   }
 
+  /* What comes into view while scrolling rises into its place. It follows the scrolling itself, without a script. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .rise {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0px entry 160px;
+      }
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+  }
+
   .transition-smooth {
     transition: var(--transition-smooth);
   }

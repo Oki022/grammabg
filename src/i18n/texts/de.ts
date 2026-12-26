@@ -63,20 +63,37 @@ export const de: Texts = {
   document: {
     title: "Fertig zum Senden, ohne Abtippen.",
     facts: [
-      { title: "Das Layout bleibt", text: "Wir ändern nur die falschen Wörter. Tabellen, Bilder und die Unterschrift bleiben an ihrem Platz." },
-      { title: "Sie entscheiden", text: "In Word ist jede Korrektur eine nachverfolgte Änderung mit Erklärung. Sie nehmen sie an oder lehnen sie ab." },
+      { title: "Den Sinn prüfen Sie selbst", text: "Wir übersetzen den bulgarischen Text für Sie zurück. Steht dort, was Sie sagen wollten, können Sie ihn senden." },
+      { title: "Das Layout bleibt", text: "In einer bulgarischen Word-Datei ändern wir nur die falschen Wörter. Jede Korrektur nehmen Sie an oder lehnen sie ab. Tabellen, Bilder und die Unterschrift bleiben an ihrem Platz." },
       { title: "Zahlen bleiben unberührt", text: "Beträge, Daten, IBANs und E-Mails bleiben, wie Sie sie geschrieben haben. Wir rechnen sie nach und sagen Ihnen, wenn etwas nicht stimmt." },
       { title: "Die Datei bleibt bei Ihnen", text: "Sie wird in Ihrem Browser geöffnet. Wir senden nur den Text, der korrigiert werden soll." },
     ],
-    drag: "Ziehen Sie die Linie, um zu vergleichen.",
+    drag: "Ziehen Sie die Linie, und der Brief wird bulgarisch.",
     before: "Vorher",
     after: "Nachher",
-    compare: "Vor und nach der Korrektur",
+    compare: "Der Brief auf Deutsch und auf Bulgarisch",
     cta: "Beispieldokument ansehen",
+    letter: {
+      from: [
+        "Sehr geehrter Herr Petrov,",
+        "ich möchte Ihr Geschäft ab März mieten.",
+        "Können wir uns am Freitag um 10 Uhr treffen?",
+        "Bitte schicken Sie mir den Vertrag vor dem Termin.",
+        "Mit freundlichen Grüßen",
+      ],
+      to: [
+        "Уважаеми господин Петров,",
+        "Искам да наема магазина Ви от март.",
+        "Може ли да се срещнем в петък в 10 часа?",
+        "Моля, изпратете ми договора преди срещата.",
+        "С уважение,",
+      ],
+    },
   },
   faq: {
     title: "Häufige",
     titleAccent: "Fragen",
+    letter: { hint: "Klicken Sie auf den Buchstaben.", meanings: ["Bulgarien", "Haus", "Apfel", "Leben", "Schlüssel"] },
     items: [
       { q: "Muss ich auf Bulgarisch schreiben?", a: "Nein. Schreiben Sie auf Deutsch oder in einer anderen Sprache und Sie erhalten den Text auf Bulgarisch. Darunter übersetzen wir den bulgarischen Text zurück, damit Sie prüfen können, was darin steht. Das gilt für Text, den Sie schreiben oder einfügen. Word- und PDF-Dateien werden nur korrigiert, wenn sie auf Bulgarisch sind." },
       { q: "Kann ich es für amtliche Unterlagen verwenden?", a: "Für Briefe und Nachrichten ja. Wenn ein Amt eine beglaubigte Übersetzung verlangt, brauchen Sie einen vereidigten Übersetzer." },

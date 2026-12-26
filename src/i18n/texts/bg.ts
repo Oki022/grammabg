@@ -79,10 +79,14 @@ export const bg = {
     after: "След",
     compare: "Сравнение преди и след поправката",
     cta: "Виж примерен документ",
+    /** A letter in the reader's language and the same letter in Bulgarian, line by line. The Bulgarian page shows a corrected offer instead. */
+    letter: { from: [] as string[], to: [] as string[] },
   },
   faq: {
     title: "Често задавани",
     titleAccent: "въпроси",
+    /** The solid letter next to the questions, and what its words България, къща, ябълка, живот and ключ mean. */
+    letter: { hint: "Щракнете върху буквата.", meanings: [] as string[] },
     items: [
       { q: "Защо да не попитам просто чатбот?", a: "Тук работите в самия документ. Виждате всяка поправка на страницата, приемате я или я връщате и теглите същия файл. Цифрите, имейлите и връзките не се променят, а сумите, датите и IBAN се проверяват с изчисление." },
       { q: "Запазва ли се оформлението на Word файла?", a: "Да. Сменяме само буквите в сгрешените думи. Таблиците, снимките, подписът и настройките на страницата остават, каквито са били." },

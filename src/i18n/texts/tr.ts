@@ -63,20 +63,37 @@ export const tr: Texts = {
   document: {
     title: "Göndermeye hazır, yeniden yazmak yok.",
     facts: [
-      { title: "Sayfa düzeni kalır", text: "Yalnızca yanlış kelimeleri değiştiririz. Tablolar, resimler ve imza yerinden oynamaz." },
-      { title: "Kararı siz verirsiniz", text: "Word'de her düzeltme, açıklamalı bir izlenen değişikliktir. Kabul edersiniz ya da reddedersiniz." },
+      { title: "Anlamı kendiniz kontrol edersiniz", text: "Bulgarca metni sizin için geri çeviririz. Demek istediğinizi söylüyorsa gönderin." },
+      { title: "Sayfa düzeni kalır", text: "Bulgarca bir Word dosyasında yalnızca yanlış kelimeleri değiştiririz. Her düzeltmeyi kabul eder ya da reddedersiniz. Tablolar, resimler ve imza yerinden oynamaz." },
       { title: "Rakamlara dokunulmaz", text: "Tutarlar, tarihler, IBAN'lar ve e-postalar sizin yazdığınız gibi kalır. Onları hesapla kontrol eder, tutmayan bir şey varsa söyleriz." },
       { title: "Dosya sizde kalır", text: "Tarayıcınızda açılır. Yalnızca düzeltilecek metni göndeririz." },
     ],
-    drag: "Karşılaştırmak için çizgiyi kaydırın.",
+    drag: "Çizgiyi kaydırın, mektup Bulgarcaya dönsün.",
     before: "Önce",
     after: "Sonra",
-    compare: "Düzeltmeden önce ve sonra",
+    compare: "Mektubun Türkçesi ve Bulgarcası",
     cta: "Örnek belgeye bakın",
+    letter: {
+      from: [
+        "Sayın Petrov,",
+        "Dükkânınızı mart ayından itibaren kiralamak istiyorum.",
+        "Cuma günü saat 10'da görüşebilir miyiz?",
+        "Lütfen görüşmeden önce sözleşmeyi bana gönderin.",
+        "Saygılarımla,",
+      ],
+      to: [
+        "Уважаеми господин Петров,",
+        "Искам да наема магазина Ви от март.",
+        "Може ли да се срещнем в петък в 10 часа?",
+        "Моля, изпратете ми договора преди срещата.",
+        "С уважение,",
+      ],
+    },
   },
   faq: {
     title: "Sık sorulan",
     titleAccent: "sorular",
+    letter: { hint: "Harfe tıklayın.", meanings: ["Bulgaristan", "ev", "elma", "hayat", "anahtar"] },
     items: [
       { q: "Bulgarca yazmak zorunda mıyım?", a: "Hayır. Türkçe ya da başka bir dilde yazın, metni Bulgarca alırsınız. Altında Bulgarca metni geri çeviriyoruz, ne yazdığını kontrol edebilirsiniz. Bu, yazdığınız ya da yapıştırdığınız metinler için geçerli. Word ve PDF dosyaları yalnızca Bulgarca ise düzeltilir." },
       { q: "Resmî evrak için kullanabilir miyim?", a: "Mektup ve mesajlar için evet. Bir kurum onaylı çeviri istiyorsa yeminli tercümana gitmeniz gerekir." },

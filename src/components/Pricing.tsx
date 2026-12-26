@@ -77,7 +77,7 @@ const Pricing = () => {
           </div>
         </div>
 
-        <div className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-card-premium md:grid-cols-2">
+        <div className="rise grid overflow-hidden rounded-2xl border border-border bg-card shadow-card-premium md:grid-cols-2">
           <PlanCard name={p.plans.free.name} desc={p.plans.free.desc} features={p.plans.free.features}>
             <p className="font-display text-5xl font-bold tracking-tight md:min-h-[112px]">{formatPrice(0, language)}</p>
             <Button variant="outline" size="lg" className="w-full max-md:mt-5" onClick={goToEditor}>{p.plans.free.cta}</Button>

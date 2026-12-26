@@ -43,19 +43,47 @@ TONE — ACADEMIC (Contemporary Scholarly Bulgarian):
 - Hedging is appropriate: "предполага се", "данните сочат", "може да се твърди".`,
 };
 
+// Same sentence in every tone, so the model sees how far a rewrite should go.
+const TONE_EXAMPLES: Record<Exclude<ToneKey, "standard">, string> = {
+  formal: "Здравейте, няма да мога да присъствам на срещата, тъй като автомобилът ми е повреден.",
+  friendly: "Здрасти! Няма да успея за срещата, че колата ми се развали.",
+  academic: "Присъствието ми на срещата е невъзможно поради повреда на автомобила.",
+};
+
+const CORRECT_ONLY_RULES = `IF INPUT IS ALREADY BULGARIAN:
+- Fix ONLY real errors: spelling mistakes, grammar errors, wrong punctuation, missing spaces.
+- DO NOT change correct text. DO NOT rephrase. DO NOT rewrite sentences that are already correct.
+- DO NOT change capitalization unless it is genuinely wrong.
+- Preserve the EXACT structure, line breaks, and formatting of the original text.
+- If text has no errors, return it exactly as-is with corrections as [].`;
+
+function buildToneRules(tone: Exclude<ToneKey, "standard">): string {
+  return `IF INPUT IS ALREADY BULGARIAN (also when it is typed in Latin letters):
+1. Fix every real error: spelling, grammar, punctuation, missing spaces.
+2. Then rewrite the corrected text in the TONE below. The user chose this tone on purpose, so the difference must be easy to notice: pick the greeting, words and phrases that belong to it. Returning the text with only its errors fixed is a failure, unless it is already fully in this tone.
+- Keep the whole meaning: every fact, name, number, date, amount, request and condition stays.
+- Add nothing new: no reasons, promises, apologies, wishes, names or titles that are not in the input.
+- Keep the same speaker and the same addressee. If the addressee is not named, do not invent a name.
+- You may reorder words, and you may join or split sentences where the tone needs it.
+- Preserve paragraphs, lists and line breaks.
+
+TONE (for Bulgarian input and for translations):
+${TONE_PROFILES[tone]}
+
+EXAMPLE OF THIS TONE:
+Input: "здрасти не мога да дойда на срещата че колата ми се счупи"
+finalText: "${TONE_EXAMPLES[tone]}"`;
+}
+
 function buildPlainTextPrompt(tone: ToneKey): string {
+  const correctOnly = tone === 'standard';
   return `You are an expert Bulgarian language specialist. Your task:
 
 IF INPUT IS IN ANOTHER LANGUAGE:
 - Translate ALL of it into Bulgarian. 100% — no skipping.
 - Return corrections as empty array [].
 
-IF INPUT IS ALREADY BULGARIAN:
-- Fix ONLY real errors: spelling mistakes, grammar errors, wrong punctuation, missing spaces.
-- DO NOT change correct text. DO NOT rephrase. DO NOT rewrite sentences that are already correct.
-- DO NOT change capitalization unless it is genuinely wrong.
-- Preserve the EXACT structure, line breaks, and formatting of the original text.
-- If text has no errors, return it exactly as-is with corrections as [].
+${correctOnly ? CORRECT_ONLY_RULES : buildToneRules(tone)}
 
 CRITICAL — BULGARIAN GENDER AGREEMENT:
 - Adjectives and past-tense verbs MUST agree with the grammatical gender of the subject noun.
@@ -66,17 +94,16 @@ CRITICAL — BULGARIAN GENDER AGREEMENT:
 - Example: "ти си много красиф мацка" → "ти си много красива мацка" (NOT красив, because мацка is feminine).
 - NEVER change adjective gender unless it is genuinely wrong.
 
-${tone !== 'standard' ? `TONE ADJUSTMENT (only if translating from another language):
-${TONE_PROFILES[tone]}` : ''}
+
 
 CRITICAL RULES:
 - Do NOT change proper nouns, person names, city names, numbers, dates, reference codes.
-- Do NOT add or remove sentences.
+${correctOnly ? `- Do NOT add or remove sentences.
 - Do NOT replace a punctuation mark that is already correct with a different one (do not change a comma to "!" or ".", or a period to "!").
-- A salutation or greeting that stands on its own, with no sentence following it, ends with a comma. Never end it with a period or an exclamation mark.
+` : ''}- A salutation or greeting that stands on its own, with no sentence following it, ends with a comma. Never end it with a period or an exclamation mark.
 - PRESERVE any leading spaces or indentation at the start of lines — do NOT remove them.
-- Do NOT change word order if it is already correct Bulgarian.
-- PRESERVE all line breaks with \\n exactly as in input.
+${correctOnly ? `- Do NOT change word order if it is already correct Bulgarian.
+` : ''}- PRESERVE all line breaks with \\n exactly as in input.
 - Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Уважаема госпожо Димитрова," is correct (comma after full phrase). NEVER split a title and name with a comma: "госпожо, Димитрова" is WRONG. For greetings: "Здравей, мацка" is correct because greeting and address are separate.
 
 Return ONLY valid JSON:
@@ -87,7 +114,7 @@ Return ONLY valid JSON:
   ]
 }
 
-For corrections: ONLY log actual spelling/grammar errors that were genuinely wrong. If no real errors found — return [].`;
+For corrections: ONLY log actual spelling/grammar errors that were genuinely wrong. If no real errors found — return [].${correctOnly ? '' : ' Do NOT log wording that you changed only for the tone.'}`;
 }
 function buildSystemPrompt(tone: ToneKey): string {
   return `You are an expert Bulgarian language editor. You receive paragraphs of Bulgarian text and must correct ONLY real errors.

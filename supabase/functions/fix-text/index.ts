@@ -389,7 +389,9 @@ serve(async (req: Request) => {
     const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
     if (authError || !user) throw new Error('Unauthorized');
 
-    const isPro = user.user_metadata?.plan === 'pro' || user.user_metadata?.plan === 'yearly';
+    // app_metadata can only be written with the service key; user_metadata is
+    // editable by the user, so it must never decide what they are entitled to.
+    const isPro = user.app_metadata?.plan === 'pro' || user.app_metadata?.plan === 'yearly';
 
     const { data: limitData, error: limitError } = await supabaseAdmin
       .rpc('check_and_increment_usage', {

@@ -30,7 +30,7 @@ const formatCountdown = () => {
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, loading, isPro } = useAuth();
+  const { user, loading, isPro, refreshUser } = useAuth();
   const { t } = useLanguage();
   const [resetIn, setResetIn] = useState(formatCountdown);
   const [remainingCredits, setRemainingCredits] = useState<number>(DAILY_LIMIT);
@@ -42,16 +42,17 @@ const Profile = () => {
   const [extraPdfCredits, setExtraPdfCredits] = useState<number>(0);
   const [fetchingCredits, setFetchingCredits] = useState(true);
 
-  const meta = (user?.user_metadata as { plan?: string; canceling?: boolean; stripe_subscription_id?: string; stripe_period_end?: string; display_name?: string } | null) ?? null;
-  const isCanceling = meta?.canceling === true;
+  const meta = (user?.user_metadata as { display_name?: string } | null) ?? null;
+  const billing = (user?.app_metadata as { plan?: string; canceling?: boolean; stripe_subscription_id?: string; stripe_period_end?: string } | null) ?? null;
+  const isCanceling = billing?.canceling === true;
 
-  const periodEnd = meta?.stripe_period_end;
+  const periodEnd = billing?.stripe_period_end;
   const daysLeft = periodEnd
     ? Math.ceil((new Date(periodEnd).getTime() - new Date().getTime()) / (1000 * 3600 * 24))
     : 0;
 
   const planLabel = isPro
-    ? meta?.plan === 'yearly'
+    ? billing?.plan === 'yearly'
       ? (isCanceling ? t.profile.yearlyProCanceling : t.profile.yearlyPro)
       : (isCanceling ? t.profile.proCanceling : t.profile.proPlan)
     : t.profile.freePlan;
@@ -59,17 +60,15 @@ const Profile = () => {
   const usedToday = isPro ? 0 : DAILY_LIMIT - remainingCredits;
 
   const handleCancelSubscription = async () => {
-    const subId = meta?.stripe_subscription_id;
-    if (!subId) { toast.error("Subscription ID not found. Please refresh."); return; }
+    if (!billing?.stripe_subscription_id) { toast.error("Subscription ID not found. Please refresh."); return; }
     if (!confirm(t.profile.cancelConfirm)) return;
     try {
       const { data, error } = await supabase.functions.invoke('cancel-subscription', {
-        body: { subscriptionId: subId }
+        body: { action: 'cancel' }
       });
       if (error) throw error;
-      await supabase.auth.updateUser({ data: { canceling: true } });
+      await refreshUser();
       toast.success(`${t.profile.cancelSuccess} ${data.cancel_at}`);
-      setTimeout(() => window.location.reload(), 1500);
     } catch (err: any) {
       console.error("Cancel error:", err);
       toast.error("Failed to cancel subscription.");
@@ -78,9 +77,12 @@ const Profile = () => {
 
   const handleReactivate = async () => {
     try {
-      await supabase.auth.updateUser({ data: { canceling: false } });
+      const { error } = await supabase.functions.invoke('cancel-subscription', {
+        body: { action: 'reactivate' }
+      });
+      if (error) throw error;
+      await refreshUser();
       toast.success("Your Pro subscription has been reactivated!");
-      setTimeout(() => window.location.reload(), 1000);
     } catch (err) {
       toast.error("Something went wrong.");
     }

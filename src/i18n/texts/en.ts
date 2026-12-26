@@ -52,6 +52,7 @@ export const en: Texts = {
   example: {
     source: "The boiler has been out for three days. Please send a technician.",
     output: "Котелът не работи от три дни. Моля, изпратете техник.",
+    readBack: "The boiler has not been working for three days. Please send a technician.",
   },
   legalNote: "",
   hero: {
@@ -77,7 +78,7 @@ export const en: Texts = {
     title: "Frequently asked",
     titleAccent: "questions",
     items: [
-      { q: "Do I have to write in Bulgarian?", a: "No. Write in English or in another language and you get the text in Bulgarian. This works for text that you write or paste. Word and PDF files are corrected only when they are in Bulgarian." },
+      { q: "Do I have to write in Bulgarian?", a: "No. Write in English or in another language and you get the text in Bulgarian. Below it we translate the Bulgarian text back, so you can check what it says. This works for text that you write or paste. Word and PDF files are corrected only when they are in Bulgarian." },
       { q: "Can I use it for official papers?", a: "For letters and messages, yes. If an office asks for a certified translation, you need a sworn translator." },
       { q: "Why not just ask a chatbot?", a: "Here you work in the document itself. You see every correction on the page, accept it or undo it, and download the same file. Numbers, e-mails and links are not changed, and amounts, dates and IBANs are checked by calculation." },
       { q: "Does the Word file keep its layout?", a: "Yes. We change only the letters in the wrong words. Tables, pictures, the signature and the page setup stay as they were." },
@@ -160,6 +161,7 @@ export const en: Texts = {
     fixes: { one: "{n} correction", other: "{n} corrections" },
     noFixes: "We found no mistakes.",
     rewritten: "This is your text in Bulgarian.",
+    readBack: { title: "Check the meaning", note: "We translated the Bulgarian text back without looking at your original. If the meaning is the same, you can send it.", failed: "The check translation did not arrive. Your Bulgarian text is ready." },
     hint: "Click a marked word to see what changed.",
     revert: "Keep mine",
     reapply: "Apply the correction",

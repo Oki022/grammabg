@@ -52,6 +52,7 @@ export const tr: Texts = {
   example: {
     source: "Kombi üç gündür çalışmıyor, lütfen bir usta gönderin.",
     output: "Котелът не работи от три дни. Моля, изпратете техник.",
+    readBack: "Kombi üç gündür çalışmıyor. Lütfen bir teknisyen gönderin.",
   },
   legalNote: "Bu sayfa yalnızca Bulgarca ve İngilizce olarak var.",
   hero: {
@@ -77,7 +78,7 @@ export const tr: Texts = {
     title: "Sık sorulan",
     titleAccent: "sorular",
     items: [
-      { q: "Bulgarca yazmak zorunda mıyım?", a: "Hayır. Türkçe ya da başka bir dilde yazın, metni Bulgarca alırsınız. Bu, yazdığınız ya da yapıştırdığınız metinler için geçerli. Word ve PDF dosyaları yalnızca Bulgarca ise düzeltilir." },
+      { q: "Bulgarca yazmak zorunda mıyım?", a: "Hayır. Türkçe ya da başka bir dilde yazın, metni Bulgarca alırsınız. Altında Bulgarca metni geri çeviriyoruz, ne yazdığını kontrol edebilirsiniz. Bu, yazdığınız ya da yapıştırdığınız metinler için geçerli. Word ve PDF dosyaları yalnızca Bulgarca ise düzeltilir." },
       { q: "Resmî evrak için kullanabilir miyim?", a: "Mektup ve mesajlar için evet. Bir kurum onaylı çeviri istiyorsa yeminli tercümana gitmeniz gerekir." },
       { q: "Neden bir sohbet robotuna sormayayım?", a: "Burada belgenin kendisinde çalışırsınız. Her düzeltmeyi sayfada görür, kabul eder ya da geri alır ve aynı dosyayı indirirsiniz. Rakamlar, e-postalar ve bağlantılar değişmez; tutarlar, tarihler ve IBAN'lar hesapla kontrol edilir." },
       { q: "Word dosyasının düzeni bozulur mu?", a: "Hayır. Yalnızca yanlış kelimelerin harflerini değiştiririz. Tablolar, resimler, imza ve sayfa ayarları olduğu gibi kalır." },
@@ -160,6 +161,7 @@ export const tr: Texts = {
     fixes: { other: "{n} düzeltme" },
     noFixes: "Hata bulmadık.",
     rewritten: "Metninizin Bulgarcası bu.",
+    readBack: { title: "Anlamı kontrol edin", note: "Bulgarca metni, sizin yazdığınıza bakmadan geri çevirdik. Anlam aynıysa gönderebilirsiniz.", failed: "Kontrol çevirisi gelmedi. Bulgarca metniniz hazır." },
     hint: "Neyin değiştiğini görmek için işaretli kelimeye tıklayın.",
     revert: "Benimki kalsın",
     reapply: "Düzeltmeyi uygula",

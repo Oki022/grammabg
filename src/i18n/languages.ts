@@ -27,6 +27,18 @@ export const languageOfHome = (pathname: string): Language | undefined => {
   return LANGUAGE_CODES.find((code) => homePath(code) === path);
 };
 
+const shareOf = (text: string, letters: RegExp) => (text.match(letters)?.length ?? 0) / (text.match(/\p{L}/gu)?.length || 1);
+
+/** The language in which the reader can check a Bulgarian text. On the Bulgarian page it is read from the letters
+ *  they wrote with, and left open when those could belong to several languages. */
+export const readerLanguage = (text: string, site: Language): Language | undefined => {
+  if (site !== "bg") return site;
+  if (shareOf(text, /\p{Script=Han}/gu) > 0.5) return "zh";
+  if (shareOf(text, /\p{Script=Arabic}/gu) > 0.5) return "ar";
+  if (shareOf(text, /[іїєґ]/gi) > 0.02) return "uk";
+  if (shareOf(text, /[ыэё]/gi) > 0.01) return "ru";
+};
+
 /** A text that depends on a number. Bulgarian has two forms, Russian three, Arabic six. */
 export type Plural = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
 

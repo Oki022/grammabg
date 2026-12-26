@@ -52,6 +52,7 @@ export const de: Texts = {
   example: {
     source: "Die Heizung funktioniert seit drei Tagen nicht. Bitte schicken Sie einen Techniker.",
     output: "Отоплението не работи от три дни. Моля, изпратете техник.",
+    readBack: "Die Heizung funktioniert seit drei Tagen nicht. Bitte schicken Sie einen Techniker.",
   },
   legalNote: "Diese Seite gibt es nur auf Bulgarisch und Englisch.",
   hero: {
@@ -77,7 +78,7 @@ export const de: Texts = {
     title: "Häufige",
     titleAccent: "Fragen",
     items: [
-      { q: "Muss ich auf Bulgarisch schreiben?", a: "Nein. Schreiben Sie auf Deutsch oder in einer anderen Sprache und Sie erhalten den Text auf Bulgarisch. Das gilt für Text, den Sie schreiben oder einfügen. Word- und PDF-Dateien werden nur korrigiert, wenn sie auf Bulgarisch sind." },
+      { q: "Muss ich auf Bulgarisch schreiben?", a: "Nein. Schreiben Sie auf Deutsch oder in einer anderen Sprache und Sie erhalten den Text auf Bulgarisch. Darunter übersetzen wir den bulgarischen Text zurück, damit Sie prüfen können, was darin steht. Das gilt für Text, den Sie schreiben oder einfügen. Word- und PDF-Dateien werden nur korrigiert, wenn sie auf Bulgarisch sind." },
       { q: "Kann ich es für amtliche Unterlagen verwenden?", a: "Für Briefe und Nachrichten ja. Wenn ein Amt eine beglaubigte Übersetzung verlangt, brauchen Sie einen vereidigten Übersetzer." },
       { q: "Warum nicht einfach einen Chatbot fragen?", a: "Hier arbeiten Sie im Dokument selbst. Sie sehen jede Korrektur auf der Seite, nehmen sie an oder machen sie rückgängig und laden dieselbe Datei herunter. Zahlen, E-Mails und Links werden nicht geändert, und Beträge, Daten und IBANs werden nachgerechnet." },
       { q: "Behält die Word-Datei ihr Layout?", a: "Ja. Wir ändern nur die Buchstaben in den falschen Wörtern. Tabellen, Bilder, die Unterschrift und die Seiteneinstellungen bleiben, wie sie waren." },
@@ -160,6 +161,7 @@ export const de: Texts = {
     fixes: { one: "{n} Korrektur", other: "{n} Korrekturen" },
     noFixes: "Wir haben keine Fehler gefunden.",
     rewritten: "Das ist Ihr Text auf Bulgarisch.",
+    readBack: { title: "Sinn prüfen", note: "Wir haben den bulgarischen Text zurückübersetzt, ohne Ihr Original anzusehen. Stimmt der Sinn überein, können Sie ihn senden.", failed: "Die Kontrollübersetzung ist nicht angekommen. Ihr bulgarischer Text ist fertig." },
     hint: "Klicken Sie auf ein markiertes Wort, um die Änderung zu sehen.",
     revert: "Meins behalten",
     reapply: "Korrektur übernehmen",

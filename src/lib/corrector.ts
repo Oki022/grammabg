@@ -1,3 +1,4 @@
+import type { Language } from "@/i18n/languages";
 import { supabase } from "@/integrations/supabase/client";
 import { REQUEST_CHARS } from "@/lib/plans";
 import { getFingerprint, type Remaining } from "@/lib/usage";
@@ -20,7 +21,28 @@ interface Answer {
   error?: string;
   limitReason?: string;
   remaining?: Remaining;
+  /** What the Bulgarian text says in the reader's language. It arrives after the rest, or is null when it failed. */
+  readBack?: Promise<string | null>;
 }
+
+/** The server sends one line of JSON, and a second one when it also translates the text back. */
+const readAnswer = async (res: Response): Promise<Answer> => {
+  if (!res.body || !res.headers.get("Content-Type")?.includes("ndjson")) return res.json().catch(() => ({}));
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let text = "";
+  const readLine = async () => {
+    while (!text.includes("\n")) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      text += value;
+    }
+    const [line] = text.split("\n", 1);
+    text = text.slice(line.length + 1);
+    return JSON.parse(line);
+  };
+  const answer = await readLine();
+  return { ...answer, readBack: readLine().then(({ readBack }) => readBack || null).catch(() => null) };
+};
 
 const ask = async (body: Record<string, unknown>): Promise<Answer> => {
   const { data: { session } } = await supabase.auth.getSession();
@@ -37,17 +59,17 @@ const ask = async (body: Record<string, unknown>): Promise<Answer> => {
   } catch {
     throw new NetworkError();
   }
-  const data: Answer = await res.json().catch(() => ({}));
+  const data = await readAnswer(res).catch(() => { throw new NetworkError(); });
   if (res.status === 429 || data.limitReason) throw new LimitError(data.limitReason ?? "daily");
   if (res.status === 401 || res.status === 403) throw new SignedOutError();
   if (!res.ok || data.error) throw new Error(data.error ?? `Status ${res.status}`);
   return data;
 };
 
-export const correctText = async (text: string) => {
-  const { result, remaining } = await ask({ text });
+export const correctText = async (text: string, readBackIn?: Language) => {
+  const { result, remaining, readBack } = await ask({ text, readBackIn });
   if (typeof result !== "string") throw new Error("Empty answer");
-  return { text: result.replace(/\r\n/g, "\n").trim(), remaining };
+  return { text: result.replace(/\r\n/g, "\n").trim(), remaining, readBack };
 };
 
 const hasWords = (text: string) => /\p{L}{2}/u.test(text);

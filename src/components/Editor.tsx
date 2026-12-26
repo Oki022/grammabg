@@ -8,8 +8,10 @@ import DropZone from "@/components/document/DropZone";
 import FindingsList from "@/components/document/FindingsList";
 import CorrectedText from "@/components/editor/CorrectedText";
 import LimitDialog, { type LimitKind } from "@/components/editor/LimitDialog";
+import ReadBackRow, { type ReadBack } from "@/components/editor/ReadBackRow";
 import SourceField from "@/components/editor/SourceField";
 import { useAuth } from "@/hooks/useAuth";
+import { readerLanguage } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { correctBlocks, correctText, LimitError, NetworkError, SignedOutError } from "@/lib/corrector";
 import { touchesData } from "@/lib/document/changes";
@@ -73,6 +75,7 @@ const Editor = () => {
   const [ownResult, setResult] = useState<Result | null>(null);
   const result = useMemo<Result>(() => ownResult ?? { ...t.example, isExample: true }, [ownResult, t]);
   const [reverted, setReverted] = useState<ReadonlySet<number>>(new Set());
+  const [ownReadBack, setReadBack] = useState<ReadBack | null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
   /** Counts the results, so that the marks appear again for every new one. */
   const [run, setRun] = useState(0);
@@ -93,6 +96,7 @@ const Editor = () => {
   const fileInput = useRef<HTMLInputElement>(null);
   const sourceField = useRef<HTMLTextAreaElement>(null);
   const resultPane = useRef<HTMLDivElement>(null);
+  const shown = useRef<Result | null>(null);
 
   const diff = useMemo(() => diffTexts(result.source, result.output), [result.source, result.output]);
   const finalText = useMemo(() => composeText(diff.corrected, reverted), [diff, reverted]);
@@ -102,6 +106,10 @@ const Editor = () => {
   const showsExampleOnly = !!result.isExample && !isUnchanged;
   const hasInput = !!input.trim();
   const isDone = hasInput && isUnchanged;
+  const readBack = ((): ReadBack | null => {
+    if (fixing) return language === "bg" ? null : { language };
+    return result.isExample && t.example.readBack ? { language, text: t.example.readBack } : ownReadBack;
+  })();
 
   useEffect(() => { sessionStorage.setItem(DRAFT_KEY, input); }, [input]);
   useEffect(() => { if (chosenMode) localStorage.setItem(MODE_KEY, chosenMode); }, [chosenMode]);
@@ -139,6 +147,8 @@ const Editor = () => {
     const { changes } = next ? diffTexts(next.source, next.output) : { changes: [] };
     setReverted(new Set(changes.filter((change) => isKept(kept, change.original)).map((change) => change.id)));
     setActiveId(null);
+    setReadBack(null);
+    shown.current = next;
     setResult(next);
     setRun((n) => n + 1);
   };
@@ -236,6 +246,8 @@ const Editor = () => {
     setFixing(true);
     try {
       let output: string;
+      let coming: Promise<string | null> | undefined;
+      const reader = readerLanguage(input, language);
       if (input.length > REQUEST_CHARS) {
         const lines = input.split("\n");
         const { corrected, complete, failure } = await correctBlocks(lines);
@@ -243,12 +255,19 @@ const Editor = () => {
         if (failure instanceof LimitError) showLimit(failure.reason);
         if (!complete) toast.warning(t.doc.incomplete);
       } else {
-        const answer = await correctText(input);
+        const answer = await correctText(input, reader);
         output = answer.text;
+        coming = answer.readBack;
         updateChecks(answer.remaining);
       }
       output = protectData(input, output);
-      show({ source: input, output });
+      const next = { source: input, output };
+      show(next);
+      if (coming && reader) {
+        setReadBack({ language: reader });
+        // It is dropped when another text has taken the place of this one in the meantime.
+        coming.then((text) => { if (shown.current === next) setReadBack({ language: reader, text }); });
+      }
       saveToHistory({ original: input, corrected: output }, user?.id);
       if (window.innerWidth < 768) resultPane.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {
@@ -469,6 +488,7 @@ const Editor = () => {
               )}
             </div>
           </div>
+          {readBack && <ReadBackRow readBack={readBack} />}
           {findings.length > 0 && (
             <div className="border-t border-border p-4 sm:px-6 md:col-span-2"><FindingsList findings={findings} /></div>
           )}

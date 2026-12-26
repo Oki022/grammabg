@@ -1,4 +1,4 @@
-description: GrammaBG вЂ” Bulgarian correction quality evals
+description: GrammaBG — Bulgarian correction quality evals
 
 prompts:
   - file://prompts/correct-bg.txt
@@ -28,12 +28,12 @@ defaultTest:
         if (out.includes('```')) {
           return { pass: false, score: 0, reason: 'Output wrapped in a markdown code fence' };
         }
-        if (/^(here is|here's|corrected|РєРѕСЂРёРіРёСЂР°РЅ|РµС‚Рѕ|РїРѕРїСЂР°РІРµРЅ)/i.test(out)) {
+        if (/^(here is|here's|corrected|коригиран|ето|поправен)/i.test(out)) {
           return { pass: false, score: 0, reason: 'Model added commentary instead of returning only the text' };
         }
         const ratio = out.length / Math.max(src.length, 1);
         if (ratio < 0.6 || ratio > 1.6) {
-          return { pass: false, score: 0, reason: `Length ratio ${ratio.toFixed(2)} вЂ” text was rewritten, not corrected` };
+          return { pass: false, score: 0, reason: `Length ratio ${ratio.toFixed(2)} — text was rewritten, not corrected` };
         }
         return true;
 

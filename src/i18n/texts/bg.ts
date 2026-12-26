@@ -245,6 +245,8 @@ export const bg = {
     close: "Затвори",
     readyTitle: "Документът е отворен",
     readyDesc: "Поправяме правописа, граматиката и запетаите. Оформлението остава същото.",
+    /** Stands in the place of readyDesc when the sample is open. The other languages also say that files are not translated. */
+    sampleDesc: "Това е примерна оферта с грешки. Натиснете бутона и вижте какво поправяме.",
     tooLong: "Ще поправим първите {n} страници по 1800 знака. Останалото остава без промяна.",
     fix: "Поправи документа",
     fixFirst: "Поправи първите {n} страници",

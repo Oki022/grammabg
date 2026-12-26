@@ -74,7 +74,7 @@ const dateExists = (day: number, month: number, year: number) =>
   month >= 1 && month <= 12 && day >= 1 && day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
 
 const MONTHS = ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"];
-const WEEKDAYS = ["неделя", "понеделник", "вторник", "сряда", "четвъртък", "петък", "събота"];
+export const WEEKDAYS = ["неделя", "понеделник", "вторник", "сряда", "четвъртък", "петък", "събота"];
 const DATE = `(\\d{1,2})(?:\\.(\\d{1,2})\\.|\\s(${MONTHS.join("|")})\\s)(\\d{4})`;
 const LETTER = "а-яА-Яa-zA-Z";
 

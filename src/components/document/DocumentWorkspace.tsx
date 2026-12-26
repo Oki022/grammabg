@@ -197,7 +197,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
             {!result && (
               <div>
                 <h2 className="text-lg font-semibold">{isFixing ? t.editor.fixing : d.readyTitle}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{isTooLong ? d.tooLong.replace("{n}", String(isPro ? PRO_PAGES : FREE_PAGES)) : d.readyDesc}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{isTooLong ? d.tooLong.replace("{n}", String(isPro ? PRO_PAGES : FREE_PAGES)) : sample ? d.sampleDesc : d.readyDesc}</p>
                 {isFixing && (
                   <div role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={t.editor.fixing} className="mt-4 h-2 overflow-hidden rounded-full bg-foreground/10">
                     <div className="h-full animate-pulse rounded-full bg-primary transition-[width] duration-700" style={{ width: `${progress * 100}%` }} />

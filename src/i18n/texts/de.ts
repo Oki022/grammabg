@@ -252,6 +252,7 @@ export const de: Texts = {
     close: "Schließen",
     readyTitle: "Das Dokument ist geöffnet",
     readyDesc: "Wir korrigieren Rechtschreibung, Grammatik und Kommas. Das Layout bleibt gleich.",
+    sampleDesc: "Das ist ein bulgarisches Angebot mit Fehlern. Klicken Sie auf den Button und sehen Sie, was wir korrigieren. Dateien korrigieren wir nur auf Bulgarisch. Für eine Übersetzung nutzen Sie den Reiter „Text“.",
     tooLong: "Wir korrigieren die ersten {n} Seiten mit je 1800 Zeichen. Der Rest bleibt unverändert.",
     fix: "Dokument korrigieren",
     fixFirst: "Die ersten {n} Seiten korrigieren",

@@ -252,6 +252,7 @@ export const tr: Texts = {
     close: "Kapat",
     readyTitle: "Belge açıldı",
     readyDesc: "Yazım, dil bilgisi ve virgülleri düzeltiriz. Sayfa düzeni aynı kalır.",
+    sampleDesc: "Bu, içinde hatalar olan Bulgarca bir teklif. Düğmeye basın, neyi düzelttiğimizi görün. Dosyaları yalnızca Bulgarcaysa düzeltiriz. Çeviri için Metin sekmesini kullanın.",
     tooLong: "1800 karakterlik ilk {n} sayfayı düzelteceğiz. Kalanı değişmez.",
     fix: "Belgeyi düzelt",
     fixFirst: "İlk {n} sayfayı düzelt",

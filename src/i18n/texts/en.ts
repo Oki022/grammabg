@@ -252,6 +252,7 @@ export const en: Texts = {
     close: "Close",
     readyTitle: "The document is open",
     readyDesc: "We correct spelling, grammar and commas. The layout stays the same.",
+    sampleDesc: "This is a Bulgarian offer with mistakes. Press the button to see what we correct. We correct files only in Bulgarian. For a translation, use the Text tab.",
     tooLong: "We will correct the first {n} pages of 1800 characters. The rest stays unchanged.",
     fix: "Correct the document",
     fixFirst: "Correct the first {n} pages",

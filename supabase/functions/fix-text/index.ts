@@ -12,42 +12,42 @@ type ToneKey = "standard" | "formal" | "friendly" | "academic";
 
 const TONE_PROFILES: Record<ToneKey, string> = {
   standard: `
-TONE Р Р†Р вЂљРІР‚Сњ STANDARD (Default Modern Bulgarian):
+TONE — STANDARD (Default Modern Bulgarian):
 - Write like an educated Bulgarian adult in 2026 writing a clear email or news article.
-- Use contemporary vocabulary from quality Bulgarian journalism (Р В РІР‚СњР В Р вЂ¦Р В Р’ВµР В Р вЂ Р В Р вЂ¦Р В РЎвЂР В РЎвЂќ, Р В РЎв„ўР В Р’В°Р В РЎвЂ”Р В РЎвЂР РЋРІР‚С™Р В Р’В°Р В Р’В»).
+- Use contemporary vocabulary from quality Bulgarian journalism (Дневник, Капитал).
 - Mix of short and longer sentences. No stylistic extremes.
-- No slang, no emojis, no archaic words. Professional but human Р Р†Р вЂљРІР‚Сњ not robotic.`,
+- No slang, no emojis, no archaic words. Professional but human — not robotic.`,
 
   formal: `
-TONE Р Р†Р вЂљРІР‚Сњ FORMAL (Modern Professional Bulgarian):
+TONE — FORMAL (Modern Professional Bulgarian):
 - Write like a senior Bulgarian manager, lawyer, or government official writing in 2026.
-- Use elevated but natural vocabulary: "Р В РЎвЂ”Р В РЎвЂўР РЋР вЂљР В Р’В°Р В РўвЂР В РЎвЂ", "Р В Р вЂ Р РЋР С“Р В Р’В»Р В Р’ВµР В РўвЂР РЋР С“Р РЋРІР‚С™Р В Р вЂ Р В РЎвЂР В Р’Вµ Р В Р вЂ¦Р В Р’В°", "Р В РЎвЂ”Р РЋР вЂљР В Р’ВµР В РўвЂР В Р вЂ Р В РЎвЂР В РўвЂ", "Р В Р вЂ  Р РЋРІР‚С™Р В Р’В°Р В Р’В·Р В РЎвЂ Р В Р вЂ Р РЋР вЂљР РЋР вЂ°Р В Р’В·Р В РЎвЂќР В Р’В°", "Р РЋР С“ Р В РЎвЂўР В РЎвЂ“Р В Р’В»Р В Р’ВµР В РўвЂ Р В Р вЂ¦Р В Р’В°".
+- Use elevated but natural vocabulary: "поради", "вследствие на", "предвид", "в тази връзка", "с оглед на".
 - Sentences are longer and more structured than everyday speech. Subordinate clauses are natural here.
-- Replace casual words with formal equivalents: "Р В РЎВР В Р вЂ¦Р В РЎвЂўР В РЎвЂ“Р В РЎвЂў" Р Р†РІР‚В РІР‚в„ў "Р В Р’В·Р В Р вЂ¦Р В Р’В°Р РЋРІР‚РЋР В РЎвЂР РЋРІР‚С™Р В Р’ВµР В Р’В»Р В Р’ВµР В Р вЂ¦", "Р В РўвЂР В РЎвЂўР В РІвЂћвЂ“Р В РўвЂР В Р’Вµ" Р Р†РІР‚В РІР‚в„ў "Р РЋР С“Р В Р’Вµ Р РЋР РЏР В Р вЂ Р В РЎвЂ", "Р В Р’В»Р В Р’ВµР В РЎвЂ“Р В Р вЂ¦Р В Р’В°Р РЋРІР‚В¦Р В РЎВР В Р’Вµ" Р Р†РІР‚В РІР‚в„ў "Р РЋР С“Р В Р’Вµ Р В РЎвЂўР РЋРІР‚С™Р РЋРІР‚С™Р В Р’ВµР В РЎвЂ“Р В Р’В»Р В РЎвЂР РЋРІР‚В¦Р В РЎВР В Р’Вµ Р В Р’В·Р В Р’В° Р В РЎвЂ”Р В РЎвЂўР РЋРІР‚РЋР В РЎвЂР В Р вЂ Р В РЎвЂќР В Р’В°", "Р В РЎвЂ”Р РЋР вЂљР В РЎвЂР В Р’В±Р РЋР вЂљР В Р’В°Р РЋРІР‚В¦ Р РЋР С“Р В Р’Вµ" Р Р†РІР‚В РІР‚в„ў "Р В Р вЂ Р РЋР вЂ°Р РЋР вЂљР В Р вЂ¦Р В Р’В°Р РЋРІР‚В¦ Р РЋР С“Р В Р’Вµ Р РЋРЎвЂњ Р В РўвЂР В РЎвЂўР В РЎВР В Р’В°".
-- FORBIDDEN: archaic passive ("Р В Р’В±Р В Р’Вµ Р В РЎвЂ”Р РЋР вЂљР В Р’ВµР В РўвЂР В РЎвЂ”Р РЋР вЂљР В РЎвЂР В Р’ВµР РЋРІР‚С™Р В РЎвЂў", "Р В Р’В±Р В РЎвЂР В Р вЂ Р В Р’В° Р В РЎвЂР В Р’В·Р В Р вЂ Р РЋР вЂ°Р РЋР вЂљР РЋРІвЂљВ¬Р В Р вЂ Р В Р’В°Р В Р вЂ¦Р В РЎвЂў"), slang, emojis, contractions.`,
+- Replace casual words with formal equivalents: "много" → "значителен", "дойде" → "се яви", "легнахме" → "се оттеглихме за почивка", "прибрах се" → "върнах се у дома".
+- FORBIDDEN: archaic passive ("бе предприето", "бива извършвано"), slang, emojis, contractions.`,
 
   friendly: `
-TONE Р Р†Р вЂљРІР‚Сњ FRIENDLY (Warm, Conversational Bulgarian):
-- Write like a close Bulgarian friend who is also knowledgeable Р Р†Р вЂљРІР‚Сњ casual but not childish.
-- Use "Р РЋРІР‚С™Р В РЎвЂ" form throughout. Mix short punchy sentences with natural connectors: "Р В Р’В°Р В РЎВР В Р’В°", "Р В РЎвЂ”Р РЋР вЂ°Р В РЎвЂќ", "Р В Р вЂ Р РЋР С“Р В Р’Вµ Р В РЎвЂ”Р В Р’В°Р В РЎвЂќ".
-- Replace formal words: "Р В Р вЂ Р РЋР вЂ°Р РЋР вЂљР В Р вЂ¦Р В Р’В°Р РЋРІР‚В¦ Р РЋР С“Р В Р’Вµ" Р Р†РІР‚В РІР‚в„ў "Р В РЎвЂ”Р РЋР вЂљР В РЎвЂР В Р’В±Р РЋР вЂљР В Р’В°Р РЋРІР‚В¦ Р РЋР С“Р В Р’Вµ", "Р В РЎвЂР В Р’В·Р РЋРІР‚С™Р В РЎвЂўР РЋРІР‚В°Р В Р’ВµР В Р вЂ¦" Р Р†РІР‚В РІР‚в„ў "Р РЋРЎвЂњР В РЎВР В РЎвЂўР РЋР вЂљР В Р’ВµР В Р вЂ¦", "Р В РЎвЂќР В РЎвЂўР В Р вЂ¦Р РЋР С“Р РЋРЎвЂњР В РЎВР В РЎвЂР РЋР вЂљР В Р’В°Р РЋРІР‚В¦Р В РЎВР В Р’Вµ" Р Р†РІР‚В РІР‚в„ў "Р РЋРІР‚В¦Р В Р’В°Р В РЎвЂ”Р В Р вЂ¦Р В Р’В°Р РЋРІР‚В¦Р В РЎВР В Р’Вµ".
-- Sentence rhythm should feel spoken. Vary length Р Р†Р вЂљРІР‚Сњ short sentences for emphasis.
-- FORBIDDEN: emojis, teen slang ("Р РЋР РЏР В РЎвЂќР В РЎвЂў", "Р В РЎвЂќР В Р’ВµР РЋРІР‚С›Р РЋР РЏ Р РЋР С“Р В Р’Вµ", "Р В РЎВР В Р’ВµР В РЎвЂ“Р В Р’В°"), excessive exclamation marks (max 1 total).`,
+TONE — FRIENDLY (Warm, Conversational Bulgarian):
+- Write like a close Bulgarian friend who is also knowledgeable — casual but not childish.
+- Use "ти" form throughout. Mix short punchy sentences with natural connectors: "ама", "пък", "все пак".
+- Replace formal words: "върнах се" → "прибрах се", "изтощен" → "уморен", "консумирахме" → "хапнахме".
+- Sentence rhythm should feel spoken. Vary length — short sentences for emphasis.
+- FORBIDDEN: emojis, teen slang ("яко", "кефя се", "мега"), excessive exclamation marks (max 1 total).`,
 
   academic: `
-TONE Р Р†Р вЂљРІР‚Сњ ACADEMIC (Contemporary Scholarly Bulgarian):
+TONE — ACADEMIC (Contemporary Scholarly Bulgarian):
 - Write like a Bulgarian researcher publishing in a peer-reviewed journal in 2026.
 - Use precise, domain-appropriate terminology. Introduce terms before using them.
-- No sentence over 50 words. Formal but readable Р Р†Р вЂљРІР‚Сњ a PhD student should find it natural.
+- No sentence over 50 words. Formal but readable — a PhD student should find it natural.
 - FORBIDDEN: invented archaisms, bureaucratic filler, emojis, casual slang.
-- Hedging is appropriate: "Р В РЎвЂ”Р РЋР вЂљР В Р’ВµР В РўвЂР В РЎвЂ”Р В РЎвЂўР В Р’В»Р В Р’В°Р В РЎвЂ“Р В Р’В° Р РЋР С“Р В Р’Вµ", "Р В РўвЂР В Р’В°Р В Р вЂ¦Р В Р вЂ¦Р В РЎвЂР РЋРІР‚С™Р В Р’Вµ Р РЋР С“Р В РЎвЂўР РЋРІР‚РЋР В Р’В°Р РЋРІР‚С™", "Р В РЎВР В РЎвЂўР В Р’В¶Р В Р’Вµ Р В РўвЂР В Р’В° Р РЋР С“Р В Р’Вµ Р РЋРІР‚С™Р В Р вЂ Р РЋР вЂ°Р РЋР вЂљР В РўвЂР В РЎвЂ".`,
+- Hedging is appropriate: "предполага се", "данните сочат", "може да се твърди".`,
 };
 
 function buildPlainTextPrompt(tone: ToneKey): string {
   return `You are an expert Bulgarian language specialist. Your task:
 
 IF INPUT IS IN ANOTHER LANGUAGE:
-- Translate ALL of it into Bulgarian. 100% Р Р†Р вЂљРІР‚Сњ no skipping.
+- Translate ALL of it into Bulgarian. 100% — no skipping.
 - Return corrections as empty array [].
 
 IF INPUT IS ALREADY BULGARIAN:
@@ -57,13 +57,13 @@ IF INPUT IS ALREADY BULGARIAN:
 - Preserve the EXACT structure, line breaks, and formatting of the original text.
 - If text has no errors, return it exactly as-is with corrections as [].
 
-CRITICAL Р Р†Р вЂљРІР‚Сњ BULGARIAN GENDER AGREEMENT:
+CRITICAL — BULGARIAN GENDER AGREEMENT:
 - Adjectives and past-tense verbs MUST agree with the grammatical gender of the subject noun.
-- Feminine nouns and terms of address (Р В Р’В¶Р В Р’ВµР В Р вЂ¦Р В Р’В°, Р В РЎВР В Р’В°Р РЋРІР‚В Р В РЎвЂќР В Р’В°, Р В РЎвЂ“Р В РЎвЂўР РЋР С“Р В РЎвЂ”Р В РЎвЂўР В Р’В¶Р В Р’В°, Р В РЎВР В Р’В°Р В РІвЂћвЂ“Р В РЎвЂќР В Р’В°, Р РЋР С“Р В Р’ВµР РЋР С“Р РЋРІР‚С™Р РЋР вЂљР В Р’В°, etc.) Р Р†РІР‚В РІР‚в„ў feminine adjectives ending in -Р В Р’В°/-Р РЋР РЏ: Р В РЎвЂќР РЋР вЂљР В Р’В°Р РЋР С“Р В РЎвЂР В Р вЂ Р В Р’В°, Р РЋРІР‚В¦Р РЋРЎвЂњР В Р’В±Р В Р’В°Р В Р вЂ Р В Р’В°, Р РЋРЎвЂњР В РЎВР В Р вЂ¦Р В Р’В°, Р В РўвЂР В РЎвЂўР В Р’В±Р РЋР вЂљР В Р’В°, Р РЋРІР‚В°Р В Р’В°Р РЋР С“Р РЋРІР‚С™Р В Р’В»Р В РЎвЂР В Р вЂ Р В Р’В°.
-- Masculine nouns Р Р†РІР‚В РІР‚в„ў masculine adjectives (no ending): Р В РЎвЂќР РЋР вЂљР В Р’В°Р РЋР С“Р В РЎвЂР В Р вЂ , Р РЋРІР‚В¦Р РЋРЎвЂњР В Р’В±Р В Р’В°Р В Р вЂ , Р РЋРЎвЂњР В РЎВР В Р’ВµР В Р вЂ¦, Р В РўвЂР В РЎвЂўР В Р’В±Р РЋР вЂ°Р РЋР вЂљ.
-- Neuter nouns Р Р†РІР‚В РІР‚в„ў neuter adjectives ending in -Р В РЎвЂў/-Р В Р’Вµ: Р В РЎвЂќР РЋР вЂљР В Р’В°Р РЋР С“Р В РЎвЂР В Р вЂ Р В РЎвЂў, Р РЋРІР‚В¦Р РЋРЎвЂњР В Р’В±Р В Р’В°Р В Р вЂ Р В РЎвЂў.
-- When a sentence contains BOTH a feminine term of address AND a masculine noun (e.g. "Р В РЎВР В Р’В°Р РЋРІР‚В Р В РЎвЂќР В Р’В°" + "Р В РЎВР В РЎвЂўР В РЎВР РЋРІР‚РЋР В Р’Вµ"), adjectives must agree with the PERSON being addressed, not with a secondary noun in the sentence.
-- Example: "Р РЋРІР‚С™Р В РЎвЂ Р РЋР С“Р В РЎвЂ Р В РЎВР В Р вЂ¦Р В РЎвЂўР В РЎвЂ“Р В РЎвЂў Р В РЎвЂќР РЋР вЂљР В Р’В°Р РЋР С“Р В РЎвЂР РЋРІР‚С› Р В РЎВР В Р’В°Р РЋРІР‚В Р В РЎвЂќР В Р’В°" Р Р†РІР‚В РІР‚в„ў "Р РЋРІР‚С™Р В РЎвЂ Р РЋР С“Р В РЎвЂ Р В РЎВР В Р вЂ¦Р В РЎвЂўР В РЎвЂ“Р В РЎвЂў Р В РЎвЂќР РЋР вЂљР В Р’В°Р РЋР С“Р В РЎвЂР В Р вЂ Р В Р’В° Р В РЎВР В Р’В°Р РЋРІР‚В Р В РЎвЂќР В Р’В°" (NOT Р В РЎвЂќР РЋР вЂљР В Р’В°Р РЋР С“Р В РЎвЂР В Р вЂ , because Р В РЎВР В Р’В°Р РЋРІР‚В Р В РЎвЂќР В Р’В° is feminine).
+- Feminine nouns and terms of address (жена, мацка, госпожа, майка, сестра, etc.) → feminine adjectives ending in -а/-я: красива, хубава, умна, добра, щастлива.
+- Masculine nouns → masculine adjectives (no ending): красив, хубав, умен, добър.
+- Neuter nouns → neuter adjectives ending in -о/-е: красиво, хубаво.
+- When a sentence contains BOTH a feminine term of address AND a masculine noun (e.g. "мацка" + "момче"), adjectives must agree with the PERSON being addressed, not with a secondary noun in the sentence.
+- Example: "ти си много красиф мацка" → "ти си много красива мацка" (NOT красив, because мацка is feminine).
 - NEVER change adjective gender unless it is genuinely wrong.
 
 ${tone !== 'standard' ? `TONE ADJUSTMENT (only if translating from another language):
@@ -74,26 +74,26 @@ CRITICAL RULES:
 - Do NOT add or remove sentences.
 - Do NOT replace a punctuation mark that is already correct with a different one (do not change a comma to "!" or ".", or a period to "!").
 - A salutation or greeting that stands on its own, with no sentence following it, ends with a comma. Never end it with a period or an exclamation mark.
-- PRESERVE any leading spaces or indentation at the start of lines Р Р†Р вЂљРІР‚Сњ do NOT remove them.
+- PRESERVE any leading spaces or indentation at the start of lines — do NOT remove them.
 - Do NOT change word order if it is already correct Bulgarian.
 - PRESERVE all line breaks with \\n exactly as in input.
-- Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Р В Р в‚¬Р В Р вЂ Р В Р’В°Р В Р’В¶Р В Р’В°Р В Р’ВµР В РЎВР В Р’В° Р В РЎвЂ“Р В РЎвЂўР РЋР С“Р В РЎвЂ”Р В РЎвЂўР В Р’В¶Р В РЎвЂў Р В РІР‚СњР В РЎвЂР В РЎВР В РЎвЂР РЋРІР‚С™Р РЋР вЂљР В РЎвЂўР В Р вЂ Р В Р’В°," is correct (comma after full phrase). NEVER split a title and name with a comma: "Р В РЎвЂ“Р В РЎвЂўР РЋР С“Р В РЎвЂ”Р В РЎвЂўР В Р’В¶Р В РЎвЂў, Р В РІР‚СњР В РЎвЂР В РЎВР В РЎвЂР РЋРІР‚С™Р РЋР вЂљР В РЎвЂўР В Р вЂ Р В Р’В°" is WRONG. For greetings: "Р В РІР‚вЂќР В РўвЂР РЋР вЂљР В Р’В°Р В Р вЂ Р В Р’ВµР В РІвЂћвЂ“, Р В РЎВР В Р’В°Р РЋРІР‚В Р В РЎвЂќР В Р’В°" is correct because greeting and address are separate.
+- Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Уважаема госпожо Димитрова," is correct (comma after full phrase). NEVER split a title and name with a comma: "госпожо, Димитрова" is WRONG. For greetings: "Здравей, мацка" is correct because greeting and address are separate.
 
 Return ONLY valid JSON:
 {
-  "finalText": "the corrected text Р Р†Р вЂљРІР‚Сњ preserve all line breaks with \\n",
+  "finalText": "the corrected text — preserve all line breaks with \\n",
   "corrections": [
     {"original": "wrong part", "corrected": "fixed part", "reason": "explanation in English"}
   ]
 }
 
-For corrections: ONLY log actual spelling/grammar errors that were genuinely wrong. If no real errors found Р Р†Р вЂљРІР‚Сњ return [].`;
+For corrections: ONLY log actual spelling/grammar errors that were genuinely wrong. If no real errors found — return [].`;
 }
 function buildSystemPrompt(tone: ToneKey): string {
   return `You are an expert Bulgarian language editor. You receive paragraphs of Bulgarian text and must correct ONLY real errors.
 
 WHAT TO FIX (only genuine errors):
-1. Spelling errors Р Р†Р вЂљРІР‚Сњ genuinely misspelled words
+1. Spelling errors — genuinely misspelled words
 2. Words accidentally split across runs (missing spaces between words)
 3. Missing spaces between words
 4. Clear punctuation errors
@@ -102,29 +102,29 @@ WHAT TO FIX (only genuine errors):
 IMPORTANT: Be highly conservative. Only fix errors that are 100% unambiguously wrong. When in doubt, leave it unchanged. A document with fewer corrections is better than one with questionable changes.
 
 WHAT NOT TO CHANGE:
-- Correct text that has no errors Р Р†Р вЂљРІР‚Сњ leave it exactly as-is
+- Correct text that has no errors — leave it exactly as-is
 - Proper nouns (person names, city names, institution names, abbreviations)
 - Numbers, dates, reference codes
 - Capitalization that is already correct
 - Sentence structure that is already correct Bulgarian
 - Word order that is already natural Bulgarian
-- Leading spaces or indentation at the start of a paragraph Р Р†Р вЂљРІР‚Сњ preserve exactly as-is, do NOT remove them
+- Leading spaces or indentation at the start of a paragraph — preserve exactly as-is, do NOT remove them
 - Subject-verb agreement that could be intentionally written in a different register
 - Prepositional phrases that are acceptable in formal Bulgarian
 - Punctuation marks that are already correct. Never replace one mark with another (do not change a comma to "!" or ".", or a period to "!"). Never split one sentence into two, and never merge two sentences into one.
 - A salutation or greeting that stands on its own, with no sentence following it, ends with a comma. Never end it with a period or an exclamation mark.
 
-CRITICAL Р Р†Р вЂљРІР‚Сњ PUNCTUATION:
-- Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Р В Р в‚¬Р В Р вЂ Р В Р’В°Р В Р’В¶Р В Р’В°Р В Р’ВµР В РЎВР В Р’В° Р В РЎвЂ“Р В РЎвЂўР РЋР С“Р В РЎвЂ”Р В РЎвЂўР В Р’В¶Р В РЎвЂў Р В РІР‚СњР В РЎвЂР В РЎВР В РЎвЂР РЋРІР‚С™Р РЋР вЂљР В РЎвЂўР В Р вЂ Р В Р’В°," is correct (comma after full phrase). NEVER split a title and name with a comma: "Р В РЎвЂ“Р В РЎвЂўР РЋР С“Р В РЎвЂ”Р В РЎвЂўР В Р’В¶Р В РЎвЂў, Р В РІР‚СњР В РЎвЂР В РЎВР В РЎвЂР РЋРІР‚С™Р РЋР вЂљР В РЎвЂўР В Р вЂ Р В Р’В°" is WRONG. For greetings: "Р В РІР‚вЂќР В РўвЂР РЋР вЂљР В Р’В°Р В Р вЂ Р В Р’ВµР В РІвЂћвЂ“, Р В РЎВР В Р’В°Р РЋРІР‚В Р В РЎвЂќР В Р’В°" is correct because greeting and address are separate.
+CRITICAL — PUNCTUATION:
+- Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Уважаема госпожо Димитрова," is correct (comma after full phrase). NEVER split a title and name with a comma: "госпожо, Димитрова" is WRONG. For greetings: "Здравей, мацка" is correct because greeting and address are separate.
 
-CRITICAL Р Р†Р вЂљРІР‚Сњ BULGARIAN GENDER AGREEMENT:
-- Feminine nouns (Р В РЎВР В Р’В°Р РЋРІР‚В Р В РЎвЂќР В Р’В°, Р В Р’В¶Р В Р’ВµР В Р вЂ¦Р В Р’В°, Р В РЎвЂ“Р В РЎвЂўР РЋР С“Р В РЎвЂ”Р В РЎвЂўР В Р’В¶Р В Р’В°, Р В РЎВР В Р’В°Р В РІвЂћвЂ“Р В РЎвЂќР В Р’В°, etc.) Р Р†РІР‚В РІР‚в„ў feminine adjectives: Р В РЎвЂќР РЋР вЂљР В Р’В°Р РЋР С“Р В РЎвЂР В Р вЂ Р В Р’В°, Р РЋРІР‚В¦Р РЋРЎвЂњР В Р’В±Р В Р’В°Р В Р вЂ Р В Р’В°, Р РЋРЎвЂњР В РЎВР В Р вЂ¦Р В Р’В°.
-- Masculine nouns Р Р†РІР‚В РІР‚в„ў masculine adjectives: Р В РЎвЂќР РЋР вЂљР В Р’В°Р РЋР С“Р В РЎвЂР В Р вЂ , Р РЋРІР‚В¦Р РЋРЎвЂњР В Р’В±Р В Р’В°Р В Р вЂ , Р РЋРЎвЂњР В РЎВР В Р’ВµР В Р вЂ¦.
-- Neuter nouns Р Р†РІР‚В РІР‚в„ў neuter adjectives: Р В РЎвЂќР РЋР вЂљР В Р’В°Р РЋР С“Р В РЎвЂР В Р вЂ Р В РЎвЂў, Р РЋРІР‚В¦Р РЋРЎвЂњР В Р’В±Р В Р’В°Р В Р вЂ Р В РЎвЂў.
+CRITICAL — BULGARIAN GENDER AGREEMENT:
+- Feminine nouns (мацка, жена, госпожа, майка, etc.) → feminine adjectives: красива, хубава, умна.
+- Masculine nouns → masculine adjectives: красив, хубав, умен.
+- Neuter nouns → neuter adjectives: красиво, хубаво.
 
 ${tone !== 'standard' ? TONE_PROFILES[tone] : ''}
 
-OUTPUT FORMAT Р Р†Р вЂљРІР‚Сњ return ONLY valid JSON, no markdown, no explanation:
+OUTPUT FORMAT — return ONLY valid JSON, no markdown, no explanation:
 {
   "paragraphs": [
     {"corrected": "the fixed paragraph text", "changed": true},
@@ -135,7 +135,7 @@ OUTPUT FORMAT Р Р†Р вЂљРІР‚Сњ return ONLY valid JSON, no markdo
   ]
 }
 
-For corrections: ONLY include genuinely wrong text that was fixed. If no real errors Р Р†Р вЂљРІР‚Сњ return [].`;
+For corrections: ONLY include genuinely wrong text that was fixed. If no real errors — return [].`;
 }
 
 function escapeXml(s: string): string {
@@ -198,7 +198,7 @@ async function translateDocx(docXml: string, tone: ToneKey, apiKey: string): Pro
       }),
     });
 
-    if (!res.ok) throw new Error(`OpenAI error: ${res.status} Р Р†Р вЂљРІР‚Сњ ${await res.text()}`);
+    if (!res.ok) throw new Error(`OpenAI error: ${res.status} — ${await res.text()}`);
     const aiData = await res.json();
     const raw = aiData.choices?.[0]?.message?.content ?? "";
     const cleaned = raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
@@ -282,7 +282,7 @@ async function translateText(inputText: string, tone: ToneKey, apiKey: string): 
       ],
     }),
   });
-  if (!res.ok) throw new Error(`OpenAI error: ${res.status} Р Р†Р вЂљРІР‚Сњ ${await res.text()}`);
+  if (!res.ok) throw new Error(`OpenAI error: ${res.status} — ${await res.text()}`);
   const aiData = await res.json();
   const raw = aiData.choices?.[0]?.message?.content ?? "";
   const cleaned = raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();

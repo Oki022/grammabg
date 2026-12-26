@@ -26,7 +26,9 @@ entrypoint = "./functions/create-checkout-session/index.ts"
 
 [functions.stripe-webhook]
 enabled = true
-verify_jwt = true
+# Stripe sends no Supabase JWT, so with verify_jwt = true the gateway rejects
+# every event with 401. The function checks the Stripe signature itself.
+verify_jwt = false
 import_map = "./functions/stripe-webhook/deno.json"
 # Uncomment to specify a custom file path to the entrypoint.
 # Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx

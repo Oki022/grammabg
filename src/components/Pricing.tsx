@@ -83,7 +83,7 @@ const Pricing = ({ showBackButton = false }: { showBackButton?: boolean }) => {
   const { t } = useLanguage();
 
   const currentPlan: PlanId | null = user
-    ? ((user.user_metadata as { plan?: PlanId } | null)?.plan ?? "free")
+    ? ((user.app_metadata as { plan?: PlanId } | null)?.plan ?? "free")
     : null;
 
   return (

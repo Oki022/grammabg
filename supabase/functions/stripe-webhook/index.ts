@@ -10,12 +10,23 @@ const YEARLY_PRICE_ID = 'price_1TXywmH7gfnEgeldS7AL13om';
 const MONTHLY_PRICE_ID = 'price_1TXyw6H7gfnEgeld5CKh7qaq';
 
 // Stripe signature verification - manuel olarak yapiyoruz
+const SIGNATURE_TOLERANCE_SECONDS = 300;
+
 async function verifyStripeSignature(body: string, signature: string, secret: string): Promise<boolean> {
+  // This endpoint is public, so the signature is the only protection.
+  if (!secret) {
+    console.error('STRIPE_WEBHOOK_SECRET is not set');
+    return false;
+  }
   try {
     const parts = signature.split(',');
     const timestamp = parts.find(p => p.startsWith('t='))?.slice(2);
     const v1 = parts.find(p => p.startsWith('v1='))?.slice(3);
     if (!timestamp || !v1) return false;
+
+    // Reject old events so a captured request cannot be replayed later.
+    const age = Math.abs(Date.now() / 1000 - Number(timestamp));
+    if (!Number.isFinite(age) || age > SIGNATURE_TOLERANCE_SECONDS) return false;
 
     const signedPayload = `${timestamp}.${body}`;
     const encoder = new TextEncoder();
@@ -105,7 +116,7 @@ if (subscription.current_period_end) {
 
           // Supabase Admin ile kullanıcı metadatasını güncelle
           const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
-            user_metadata: {
+            app_metadata: {
               plan: planType,
               stripe_subscription_id: session.subscription,
               stripe_period_end: periodEnd,
@@ -198,7 +209,7 @@ if (subscription.current_period_end) {
           const subscription = await subRes.json();
           const newPeriodEnd = new Date(subscription.current_period_end * 1000).toISOString();
           await supabaseAdmin.auth.admin.updateUserById(profile.id, {
-            user_metadata: { stripe_period_end: newPeriodEnd }
+            app_metadata: { stripe_period_end: newPeriodEnd }
           });
         }
         console.log(`✅ Monthly usage reset for ${profile.id}`);
@@ -212,17 +223,17 @@ if (subscription.current_period_end) {
         .eq('stripe_customer_id', subscription.customer).single();
 
       if (profile?.id) {
-        const { data: { user } } = await supabaseAdmin.auth.admin.getUserById(profile.id);
-        if (user) {
-          await supabaseAdmin.auth.admin.updateUserById(profile.id, {
-            user_metadata: {
-              ...user.user_metadata,
-              plan: 'free',
-              canceling: false,
-              stripe_subscription_id: null,
-              stripe_period_end: null,
-            }
-          });
+        const { error: downgradeError } = await supabaseAdmin.auth.admin.updateUserById(profile.id, {
+          app_metadata: {
+            plan: 'free',
+            canceling: false,
+            stripe_subscription_id: null,
+            stripe_period_end: null,
+          }
+        });
+        if (downgradeError) {
+          console.error(`Downgrade failed for ${profile.id}:`, downgradeError.message);
+        } else {
           console.log(`🚫 ${profile.id} downgraded to free plan`);
         }
       }

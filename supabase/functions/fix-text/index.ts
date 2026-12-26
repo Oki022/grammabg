@@ -7,44 +7,14 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-const TEMPERATURE = 0.3;
-type ToneKey = "standard" | "formal" | "friendly" | "academic";
+const MODEL = 'gpt-6-luna';
+// One request holds at most 10 pages of 1800 characters. The site sends longer documents in parts.
+const MAX_CHARS = 18_000;
+const CHUNK_PARAGRAPHS = 30;
+const CHUNK_CHARS = 4_000;
+const PARALLEL_CALLS = 5;
 
-const TONE_PROFILES: Record<ToneKey, string> = {
-  standard: `
-TONE — STANDARD (Default Modern Bulgarian):
-- Write like an educated Bulgarian adult in 2026 writing a clear email or news article.
-- Use contemporary vocabulary from quality Bulgarian journalism (Дневник, Капитал).
-- Mix of short and longer sentences. No stylistic extremes.
-- No slang, no emojis, no archaic words. Professional but human — not robotic.`,
-
-  formal: `
-TONE — FORMAL (Modern Professional Bulgarian):
-- Write like a senior Bulgarian manager, lawyer, or government official writing in 2026.
-- Use elevated but natural vocabulary: "поради", "вследствие на", "предвид", "в тази връзка", "с оглед на".
-- Sentences are longer and more structured than everyday speech. Subordinate clauses are natural here.
-- Replace casual words with formal equivalents: "много" → "значителен", "дойде" → "се яви", "легнахме" → "се оттеглихме за почивка", "прибрах се" → "върнах се у дома".
-- FORBIDDEN: archaic passive ("бе предприето", "бива извършвано"), slang, emojis, contractions.`,
-
-  friendly: `
-TONE — FRIENDLY (Warm, Conversational Bulgarian):
-- Write like a close Bulgarian friend who is also knowledgeable — casual but not childish.
-- Use "ти" form throughout. Mix short punchy sentences with natural connectors: "ама", "пък", "все пак".
-- Replace formal words: "върнах се" → "прибрах се", "изтощен" → "уморен", "консумирахме" → "хапнахме".
-- Sentence rhythm should feel spoken. Vary length — short sentences for emphasis.
-- FORBIDDEN: emojis, teen slang ("яко", "кефя се", "мега"), excessive exclamation marks (max 1 total).`,
-
-  academic: `
-TONE — ACADEMIC (Contemporary Scholarly Bulgarian):
-- Write like a Bulgarian researcher publishing in a peer-reviewed journal in 2026.
-- Use precise, domain-appropriate terminology. Introduce terms before using them.
-- No sentence over 50 words. Formal but readable — a PhD student should find it natural.
-- FORBIDDEN: invented archaisms, bureaucratic filler, emojis, casual slang.
-- Hedging is appropriate: "предполага се", "данните сочат", "може да се твърди".`,
-};
-
-function buildPlainTextPrompt(tone: ToneKey): string {
-  return `You are an expert Bulgarian language specialist. Your task:
+const PLAIN_TEXT_PROMPT = `You are an expert Bulgarian language specialist. Your task:
 
 IF INPUT IS IN ANOTHER LANGUAGE:
 - Translate ALL of it into Bulgarian. 100% — no skipping.
@@ -66,9 +36,6 @@ CRITICAL — BULGARIAN GENDER AGREEMENT:
 - Example: "ти си много красиф мацка" → "ти си много красива мацка" (NOT красив, because мацка is feminine).
 - NEVER change adjective gender unless it is genuinely wrong.
 
-${tone !== 'standard' ? `TONE ADJUSTMENT (only if translating from another language):
-${TONE_PROFILES[tone]}` : ''}
-
 CRITICAL RULES:
 - Do NOT change proper nouns, person names, city names, numbers, dates, reference codes.
 - Do NOT add or remove sentences.
@@ -88,9 +55,8 @@ Return ONLY valid JSON:
 }
 
 For corrections: ONLY log actual spelling/grammar errors that were genuinely wrong. If no real errors found — return [].`;
-}
-function buildSystemPrompt(tone: ToneKey): string {
-  return `You are an expert Bulgarian language editor. You receive paragraphs of Bulgarian text and must correct ONLY real errors.
+
+const PARAGRAPHS_PROMPT = `You are an expert Bulgarian language editor. You receive paragraphs of Bulgarian text and must correct ONLY real errors.
 
 WHAT TO FIX (only genuine errors):
 1. Spelling errors — genuinely misspelled words
@@ -122,8 +88,6 @@ CRITICAL — BULGARIAN GENDER AGREEMENT:
 - Masculine nouns → masculine adjectives: красив, хубав, умен.
 - Neuter nouns → neuter adjectives: красиво, хубаво.
 
-${tone !== 'standard' ? TONE_PROFILES[tone] : ''}
-
 OUTPUT FORMAT — return ONLY valid JSON, no markdown, no explanation:
 {
   "paragraphs": [
@@ -136,7 +100,6 @@ OUTPUT FORMAT — return ONLY valid JSON, no markdown, no explanation:
 }
 
 For corrections: ONLY include genuinely wrong text that was fixed. If no real errors — return [].`;
-}
 
 function escapeXml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -145,12 +108,74 @@ function unescapeXml(s: string): string {
   return s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'");
 }
 
+// Mistakes the caller can do something about. Anything else is reported without details.
+class RequestError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+
+async function askModel(system: string, content: string, apiKey: string): Promise<any> {
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: MODEL,
+      response_format: { type: "json_object" },
+      messages: [{ role: 'system', content: system }, { role: 'user', content }],
+    }),
+  });
+  if (!res.ok) throw new Error(`OpenAI error: ${res.status} — ${await res.text()}`);
+  const raw = (await res.json()).choices?.[0]?.message?.content ?? "";
+  return JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim());
+}
+
+// The answer has to hold exactly one paragraph for each one sent. With one missing, every
+// later paragraph would land in the wrong place, so a wrong answer is asked again in halves.
+async function correctChunk(texts: string[], apiKey: string): Promise<string[]> {
+  const payload = texts.map((text, index) => ({ index, text }));
+  let answer: unknown;
+  try {
+    answer = (await askModel(PARAGRAPHS_PROMPT, `Correct these paragraphs:\n${JSON.stringify(payload)}`, apiKey)).paragraphs;
+  } catch (error) {
+    // Only an unreadable answer is worth a second try with less text.
+    if (!(error instanceof SyntaxError)) throw error;
+  }
+  if (Array.isArray(answer) && answer.length === texts.length && answer.every((p) => typeof p?.corrected === 'string')) {
+    return answer.map((p) => p.corrected);
+  }
+  if (texts.length === 1) return texts;
+  const half = Math.ceil(texts.length / 2);
+  const halves = await Promise.all([correctChunk(texts.slice(0, half), apiKey), correctChunk(texts.slice(half), apiKey)]);
+  return halves.flat();
+}
+
+async function correctParagraphs(texts: string[], apiKey: string): Promise<string[]> {
+  const chunks: string[][] = [];
+  let chars = Infinity;
+  for (const text of texts) {
+    if (chars + text.length > CHUNK_CHARS || chunks[chunks.length - 1].length >= CHUNK_PARAGRAPHS) {
+      chunks.push([]);
+      chars = 0;
+    }
+    chunks[chunks.length - 1].push(text);
+    chars += text.length;
+  }
+  const results: string[][] = new Array(chunks.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: PARALLEL_CALLS }, async () => {
+    while (next < chunks.length) {
+      const i = next++;
+      results[i] = await correctChunk(chunks[i], apiKey);
+    }
+  }));
+  return results.flat();
+}
+
 interface NodeInfo {
   full: string; open: string; rawText: string; text: string; close: string;
   paraIndex: number; nodeIndex: number;
 }
 
-async function translateDocx(docXml: string, tone: ToneKey, apiKey: string): Promise<{ updatedXml: string; corrections: unknown[] }> {
+async function correctDocx(docXml: string, apiKey: string): Promise<string> {
   const allNodes: NodeInfo[] = [];
   const PARA_REGEX = /<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g;
   let paraIdx = 0;
@@ -177,42 +202,15 @@ async function translateDocx(docXml: string, tone: ToneKey, apiKey: string): Pro
     paraIdx++;
   }
 
-  const CHUNK_SIZE = 30;
-  const correctedParas: { corrected: string; changed: boolean }[] = [];
-  const corrections: unknown[] = [];
-
-  for (let i = 0; i < paragraphs.length; i += CHUNK_SIZE) {
-    const chunk = paragraphs.slice(i, i + CHUNK_SIZE);
-    const payload = chunk.map((p, idx) => ({ index: i + idx, text: p.paraText }));
-
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-6-luna',
-        response_format: { type: "json_object" },
-        messages: [
-          { role: 'system', content: buildSystemPrompt(tone) },
-          { role: 'user', content: `Correct these paragraphs:\n${JSON.stringify(payload)}` },
-        ],
-      }),
-    });
-
-    if (!res.ok) throw new Error(`OpenAI error: ${res.status} — ${await res.text()}`);
-    const aiData = await res.json();
-    const raw = aiData.choices?.[0]?.message?.content ?? "";
-    const cleaned = raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
-    const parsed = JSON.parse(cleaned);
-    correctedParas.push(...(parsed.paragraphs ?? []));
-    corrections.push(...(parsed.corrections ?? []).filter(
-      (c: any) => typeof c.original === 'string' && !c.original.includes('<w:') && !c.corrected?.includes('<w:')
-    ));
-  }
+  // Empty paragraphs are not worth a place in the request.
+  const filled = paragraphs.filter((p) => p.paraText.trim());
+  const answers = await correctParagraphs(filled.map((p) => p.paraText), apiKey);
+  const correctedTexts = new Map(filled.map((p, i) => [p, answers[i]]));
 
   const nodeReplacements = new Map<number, string>();
   for (let i = 0; i < paragraphs.length; i++) {
     const para = paragraphs[i];
-    const rawCorrected = correctedParas[i]?.corrected ?? para.paraText;
+    const rawCorrected = correctedTexts.get(para) ?? para.paraText;
     const leadingSpace = para.paraText.match(/^(\s*)/)?.[1] ?? '';
     const trailingSpace = para.paraText.match(/(\s*)$/)?.[1] ?? '';
     const corrected = leadingSpace + rawCorrected.trim() + trailingSpace;
@@ -245,14 +243,14 @@ async function translateDocx(docXml: string, tone: ToneKey, apiKey: string): Pro
 
   const MARKER = "__GM_";
   let workXml = docXml;
-  for (const node of allNodes) workXml = workXml.replace(node.full, `${MARKER}${node.nodeIndex}__`);
+  for (const node of allNodes) workXml = workXml.replace(node.full, () => `${MARKER}${node.nodeIndex}__`);
   for (const node of allNodes) {
     const marker = `${MARKER}${node.nodeIndex}__`;
     const newText = nodeReplacements.has(node.nodeIndex) ? nodeReplacements.get(node.nodeIndex)! : node.text;
     const newOpen = node.open.includes('xml:space') ? node.open : node.open.replace('<w:t', '<w:t xml:space="preserve"');
-    workXml = workXml.replace(marker, `${newOpen}${escapeXml(newText)}${node.close}`);
+    workXml = workXml.replace(marker, () => `${newOpen}${escapeXml(newText)}${node.close}`);
   }
-  return { updatedXml: workXml, corrections };
+  return workXml;
 }
 
 function extractPreviewText(xml: string): string {
@@ -269,27 +267,14 @@ function extractPreviewText(xml: string): string {
   return lines.join("\n");
 }
 
-async function translateText(inputText: string, tone: ToneKey, apiKey: string): Promise<{ finalText: string; corrections: unknown[] }> {
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'gpt-6-luna',
-      response_format: { type: "json_object" },
-      messages: [
-        { role: 'system', content: buildPlainTextPrompt(tone) },
-        { role: 'user', content: `Process 100% of this text:\n\nINPUT:\n---\n${inputText}\n---` },
-      ],
-    }),
-  });
-  if (!res.ok) throw new Error(`OpenAI error: ${res.status} — ${await res.text()}`);
-  const aiData = await res.json();
-  const raw = aiData.choices?.[0]?.message?.content ?? "";
-  const cleaned = raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
-  const parsed = JSON.parse(cleaned);
-  if (typeof parsed.finalText !== "string") throw new Error('Missing finalText');
-  return { finalText: parsed.finalText, corrections: parsed.corrections ?? [] };
+async function correctText(text: string, apiKey: string): Promise<string> {
+  const { finalText } = await askModel(PLAIN_TEXT_PROMPT, `Process 100% of this text:\n\nINPUT:\n---\n${text}\n---`, apiKey);
+  if (typeof finalText !== "string") throw new Error('Missing finalText');
+  return finalText;
 }
+
+const answer = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
 serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -297,161 +282,62 @@ serve(async (req: Request) => {
   try {
     const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
     if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set');
+    const supabaseAdmin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SERVICE_ROLE_KEY')!);
 
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SERVICE_ROLE_KEY')!
-    );
+    const { text, fileBase64, fingerprint } = await req.json();
 
-    const authHeader = req.headers.get('Authorization');
-    const ipAddress = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-                      req.headers.get('x-real-ip') || 'unknown';
-
-    const body = await req.json();
-    const { text, tone, fileBase64, fileName, isFile, fingerprint } = body;
-
-    let usageType: 'text' | 'word' | 'pdf';
-    if (isFile && fileName?.toLowerCase().endsWith('.docx')) {
-      usageType = 'word';
-    } else if (isFile && fileName?.toLowerCase().endsWith('.pdf')) {
-      usageType = 'pdf';
+    // Who is asking. Visitors are counted per browser and per address, accounts per account.
+    let subject: string;
+    let ip: string | null = null;
+    let isPro = false;
+    const token = req.headers.get('Authorization')?.replace('Bearer ', '');
+    if (token && token !== 'null' && token !== 'undefined') {
+      const { data: { user }, error } = await supabaseAdmin.auth.getUser(token);
+      if (error || !user) throw new RequestError(401, 'Unauthorized');
+      // app_metadata can only be written with the service key; user_metadata is
+      // editable by the user, so it must never decide what they are entitled to.
+      isPro = user.app_metadata?.plan === 'pro' || user.app_metadata?.plan === 'yearly';
+      subject = `u:${user.id}`;
     } else {
-      usageType = 'text';
+      if (typeof fingerprint !== 'string' || !/^[0-9a-f]{64}$/.test(fingerprint)) throw new RequestError(400, 'Fingerprint required');
+      subject = `f:${fingerprint}`;
+      ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';
     }
 
-    // ANONIM KULLANICI
-    if (!authHeader || authHeader === 'Bearer null' || authHeader === 'Bearer undefined') {
-      if (usageType === 'pdf') {
-        return new Response(
-          JSON.stringify({ error: 'PDF processing requires an account.', limitReason: 'pdf_pro_only' }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 429 }
-        );
-      }
-      if (!fingerprint) {
-        return new Response(
-          JSON.stringify({ error: 'Fingerprint required for anonymous usage.' }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
-        );
-      }
-      const { data: anonLimit, error: anonError } = await supabaseAdmin
-        .rpc('check_anonymous_usage', {
-          p_fingerprint: fingerprint,
-          p_ip: ipAddress,
-          p_type: usageType,
-        });
-      if (anonError) throw new Error('Anon limit check failed: ' + anonError.message);
-      if (!anonLimit.allowed) {
-        return new Response(
-          JSON.stringify({
-            error: 'Daily limit reached. Create a free account to continue.',
-            limitReason: anonLimit.reason,
-            resetAt: anonLimit.reset_at,
-          }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 429 }
-        );
-      }
-      const toneKeyAnon = (String(tone || "standard").toLowerCase().trim()) as ToneKey;
-      const validTonesAnon: ToneKey[] = ["standard", "formal", "friendly", "academic"];
-      const resolvedToneAnon: ToneKey = validTonesAnon.includes(toneKeyAnon) ? toneKeyAnon : "standard";
+    // What has to be corrected.
+    let zip: JSZip | null = null;
+    let source: string;
+    if (typeof fileBase64 === 'string') {
+      if (fileBase64.length > 8_000_000) throw new RequestError(413, 'File too large');
+      zip = await new JSZip().loadAsync(Uint8Array.from(atob(fileBase64), (c) => c.charCodeAt(0)))
+        .catch(() => { throw new RequestError(400, 'Not a Word file'); });
+      const file = zip!.file("word/document.xml");
+      if (!file) throw new RequestError(400, 'Not a Word file');
+      source = await file.async("string");
+    } else source = typeof text === 'string' ? text : '';
+    const chars = (zip ? extractPreviewText(source) : source).trim().length;
+    if (!chars) throw new RequestError(400, 'No text provided');
+    // A little more than promised, because the site counts without line breaks.
+    if (chars > MAX_CHARS * 1.1) return answer({ error: 'Text too long', limitReason: 'long' }, 429);
 
-      if (fileBase64 && fileName?.toLowerCase().endsWith('.docx')) {
-        const zip = new JSZip();
-        const binaryData = Uint8Array.from(atob(fileBase64), c => c.charCodeAt(0));
-        const content = await zip.loadAsync(binaryData);
-        const docXmlFile = content.file("word/document.xml");
-        if (!docXmlFile) throw new Error('word/document.xml not found');
-        const docXml = await docXmlFile.async("string");
-        const { updatedXml, corrections } = await translateDocx(docXml, resolvedToneAnon, OPENAI_API_KEY);
-        zip.file("word/document.xml", updatedXml);
-        const newZipBase64 = await zip.generateAsync({ type: "base64" });
-        const previewText = extractPreviewText(updatedXml);
-        return new Response(JSON.stringify({
-          result: previewText, fileResult: newZipBase64,
-          fileName: `Corrected_${fileName}`, corrections,
-          anonRemaining: { text: Math.max(0, 5 - (anonLimit.text_count ?? 0)), word: Math.max(0, 1 - (anonLimit.word_count ?? 0)) }
-        }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-      }
+    const { data: usage, error: usageError } = await supabaseAdmin
+      .rpc('use_check', { p_subject: subject, p_ip: ip, p_chars: chars, p_is_pro: isPro });
+    if (usageError) throw new Error('Limit check failed: ' + usageError.message);
+    const remaining = isPro ? undefined : { checks: usage.checks, resetAt: usage.resetAt };
+    if (!usage.allowed) return answer({ error: 'Limit reached', limitReason: usage.reason, resetAt: usage.resetAt, remaining }, 429);
 
-      const inputTextAnon = text || "";
-      if (!inputTextAnon.trim()) throw new Error('No text provided');
-      const { finalText, corrections } = await translateText(inputTextAnon, resolvedToneAnon, OPENAI_API_KEY);
-      return new Response(
-        JSON.stringify({
-          result: finalText, corrections,
-          anonRemaining: { text: Math.max(0, 5 - (anonLimit.text_count ?? 0)), word: Math.max(0, 1 - (anonLimit.word_count ?? 0)) }
-        }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    try {
+      if (!zip) return answer({ result: await correctText(source, OPENAI_API_KEY), remaining });
+      const corrected = await correctDocx(source, OPENAI_API_KEY);
+      zip.file("word/document.xml", corrected);
+      return answer({ result: extractPreviewText(corrected), fileResult: await zip.generateAsync({ type: "base64" }), remaining });
+    } catch (error) {
+      await supabaseAdmin.rpc('release_check', { p_subject: subject, p_ip: ip, p_chars: chars });
+      throw error;
     }
-
-    // GIRIS YAPMIS KULLANICI
-    const token = authHeader.replace('Bearer ', '');
-    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
-    if (authError || !user) throw new Error('Unauthorized');
-
-    // app_metadata can only be written with the service key; user_metadata is
-    // editable by the user, so it must never decide what they are entitled to.
-    const isPro = user.app_metadata?.plan === 'pro' || user.app_metadata?.plan === 'yearly';
-
-    const { data: limitData, error: limitError } = await supabaseAdmin
-      .rpc('check_and_increment_usage', {
-        p_user_id: user.id,
-        p_type: usageType,
-        p_is_pro: isPro,
-      });
-
-    if (limitError) throw new Error('Limit check failed: ' + limitError.message);
-
-    if (!limitData.allowed) {
-      const messages: Record<string, string> = {
-        daily_text_limit:    'Daily text limit reached. Resets tomorrow.',
-        daily_word_limit:    'Daily Word file limit reached. Resets tomorrow.',
-        text_limit_buy_more: 'Monthly text limit reached. Purchase extra credits to continue.',
-        word_limit_buy_more: 'Monthly Word limit reached. Purchase extra credits to continue.',
-        pdf_pro_only:        'PDF processing is a Pro feature.',
-        pdf_limit_buy_more:  'Monthly PDF limit reached. Purchase extra credits to continue.',
-      };
-      return new Response(
-        JSON.stringify({ error: messages[limitData.reason] ?? 'Limit reached.', limitReason: limitData.reason }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 429 }
-      );
-    }
-
-    const toneKey = (String(tone || "standard").toLowerCase().trim()) as ToneKey;
-    const validTones: ToneKey[] = ["standard", "formal", "friendly", "academic"];
-    const resolvedTone: ToneKey = validTones.includes(toneKey) ? toneKey : "standard";
-
-    if (fileBase64 && fileName?.toLowerCase().endsWith('.docx')) {
-      const zip = new JSZip();
-      const binaryData = Uint8Array.from(atob(fileBase64), c => c.charCodeAt(0));
-      const content = await zip.loadAsync(binaryData);
-      const docXmlFile = content.file("word/document.xml");
-      if (!docXmlFile) throw new Error('word/document.xml not found');
-      const docXml = await docXmlFile.async("string");
-      const { updatedXml, corrections } = await translateDocx(docXml, resolvedTone, OPENAI_API_KEY);
-      zip.file("word/document.xml", updatedXml);
-      const newZipBase64 = await zip.generateAsync({ type: "base64" });
-      const previewText = extractPreviewText(updatedXml);
-      return new Response(JSON.stringify({
-        result: previewText, fileResult: newZipBase64,
-        fileName: `Corrected_${fileName}`, corrections,
-      }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-    }
-
-    const inputText = text || "";
-    if (!inputText.trim()) throw new Error('No text provided');
-    const { finalText, corrections } = await translateText(inputText, resolvedTone, OPENAI_API_KEY);
-
-    return new Response(
-      JSON.stringify({ result: finalText, corrections }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error);
-    return new Response(
-      JSON.stringify({ error: message }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
-    );
+  } catch (error) {
+    if (error instanceof RequestError) return answer({ error: error.message }, error.status);
+    console.error('fix-text:', error instanceof Error ? error.message : error);
+    return answer({ error: 'Correction failed' }, 500);
   }
 });

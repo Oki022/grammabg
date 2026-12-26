@@ -5,9 +5,12 @@ const EXTRA_PDF_CREDITS_PER_PACK  = 20;
 const EXTRA_TEXT_CREDITS_PER_PACK = 100;
 const EXTRA_WORD_CREDITS_PER_PACK = 25;
 
-// Yeni Stripe Price ID'lerini buraya sabitledik
-const YEARLY_PRICE_ID = 'price_1TXywmH7gfnEgeldS7AL13om';
-const MONTHLY_PRICE_ID = 'price_1TXyw6H7gfnEgeld5CKh7qaq';
+// Newer Stripe API versions keep the period on the subscription item.
+function periodEndOf(subscription: any): string {
+  const seconds = subscription.current_period_end ?? subscription.items?.data?.[0]?.current_period_end;
+  if (!seconds) throw new Error('Subscription has no period end');
+  return new Date(seconds * 1000).toISOString();
+}
 
 // Stripe signature verification - manuel olarak yapiyoruz
 const SIGNATURE_TOLERANCE_SECONDS = 300;
@@ -85,34 +88,12 @@ serve(async (req: Request) => {
             headers: { 'Authorization': `Bearer ${stripeKey}` }
           });
           const subscription = await subRes.json();
-let periodEnd;
-if (subscription.current_period_end) {
-  periodEnd = new Date(subscription.current_period_end * 1000).toISOString();
-} else {
-  console.error("Stripe Hatası (Muhtemelen Secret Key eksik):", subscription);
-  const fallback = new Date();
-  fallback.setMonth(fallback.getMonth() + 1);
-  periodEnd = fallback.toISOString();
-}
-          
-          // Satın alınan ürünü (price ID) bul
-          const subRes2 = await fetch(`https://api.stripe.com/v1/checkout/sessions/${session.id}/line_items`, {
-             headers: { 'Authorization': `Bearer ${stripeKey}` }
-          });
-          const lineItems2 = await subRes2.json();
-          const priceId = lineItems2.data?.[0]?.price?.id;
+          if (!subRes.ok) throw new Error(`Stripe answered ${subRes.status}`);
+          const periodEnd = periodEndOf(subscription);
 
-          console.log(`Detected Price ID: ${priceId}`);
-
-          // Plan tipini açıkça ve güvenli bir şekilde belirle
-          let planType = 'pro'; // Varsayılan olarak aylık plan (pro) kabul edirdelim
-          if (priceId === YEARLY_PRICE_ID) {
-            planType = 'yearly';
-          } else if (priceId === MONTHLY_PRICE_ID) {
-            planType = 'pro'; 
-          } else {
-            console.warn(`Unrecognized Price ID received: ${priceId}. Defaulting to 'pro'.`);
-          }
+          // The plan follows from what was bought, so a new price needs no change here.
+          const interval = subscription.items?.data?.[0]?.price?.recurring?.interval;
+          const planType = interval === 'year' ? 'yearly' : 'pro';
 
           // Supabase Admin ile kullanıcı metadatasını güncelle
           const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
@@ -207,7 +188,7 @@ if (subscription.current_period_end) {
             headers: { 'Authorization': `Bearer ${stripeKey}` }
           });
           const subscription = await subRes.json();
-          const newPeriodEnd = new Date(subscription.current_period_end * 1000).toISOString();
+          const newPeriodEnd = periodEndOf(subscription);
           await supabaseAdmin.auth.admin.updateUserById(profile.id, {
             app_metadata: { stripe_period_end: newPeriodEnd }
           });

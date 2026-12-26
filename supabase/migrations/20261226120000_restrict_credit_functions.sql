@@ -24,3 +24,8 @@ BEGIN
   END LOOP;
 END;
 $$;
+
+-- Credits and counters change only through those functions. The browser reads
+-- this table but never writes to it, so users must not be able to update their
+-- own row either.
+DROP POLICY IF EXISTS "Users can update own credits" ON public.user_credits;

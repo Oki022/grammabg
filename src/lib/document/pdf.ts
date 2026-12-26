@@ -1,6 +1,7 @@
 import fontUrl from "@/assets/fonts/NotoSans-SemiBold-Cyrillic.ttf?url";
 import { replacementOf, type DocumentChange } from "./changes";
 import type { TableCell } from "./checks";
+import type { ScannedWord } from "./scan";
 
 /**
  * Reads a PDF and writes the corrections on its own pages, the way a teacher marks a paper:
@@ -9,7 +10,11 @@ import type { TableCell } from "./checks";
 
 type PdfSource = Awaited<ReturnType<typeof import("pdfjs-dist")["getDocument"]>["promise"]>;
 
-export class ScannedPdfError extends Error {}
+/** Neither the file nor the pictures in it hold text that can be read. */
+export class UnreadableError extends Error {}
+
+/** Reading a picture takes a few seconds a page, so a thick scan is read only up to here. */
+export const MAX_SCANNED_PAGES = 30;
 
 /** A place on a page, in PDF units, measured from the bottom left corner. */
 export interface PdfBox {
@@ -42,6 +47,8 @@ interface Item {
   width: number;
   size: number;
   family: string;
+  /** Only for text that was read from a picture, from 0 to 100. */
+  confidence?: number;
 }
 
 /** Where a letter of the text comes from. Spaces added between two pieces have no place on the page. */
@@ -86,37 +93,71 @@ export class PdfFile {
     readonly blocks: string[],
     /** Rows that stand beside each other, for checking the sums. */
     readonly tables: TableCell[][][],
+    /** The pages that are pictures and were read from them. */
+    readonly scannedPages: ReadonlySet<number>,
+    /** Pictures that were left out, because there were too many. */
+    readonly unreadPages: number,
+    private readonly clear: number,
   ) {}
 
   get pageCount() {
     return this.source.numPages;
   }
 
-  static async open(data: ArrayBuffer): Promise<PdfFile> {
+  static async open(data: ArrayBuffer, onProgress?: (page: number, total: number) => void): Promise<PdfFile> {
     const [pdfjs, worker] = await Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?url")]);
     pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
     const bytes = new Uint8Array(data);
     // pdfjs takes over the array it is given, so it gets a copy.
     const source = await pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
 
-    const items: Item[] = [];
-    const segments: Segment[] = [];
+    const found: Item[][] = [];
     const pageSizes: { width: number; height: number }[] = [];
+    let hasTurnedScan = false;
     for (let page = 1; page <= source.numPages; page++) {
       const proxy = await source.getPage(page);
       const { width, height } = proxy.getViewport({ scale: 1 });
       pageSizes.push({ width, height });
       const content = await proxy.getTextContent();
-      let current: Segment | null = null;
+      const own: Item[] = [];
+      found.push(own);
+      if (proxy.rotate && !content.items.some((raw) => "str" in raw && raw.str.trim())) hasTurnedScan = true;
       for (const raw of content.items) {
         // Spaces are read from the distances: between two table cells there is often one very wide space.
         if (!("str" in raw) || !raw.str.trim()) continue;
         const [a, b, , d, x, y] = raw.transform as number[];
         // Text that is turned sideways is left alone.
         if (Math.abs(b) > Math.abs(a) * 0.05) continue;
-        const size = Math.abs(d) || raw.height;
+        own.push({ page, text: raw.str, x, y, width: raw.width, size: Math.abs(d) || raw.height, family: content.styles[raw.fontName]?.fontFamily ?? "sans-serif" });
+      }
+    }
+
+    const pictures = found.flatMap((own, i) => (own.length ? [] : [i + 1]));
+    const scans = pictures.slice(0, MAX_SCANNED_PAGES);
+    if (scans.length) {
+      const canvases = async (index: number) => drawForReading(await source.getPage(scans[index]));
+      if (hasTurnedScan) {
+        // Notes could not stand upright on a page that is stored sideways, so its picture is put on a new one.
+        const { picturesToPdf } = await import("./pictures");
+        const pages = await Promise.all(found.map(async (_, i) => drawForReading(await source.getPage(i + 1))));
+        source.loadingTask.destroy();
+        return PdfFile.open(await picturesToPdf(pages), onProgress);
+      }
+      const { readScans } = await import("./scan");
+      onProgress?.(1, scans.length);
+      const words = await readScans(scans.length, canvases, (done) => onProgress?.(Math.min(done + 1, scans.length), scans.length));
+      for (const [i, page] of scans.entries()) found[page - 1].push(...(await placeOnPage(await source.getPage(page), words[i], page)));
+    }
+
+    const items: Item[] = [];
+    const segments: Segment[] = [];
+    for (const [i, own] of found.entries()) {
+      const page = i + 1;
+      let current: Segment | null = null;
+      for (const raw of own) {
+        const { x, y, size, width } = raw;
         // The small numbers of footnotes would stick to the words beside them.
-        const isDigits = /^\d+$/.test(raw.str.trim());
+        const isDigits = /^\d+$/.test(raw.text.trim());
         if (isDigits && current && current.page === page && size < current.size * 0.75) continue;
         if (current && /^\d+$/.test(current.text.trim()) && current.size < size * 0.75) {
           segments.pop();
@@ -127,15 +168,15 @@ export class PdfFile {
         if (!sameLine) {
           current = { text: "", places: [], page, x, right: x, y, size };
           segments.push(current);
-        } else if (gap > size * 0.15 && !/\s$/.test(current!.text) && !/^\s/.test(raw.str)) {
+        } else if (gap > size * 0.15 && !/\s$/.test(current!.text) && !/^\s/.test(raw.text)) {
           current!.text += " ";
           current!.places.push(null);
         }
         const item = items.length;
-        items.push({ page, text: raw.str, x, y, width: raw.width, size, family: content.styles[raw.fontName]?.fontFamily ?? "sans-serif" });
-        current!.text += raw.str;
-        for (let at = 0; at < raw.str.length; at++) current!.places.push({ item, at });
-        current!.right = x + raw.width;
+        items.push(raw);
+        current!.text += raw.text;
+        for (let at = 0; at < raw.text.length; at++) current!.places.push({ item, at });
+        current!.right = x + width;
         current!.size = Math.max(current!.size, size);
       }
     }
@@ -146,10 +187,21 @@ export class PdfFile {
     }
 
     const letters = segments.map((s) => s.text).join("").replace(/\s/g, "");
-    if (letters.length < 3 || !/\p{L}/u.test(letters)) throw new ScannedPdfError();
+    if (letters.length < 3 || !/\p{L}/u.test(letters)) throw new UnreadableError();
 
     const joined = joinLines(segments);
-    return new PdfFile(bytes, source, items, joined.map((s) => s.places), pageSizes, joined.map((s) => s.text), findTables(joined));
+    return new PdfFile(bytes, source, items, joined.map((s) => s.places), pageSizes, joined.map((s) => s.text), findTables(joined), new Set(scans), pictures.length - scans.length, scans.length ? (await import("./scan")).CLEAR : 0);
+  }
+
+  /** Whether a piece of text was read from a picture and one of its words may be read wrong. */
+  isUnclear(block: number, start: number, end: number): boolean {
+    const places = this.places[block].slice(Math.max(0, start - 1), Math.max(end, start + 1));
+    return places.some((place) => place && (this.items[place.item].confidence ?? 100) < this.clear);
+  }
+
+  isScanned(block: number): boolean {
+    const place = this.places[block].find(Boolean);
+    return !!place && this.scannedPages.has(this.items[place.item].page);
   }
 
   /** The boxes of a piece of text. There are several when it runs over two lines. */
@@ -290,6 +342,32 @@ export class PdfFile {
     this.source.loadingTask.destroy();
   }
 }
+
+type PdfPage = Awaited<ReturnType<PdfSource["getPage"]>>;
+
+/** 200 dots per inch are enough for the reader. More only takes longer. */
+const readingScale = (page: PdfPage) => {
+  const { width, height } = page.getViewport({ scale: 1 });
+  return Math.min(200 / 72, 2600 / Math.max(width, height));
+};
+
+const drawForReading = async (page: PdfPage): Promise<HTMLCanvasElement> => {
+  const viewport = page.getViewport({ scale: readingScale(page) });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(viewport.width);
+  canvas.height = Math.round(viewport.height);
+  await page.render({ canvas, viewport }).promise;
+  return canvas;
+};
+
+const placeOnPage = async (page: PdfPage, words: ScannedWord[], number: number): Promise<Item[]> => {
+  const scale = readingScale(page);
+  const viewport = page.getViewport({ scale });
+  return words.map(({ text, x, y, width, size, confidence }) => {
+    const [left, base] = viewport.convertToPdfPoint(x, y) as [number, number];
+    return { page: number, text, x: left, y: base, width: width / scale, size: size / scale, family: "sans-serif", confidence };
+  });
+};
 
 const findTables = (segments: Segment[]): TableCell[][][] => {
   const tables: TableCell[][][] = [];

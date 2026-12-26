@@ -7,9 +7,8 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { correctBlocks, LimitError, NetworkError, SignedOutError, type BlocksResult } from "@/lib/corrector";
-import { applyChanges, findDocumentChanges, type DocumentChange, type DocumentDiff } from "@/lib/document/changes";
-import { checkDocument } from "@/lib/document/checks";
-import { baseName, countPages, type OpenDocument } from "@/lib/document/open";
+import { applyChanges, type DocumentChange } from "@/lib/document/changes";
+import { baseName, checkOpenDocument, countPages, findChanges, type OpenDocument, type OpenDocumentDiff } from "@/lib/document/open";
 import { saveBlob } from "@/lib/files";
 import { saveToHistory } from "@/lib/history";
 import { isKept, keepWord, readKeptWords } from "@/lib/keptWords";
@@ -39,7 +38,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
   const { t, language } = useLanguage();
   const d = t.doc;
 
-  const [result, setResult] = useState<DocumentDiff | null>(null);
+  const [result, setResult] = useState<OpenDocumentDiff | null>(null);
   const [reverted, setReverted] = useState<ReadonlySet<number>>(new Set());
   const [progress, setProgress] = useState<number | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
@@ -50,8 +49,8 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
   const pages = useRef<PageViewHandle>(null);
   const panel = useRef<HTMLDivElement>(null);
 
-  const { blocks, tables } = doc.file;
-  const report = useMemo(() => checkDocument(blocks, tables), [blocks, tables]);
+  const { blocks } = doc.file;
+  const report = useMemo(() => checkOpenDocument(doc), [doc]);
   const pageCount = useMemo(() => countPages(blocks), [blocks]);
   const changes = result?.changes ?? NO_CHANGES;
   const applied = useMemo(() => changes.filter((change) => !reverted.has(change.id)), [changes, reverted]);
@@ -77,7 +76,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
         });
       }
       const kept = readKeptWords();
-      const diff = findDocumentChanges(blocks, answer.corrected);
+      const diff = findChanges(doc, answer.corrected);
       setReverted(new Set(diff.changes.filter((change) => isKept(kept, change.original)).map((change) => change.id)));
       setResult(diff);
       setShowOriginal(false);
@@ -228,7 +227,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
                       list === value ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    {label} <span className={cn("ml-1 tabular-nums", value === "findings" ? "text-[#a86a06] dark:text-[#f0b445]" : "text-primary")}>{count}</span>
+                    {label} <span className={cn("ml-1 tabular-nums", value === "findings" ? "text-[#8a5604] dark:text-[#f0b445]" : "text-primary")}>{count}</span>
                   </button>
                 ))}
               </div>
@@ -240,6 +239,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
               </p>
             )}
 
+            {doc.kind === "pdf" && doc.file.scannedPages.size > 0 && <p className="text-sm text-muted-foreground">{d.scanNote}{doc.file.unreadPages > 0 && ` ${d.scanLimit.replace("{n}", String(doc.file.scannedPages.size))}`}{!!result?.unclear && ` ${d.unclear.replace("{n}", String(result.unclear))}`}</p>}
             {result && isTooLong && (
               <p className="text-sm font-medium">{d.onlyFirst.replace("{n}", String(isPro ? PRO_PAGES : FREE_PAGES))}</p>
             )}
@@ -256,7 +256,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
                         className="min-w-0 flex-1 rounded-lg px-2 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <span className={cn("block break-words", isOff && "opacity-60")}>
-                          {change.original && <span className={cn(!isOff && "text-destructive line-through decoration-destructive/60")}>{change.original}</span>}
+                          {change.original && <span className={cn(!isOff && "text-destructive line-through decoration-destructive/60 dark:text-[#ff8f86]")}>{change.original}</span>}
                           {!isOff && <span className="font-semibold text-primary"> {change.corrected}</span>}
                           {isOff && !change.original && change.corrected}
                         </span>

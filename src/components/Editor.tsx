@@ -14,7 +14,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { correctBlocks, correctText, LimitError, NetworkError, SignedOutError } from "@/lib/corrector";
 import { touchesData } from "@/lib/document/changes";
 import { checkDocument } from "@/lib/document/checks";
-import { kindOf, openDocument, type OpenDocument } from "@/lib/document/open";
+import { isPicture, kindOf, openDocument, type OpenDocument } from "@/lib/document/open";
 import { savePdf, saveTxt } from "@/lib/files";
 import { saveToHistory } from "@/lib/history";
 import { isKept, keepWord, readKeptWords } from "@/lib/keptWords";
@@ -89,6 +89,8 @@ const Editor = () => {
   const openedCount = useRef(0);
   const [batch, setBatch] = useState<File[] | null>(null);
   const [opening, setOpening] = useState(false);
+  /** Which page of a scan is being read. */
+  const [reading, setReading] = useState<{ page: number; total: number } | null>(null);
   const [dragging, setDragging] = useState(false);
 
   const [limit, setLimit] = useState<LimitKind | null>(null);
@@ -181,7 +183,9 @@ const Editor = () => {
       return;
     }
     if (files.some((file) => !kindOf(file))) { toast.error(e.errors.type); return; }
-    if (files.length > 1) {
+    // Several photos are the pages of one document.
+    const arePhotos = files.every(isPicture);
+    if (files.length > 1 && !arePhotos) {
       if (!isPro) { setLimit("batch"); return; }
       if (files.length > PRO_FILES_AT_ONCE) { toast.error(t.doc.batchMax.replace("{n}", String(PRO_FILES_AT_ONCE))); return; }
       setMode("document");
@@ -194,15 +198,16 @@ const Editor = () => {
     setMode("document");
     setOpening(true);
     try {
-      const document = await openDocument(file);
+      const document = await openDocument(arePhotos ? files : file, (page, total) => setReading({ page, total }));
       if (!document.file.blocks.some((text) => text.trim())) throw new Error("Empty document");
       setBatch(null);
       setOpened({ id: ++openedCount.current, document, name: file.name });
     } catch (error) {
-      const { ScannedPdfError } = await import("@/lib/document/pdf");
-      toast.error(error instanceof ScannedPdfError ? e.errors.scanned : e.errors[kindOf(file)!]);
+      const { UnreadableError } = await import("@/lib/document/pdf");
+      toast.error(error instanceof UnreadableError ? e.errors.scanned : arePhotos ? e.errors.picture : e.errors[kindOf(file)!]);
     } finally {
       setOpening(false);
+      setReading(null);
     }
   };
 
@@ -328,7 +333,7 @@ const Editor = () => {
             id="file-input"
             type="file"
             multiple
-            accept=".docx,.pdf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            accept=".docx,.pdf,.txt,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             aria-label={t.doc.choose}
             className="hidden"
             onChange={(ev) => { openFiles(ev.target.files); ev.target.value = ""; }}
@@ -352,7 +357,7 @@ const Editor = () => {
                   onLimit={showLimit}
                   onRemaining={updateChecks}
                 />
-              ) : <DropZone isOpening={opening} onChoose={() => fileInput.current?.click()} onSample={openSample} />}
+              ) : <DropZone isOpening={opening} reading={reading} onChoose={() => fileInput.current?.click()} onSample={openSample} />}
           </Suspense>
         )}
 

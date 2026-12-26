@@ -12,6 +12,16 @@ const isAddress = (s: string) => /@|:\/\/|www\./i.test(s);
 export const touchesData = ({ original, corrected }: Pick<Change, "original" | "corrected">) =>
   digits(original) !== digits(corrected) || isAddress(original + corrected);
 
+/**
+ * A difference that a reader of pictures makes and not the writer: a capital, a point where a comma stands,
+ * a Latin letter. On photos and scans such a difference is not shown as a mistake.
+ */
+export const isReadersMistake = ({ original, corrected, kind }: Pick<Change, "original" | "corrected" | "kind">) => {
+  if (kind === "letters" || kind === "case") return true;
+  const marks = (text: string) => text.replace(/[\p{L}\d\s]/gu, "");
+  return kind === "punctuation" && marks(original).length > 0;
+};
+
 export interface DocumentDiff {
   changes: DocumentChange[];
   /** Paragraphs that came back as a different text and were left as the user wrote them. */

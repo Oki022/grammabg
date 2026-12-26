@@ -4,9 +4,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { correctBlocks, LimitError } from "@/lib/corrector";
-import { applyChanges, findDocumentChanges, type DocumentChange } from "@/lib/document/changes";
-import { checkDocument } from "@/lib/document/checks";
-import { baseName, countPages, openDocument, PAGE_CHARS } from "@/lib/document/open";
+import type { DocumentChange } from "@/lib/document/changes";
+import { baseName, checkOpenDocument, countPages, findChanges, openDocument, PAGE_CHARS } from "@/lib/document/open";
 import { saveBlob } from "@/lib/files";
 import { isKept, readKeptWords } from "@/lib/keptWords";
 import { PRO_PAGES } from "@/lib/plans";
@@ -47,17 +46,18 @@ const BatchWorkspace = ({ files, onClose, onLimit }: Props) => {
       update(index, { status: "working" });
       try {
         const doc = await openDocument(file);
-        const { blocks, tables } = doc.file;
+        const { blocks } = doc.file;
         const { corrected, complete, failure } = await correctBlocks(blocks, { maxChars: PRO_PAGES * PAGE_CHARS });
-        const changes = findDocumentChanges(blocks, corrected).changes.filter((change) => !isKept(kept, change.original));
+        const changes = findChanges(doc, corrected).changes.filter((change) => !isKept(kept, change.original));
         const isWord = doc.kind === "docx";
         const blob = doc.kind === "docx" ? await doc.file.build(changes, "tracked", { explain }) : await doc.file.build(changes, explain);
+        const findings = checkOpenDocument(doc).findings.length;
         if (doc.kind === "pdf") doc.file.close();
         update(index, {
           status: "done",
           partial: !complete || countPages(blocks) > PRO_PAGES,
           fixes: changes.length,
-          findings: checkDocument(blocks, tables).findings.length,
+          findings,
           result: { name: `${baseName(file.name)} (${d.suffixMarked}).${isWord ? "docx" : "pdf"}`, blob },
         });
         if (failure instanceof LimitError) { onLimit(failure.reason); break; }

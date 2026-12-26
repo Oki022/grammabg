@@ -5,12 +5,13 @@ import { useLanguage } from "@/i18n/LanguageContext";
 
 interface Props {
   isOpening: boolean;
+  reading: { page: number; total: number } | null;
   onChoose: () => void;
   onSample: () => void;
 }
 
 /** What the document tab shows before there is a document: where to put a file and what comes out. */
-const DropZone = ({ isOpening, onChoose, onSample }: Props) => {
+const DropZone = ({ isOpening, reading, onChoose, onSample }: Props) => {
   const { t } = useLanguage();
   const d = t.doc;
   return (
@@ -21,7 +22,7 @@ const DropZone = ({ isOpening, onChoose, onSample }: Props) => {
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-accent text-accent-foreground">
               {isOpening ? <Loader2 className="h-6 w-6 animate-spin" /> : <Upload className="h-6 w-6" />}
             </span>
-            <h2 className="mt-4 text-balance text-xl font-semibold">{isOpening ? t.editor.reading : d.dropTitle}</h2>
+            <h2 aria-live="polite" className="mt-4 text-balance text-xl font-semibold">{reading ? d.readingPage.replace("{n}", String(reading.page)).replace("{total}", String(reading.total)) : isOpening ? t.editor.reading : d.dropTitle}</h2>
             <p className="mt-1.5 text-muted-foreground max-md:hidden">{d.dropDesc}</p>
             <Button variant="emerald" size="lg" className="mt-5 px-6 text-[15px]" onClick={onChoose} disabled={isOpening}>{d.choose}</Button>
             <p className="mt-5 text-pretty text-sm text-muted-foreground">{d.private}</p>

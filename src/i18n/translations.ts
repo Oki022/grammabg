@@ -4,6 +4,9 @@ export const translations = {
   bg: {
     notFound: { title: "Няма такава страница", body: "Адресът е грешен или страницата е преместена.", action: "Към редактора" },
     nav: {
+      language: "Език",
+      lightMode: "Светла тема",
+      darkMode: "Тъмна тема",
       editor: "Редактор",
       pricing: "Цени",
       faq: "Въпроси",
@@ -287,6 +290,9 @@ export const translations = {
   en: {
     notFound: { title: "Page not found", body: "The address is wrong or the page has moved.", action: "Go to the editor" },
     nav: {
+      language: "Language",
+      lightMode: "Light theme",
+      darkMode: "Dark theme",
       editor: "Editor",
       pricing: "Pricing",
       faq: "FAQ",

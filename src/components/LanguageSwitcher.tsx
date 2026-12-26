@@ -6,12 +6,12 @@ type Props = {
 };
 
 const LanguageSwitcher = ({ className }: Props) => {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
 
   return (
     <div
       role="group"
-      aria-label="Language switcher"
+      aria-label={t.nav.language}
       className={cn(
         "inline-flex items-center rounded-full border border-border bg-card/60 p-0.5 backdrop-blur",
         className,

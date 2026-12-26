@@ -1,9 +1,11 @@
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/useTheme";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const ThemeToggle = ({ className }: { className?: string }) => {
   const { theme, toggleTheme } = useTheme();
+  const { t } = useLanguage();
   const isDark = theme === "dark";
 
   return (
@@ -12,8 +14,8 @@ const ThemeToggle = ({ className }: { className?: string }) => {
       variant="ghost"
       size="icon"
       onClick={toggleTheme}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={isDark ? t.nav.lightMode : t.nav.darkMode}
+      title={isDark ? t.nav.lightMode : t.nav.darkMode}
       className={`relative h-9 w-9 rounded-full hover:text-primary ${className ?? ""}`}
     >
       <Sun

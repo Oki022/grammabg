@@ -147,6 +147,7 @@ export const tr: Texts = {
   pricing: {
     title: "Planlar ve fiyatlar",
     subtitle: "Word, PDF ve geçmiş ücretsiz. Pro, çok dosya ve uzun belgeler için.",
+    finder: { question: "Dosyanız kaç sayfa?", free: "Ücretsiz plan yeter.", pro: "İlk 10 sayfa ücretsiz. Dosyanın tamamı için Pro gerekir." },
     currentPlan: "Şu anki plan",
     monthly: "Aylık",
     yearly: "Yıllık",
@@ -244,7 +245,7 @@ export const tr: Texts = {
     choose: "Dosya seç",
     sample: "Örnek belgeye bakın",
     sampleName: "Örnek teklif",
-    sampleAlt: "Düzeltmeleri işaretli, IBAN'ı ve toplamı yanlış bir teklif",
+    notes: { fixed: "Düzeltildi", total: "Toplamı 695 € ediyor", layout: "İmza yerinde" },
     private: "Dosya tarayıcınızda açılır. Yalnızca metni göndeririz, resimleri ve imzaları göndermeyiz.",
     pages: { other: "{n} sayfa" },
     view: "Görünüm",

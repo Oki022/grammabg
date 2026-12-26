@@ -147,6 +147,7 @@ export const zh: Texts = {
   pricing: {
     title: "套餐与价格",
     subtitle: "Word、PDF 和历史记录都免费。Pro 适合文件多、文档长的用户。",
+    finder: { question: "您的文件有多少页？", free: "免费套餐就够用。", pro: "前 10 页免费，整份文件需要 Pro。" },
     currentPlan: "当前套餐",
     monthly: "按月",
     yearly: "按年",
@@ -244,7 +245,7 @@ export const zh: Texts = {
     choose: "选择文件",
     sample: "查看示例文档",
     sampleName: "示例报价单",
-    sampleAlt: "一份标出修改、IBAN 错误和合计错误的报价单",
+    notes: { fixed: "已改正", total: "合计应为 695 €", layout: "签名不变" },
     private: "文件在您的浏览器中打开。我们只发送文字，不发送图片和签名。",
     pages: { other: "{n} 页" },
     view: "视图",

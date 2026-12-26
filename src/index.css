@@ -222,6 +222,17 @@
     }
   }
 
+  /* The notes on the small sample page come one after the other */
+  .note-in {
+    animation: note-in 0.5s cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
+  }
+  @keyframes note-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.9);
+    }
+  }
+
   /* Marks and notes on the pages of a PDF */
   .pdf-mark {
     animation: mark-appear 0.35s ease-out backwards;

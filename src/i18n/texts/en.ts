@@ -147,6 +147,7 @@ export const en: Texts = {
   pricing: {
     title: "Plans and prices",
     subtitle: "Word, PDF and the history are free. Pro is for many files and long documents.",
+    finder: { question: "How many pages is your file?", free: "The free plan is enough.", pro: "The first 10 pages are free. The whole file needs Pro." },
     currentPlan: "Current plan",
     monthly: "Monthly",
     yearly: "Yearly",
@@ -244,7 +245,7 @@ export const en: Texts = {
     choose: "Choose a file",
     sample: "See a sample document",
     sampleName: "Sample offer",
-    sampleAlt: "An offer with marked corrections, a wrong IBAN and a wrong total",
+    notes: { fixed: "Corrected", total: "Adds up to 695 €", layout: "Signature stays" },
     private: "The file opens in your browser. We send only the text, without pictures and signatures.",
     pages: { one: "{n} page", other: "{n} pages" },
     view: "View",

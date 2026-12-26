@@ -1,7 +1,7 @@
 import { ArrowRight, Loader2, Upload } from "lucide-react";
-import sample from "@/assets/sample/preview.webp";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
+import SamplePage from "./SamplePage";
 
 interface Props {
   isOpening: boolean;
@@ -33,12 +33,10 @@ const DropZone = ({ isOpening, reading, onChoose, onSample }: Props) => {
         type="button"
         onClick={onSample}
         disabled={isOpening}
-        className="group relative flex min-w-0 flex-col overflow-hidden border-t border-border bg-[#e9eeeb] text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:bg-[#0c1511] md:border-s md:border-t-0"
+        className="group flex min-w-0 flex-col items-center justify-center gap-5 overflow-hidden border-t border-border bg-muted/60 px-6 py-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-14 md:border-s md:border-t-0"
       >
-        <span className="relative block h-[230px] overflow-hidden px-4 pt-4 sm:px-8 sm:pt-6 md:h-[clamp(270px,38vh,400px)]">
-          <img src={sample} alt={d.sampleAlt} width={1240} height={1010} className="w-full rounded-t-md shadow-[0_10px_30px_-14px_rgb(10_40_25/0.4)] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none" />
-        </span>
-        <span className="relative flex items-center justify-between gap-3 border-t border-border bg-card px-4 py-3.5 text-[15px] font-semibold text-primary sm:px-6">
+        <SamplePage />
+        <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-primary">
           {d.sample} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" aria-hidden="true" />
         </span>
       </button>

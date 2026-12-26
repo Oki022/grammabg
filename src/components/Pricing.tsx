@@ -2,12 +2,13 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import PlanFinder from "@/components/pricing/PlanFinder";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { homePath, languageOfHome } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
-import { formatPrice, PRICES } from "@/lib/plans";
+import { formatPrice, FREE_PAGES, PRICES } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
 const CHECKOUT_URL = "https://qpfrckcumebcvwljdxfw.supabase.co/functions/v1/create-checkout-session";
@@ -23,6 +24,9 @@ const Pricing = () => {
   const navigate = useNavigate();
   const [period, setPeriod] = useState<Period>("monthly");
   const [opening, setOpening] = useState(false);
+  const [pages, setPages] = useState(24);
+  /** The plan that is enough for the file, once the visitor has said how long it is. */
+  const [fitting, setFitting] = useState<"free" | "pro">();
   const p = t.pricing;
 
   const goToEditor = () => {
@@ -55,7 +59,7 @@ const Pricing = () => {
 
   return (
     <section id="pricing" className="page-width scroll-mt-16 py-16 md:py-24">
-      <div className="grid gap-8 md:grid-cols-[4fr_8fr] md:gap-12">
+      <div className="grid gap-8 md:grid-cols-[4fr_8fr] md:grid-rows-[auto_1fr] md:gap-x-12 md:gap-y-4">
         <div>
           <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">{p.title}</h2>
           <p className="mt-4 max-w-md text-pretty text-lg leading-relaxed text-muted-foreground">{p.subtitle}</p>
@@ -77,8 +81,8 @@ const Pricing = () => {
           </div>
         </div>
 
-        <div className="rise grid overflow-hidden rounded-2xl border border-border bg-card shadow-card-premium md:grid-cols-2">
-          <PlanCard name={p.plans.free.name} desc={p.plans.free.desc} features={p.plans.free.features}>
+        <div className="rise grid self-start overflow-hidden md:col-start-2 md:row-span-2 md:row-start-1 rounded-2xl border border-border bg-card shadow-card-premium md:grid-cols-2">
+          <PlanCard name={p.plans.free.name} desc={p.plans.free.desc} features={p.plans.free.features} fits={fitting === "free"}>
             <p className="font-display text-5xl font-bold tracking-tight md:min-h-[112px]">{formatPrice(0, language)}</p>
             <Button variant="outline" size="lg" className="w-full max-md:mt-5" onClick={goToEditor}>{p.plans.free.cta}</Button>
           </PlanCard>
@@ -87,6 +91,7 @@ const Pricing = () => {
             name={p.plans.pro.name}
             desc={p.plans.pro.desc}
             features={p.plans.pro.features}
+            fits={fitting === "pro"}
             className="border-t border-border bg-accent/40 md:border-s md:border-t-0"
           >
             <div className="min-h-[112px]">
@@ -105,6 +110,14 @@ const Pricing = () => {
             </Button>
           </PlanCard>
         </div>
+
+        <PlanFinder
+          pages={pages}
+          onChange={(next) => {
+            setPages(next);
+            setFitting(next <= FREE_PAGES ? "free" : "pro");
+          }}
+        />
       </div>
     </section>
   );
@@ -115,11 +128,13 @@ interface PlanCardProps {
   desc: string;
   features: string[];
   className?: string;
+  /** Marks the plan that is enough for the visitor's file. */
+  fits: boolean;
   children: React.ReactNode;
 }
 
-const PlanCard = ({ name, desc, features, className, children }: PlanCardProps) => (
-  <div className={cn("flex flex-col p-6 sm:p-8", className)}>
+const PlanCard = ({ name, desc, features, className, fits, children }: PlanCardProps) => (
+  <div className={cn("flex flex-col p-6 transition-shadow duration-300 sm:p-8", fits && "shadow-[inset_0_0_0_2px_hsl(var(--primary))] first:rounded-s-2xl last:rounded-e-2xl", className)}>
     <h3 className="text-lg font-semibold">{name}</h3>
     <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
     <div className="mt-6">{children}</div>

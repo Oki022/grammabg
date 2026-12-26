@@ -147,6 +147,7 @@ export const de: Texts = {
   pricing: {
     title: "Tarife und Preise",
     subtitle: "Word, PDF und der Verlauf sind kostenlos. Pro ist für viele Dateien und lange Dokumente.",
+    finder: { question: "Wie viele Seiten hat Ihre Datei?", free: "Der kostenlose Tarif reicht.", pro: "Die ersten 10 Seiten sind kostenlos. Für die ganze Datei brauchen Sie Pro." },
     currentPlan: "Aktueller Tarif",
     monthly: "Monatlich",
     yearly: "Jährlich",
@@ -244,7 +245,7 @@ export const de: Texts = {
     choose: "Datei auswählen",
     sample: "Beispieldokument ansehen",
     sampleName: "Beispielangebot",
-    sampleAlt: "Ein Angebot mit markierten Korrekturen, einer falschen IBAN und einer falschen Summe",
+    notes: { fixed: "Korrigiert", total: "Ergibt 695 €", layout: "Unterschrift bleibt" },
     private: "Die Datei wird in Ihrem Browser geöffnet. Wir senden nur den Text, ohne Bilder und Unterschriften.",
     pages: { one: "{n} Seite", other: "{n} Seiten" },
     view: "Ansicht",

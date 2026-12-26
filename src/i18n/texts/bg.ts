@@ -139,6 +139,7 @@ export const bg = {
   pricing: {
     title: "Планове и цени",
     subtitle: "Word, PDF и историята са безплатни. Pro е за много файлове и дълги документи.",
+    finder: { question: "Колко страници е файлът?", free: "Безплатният план стига.", pro: "Първите 10 страници са безплатни. За целия файл е нужен Pro." },
     currentPlan: "Текущ план",
     monthly: "Месечно",
     yearly: "Годишно",
@@ -236,7 +237,8 @@ export const bg = {
     choose: "Избери файл",
     sample: "Виж примерен документ",
     sampleName: "Примерна оферта",
-    sampleAlt: "Оферта с отбелязани поправки, грешен IBAN и грешен сбор",
+    /** What the small page says about a corrected word, a wrong total (480 € + 215 €) and the signature. */
+    notes: { fixed: "Поправено", total: "Сборът е 695 €", layout: "Подписът остава" },
     private: "Файлът се отваря в браузъра Ви. Изпращаме само текста, без снимките и подписите.",
     pages: { one: "{n} страница", other: "{n} страници" } as Plural,
     view: "Изглед",

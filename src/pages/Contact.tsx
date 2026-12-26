@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { Mail, Send, MessageSquare, ArrowLeft } from "lucide-react";
+import { Mail, Send } from "lucide-react";
 import { toast } from "sonner";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -69,7 +68,7 @@ const Contact = () => {
       
     } catch (error: any) {
       console.error("Contact Error:", error);
-      toast.error("Възникна грешка при изпращането. Моля, опитайте отново.", {
+      toast.error(t.errors.generic, {
         position: "top-center",
       });
     } finally {
@@ -81,20 +80,10 @@ const Contact = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-1">
-        <section className="container py-16 md:py-24">
-          <div className="mb-6 flex justify-end">
-            <Link to="/">
-              <Button variant="ghost" size="sm" className="hover:bg-accent/50 transition-colors">
-                <ArrowLeft className="h-4 w-4 mr-2" /> {t.common.back}
-              </Button>
-            </Link>
-          </div>
+        <section className="page-width py-24 md:py-28">
           <div className="max-w-xl mx-auto text-center mb-10">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-emerald shadow-emerald mb-5">
-              <MessageSquare className="h-6 w-6 text-primary-foreground" />
-            </div>
             <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight mb-3">
-              {t.contact.title} <span className="text-gradient-emerald">{t.contact.titleAccent}</span>
+              {t.contact.title}
             </h1>
             <p className="text-muted-foreground">{t.contact.subtitle}</p>
           </div>
@@ -147,7 +136,7 @@ const Contact = () => {
               variant="emerald"
               size="lg"
               disabled={sending}
-              className="w-full shadow-emerald font-semibold transition-all active:scale-[0.98]"
+              className="w-full"
             >
               {sending ? (
                 <span className="flex items-center gap-2">
@@ -163,7 +152,7 @@ const Contact = () => {
             </Button>
 
             <p className="text-xs text-muted-foreground text-center flex items-center justify-center gap-1.5 pt-2">
-              <Mail className="h-3.5 w-3.5 text-emerald-500" />
+              <Mail className="h-3.5 w-3.5 text-primary" />
               {t.contact.replyTime}
             </p>
           </form>

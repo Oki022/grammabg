@@ -28,7 +28,7 @@ const LanguageSwitcher = ({ className }: Props) => {
             className={cn(
               "px-3 py-1 text-xs font-semibold uppercase tracking-wide rounded-full transition-smooth",
               active
-                ? "bg-gradient-emerald text-primary-foreground shadow-emerald"
+                ? "bg-secondary text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

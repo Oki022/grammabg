@@ -10,7 +10,8 @@ import Profile from "./pages/Profile.tsx";
 import Contact from "./pages/Contact.tsx";
 import { AuthProvider } from "./hooks/useAuth.tsx";
 import { ThemeProvider } from "./hooks/useTheme.tsx";
-import Pricing from "./components/Pricing";
+import PricingPage from "./pages/PricingPage";
+import CookieBanner from "./components/CookieBanner";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
@@ -51,7 +52,7 @@ const App = () => {
                 <ScrollToTop />
                 <Routes>
                   <Route path="/" element={<Index />} />
-                  <Route path="/pricing" element={<Pricing showBackButton={true} />} />
+                  <Route path="/pricing" element={<PricingPage />} />
                   <Route path="/auth" element={<Auth mode="signin" />} />
                   <Route path="/login" element={<Auth mode="signin" />} />
                   <Route path="/register" element={<Auth mode="signup" />} />
@@ -61,6 +62,7 @@ const App = () => {
                   <Route path="/terms" element={<Terms />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
+                <CookieBanner />
               </AuthProvider>
             </BrowserRouter>
           </TooltipProvider>

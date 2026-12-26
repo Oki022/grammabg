@@ -1,9 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ScrollText } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 type Section = { h: string; p: string[] };
@@ -256,24 +254,13 @@ const Terms = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-1">
-        <section className="container py-16 md:py-24">
-          <div className="mb-6 flex justify-end">
-            <Link to="/">
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="h-4 w-4 mr-2" /> {t.common.back}
-              </Button>
-            </Link>
-          </div>
-
+        <section className="page-width py-24 md:py-28">
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-10">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-emerald shadow-emerald mb-5">
-                <ScrollText className="h-6 w-6 text-primary-foreground" />
-              </div>
               <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight mb-3">
                 {c.title} <span className="text-gradient-emerald">{c.titleAccent}</span>
               </h1>
-              <p className="text-xs uppercase tracking-widest text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {c.updated}
               </p>
             </div>

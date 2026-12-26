@@ -28,8 +28,8 @@ test('text fix works for anonymous user', async ({ page }) => {
   await expect(fixButton).toBeVisible({ timeout: 10000 });
   await fixButton.click();
 
-  // Sonuç geliyor mu
-  await expect(page.locator('textarea').nth(1)).not.toBeEmpty({ timeout: 30000 });
+  // Sonuç geliyor mu (sayfa açılınca burada örnek metin durur)
+  await expect(page.getByTestId('result')).toContainText(/тест/i, { timeout: 30000 });
 });
 
 // ── TEST 3: Pricing sayfası doğru mu? ─────────────────────────────────────
@@ -41,14 +41,14 @@ test('pricing section shows correct plans', async ({ page }) => {
     document.getElementById('pricing')?.scrollIntoView();
   });
 
-  // 3 plan görünüyor mu
+  // 2 plan görünüyor mu
   await expect(page.getByText('Безплатен план')).toBeVisible({ timeout: 10000 });
   await expect(page.getByRole('heading', { name: 'Pro план', exact: true })).toBeVisible({ timeout: 10000 });
-  await expect(page.getByText('Годишен Pro')).toBeVisible({ timeout: 10000 });
 
   // Fiyatlar doğru mu
-  await expect(page.getByText('€7.90', { exact: true }).first()).toBeVisible({ timeout: 10000 });
-  await expect(page.getByText('€69.99')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('#pricing').getByText(/7,90\s€/)).toBeVisible({ timeout: 10000 });
+  await page.getByRole('button', { name: 'Годишно' }).click();
+  await expect(page.locator('#pricing').getByText(/69,99\s€/)).toBeVisible({ timeout: 10000 });
 });
 
 // ── TEST 4: Login sayfası çalışıyor mu? ───────────────────────────────────

@@ -44,14 +44,14 @@ const Header = () => {
  
   return (
     <header
-      className={`fixed top-0 z-50 w-full border-b border-white/10 bg-transparent backdrop-blur-xl transition-transform duration-300 ${
-        isVisible ? "translate-y-0" : "-translate-y-full"
+      className={`fixed top-0 z-40 w-full border-b border-border/60 bg-background/85 backdrop-blur-md transition-transform duration-300 ${
+        isVisible || open ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      <div className="container flex h-16 items-center justify-between">
+      <div className="page-width relative flex h-16 items-center justify-between">
         <Logo />
  
-        <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+        <nav className="hidden lg:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
           {links.map((l) => (
             <a
               key={l.href}
@@ -64,16 +64,16 @@ const Header = () => {
         </nav>
  
         {/* Desktop */}
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden lg:flex items-center gap-2">
           <LanguageSwitcher />
           <ThemeToggle />
           {user ? (
             <>
               <Link
                 to="/profile"
-                aria-label="Open profile"
+                aria-label={t.nav.profile}
                 title={user.email ?? "Profile"}
-                className="h-9 w-9 rounded-full bg-gradient-emerald flex items-center justify-center text-primary-foreground shadow-emerald hover:opacity-90 transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="h-9 w-9 rounded-full bg-gradient-emerald flex items-center justify-center text-primary-foreground hover:opacity-90 transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <UserIcon className="h-4 w-4" strokeWidth={2.25} />
               </Link>
@@ -94,10 +94,11 @@ const Header = () => {
         </div>
  
         {/* Mobile — sadece ThemeToggle ve hamburger */}
-        <div className="md:hidden flex items-center gap-1">
+        <div className="lg:hidden flex items-center gap-1">
           <ThemeToggle />
           <button
-            aria-label="Toggle menu"
+            aria-label="Меню"
+            aria-expanded={open}
             className="text-foreground p-2"
             onClick={() => setOpen((v) => !v)}
           >
@@ -107,14 +108,14 @@ const Header = () => {
       </div>
  
       {open && (
-        <div className="md:hidden border-t border-white/10 bg-[#050505]/95 backdrop-blur-xl">
-          <div className="container py-4 flex flex-col gap-3">
+        <div className="lg:hidden border-t border-border bg-background">
+          <div className="page-width py-4 flex flex-col gap-3">
             {links.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground py-2"
+                className="text-base font-medium text-foreground hover:text-primary py-2"
               >
                 {l.label}
               </a>

@@ -60,7 +60,7 @@ const Profile = () => {
   const usedToday = isPro ? 0 : DAILY_LIMIT - remainingCredits;
 
   const handleCancelSubscription = async () => {
-    if (!billing?.stripe_subscription_id) { toast.error("Subscription ID not found. Please refresh."); return; }
+    if (!billing?.stripe_subscription_id) { toast.error(t.errors.subscription); return; }
     if (!confirm(t.profile.cancelConfirm)) return;
     try {
       const { data, error } = await supabase.functions.invoke('cancel-subscription', {
@@ -71,7 +71,7 @@ const Profile = () => {
       toast.success(`${t.profile.cancelSuccess} ${data.cancel_at}`);
     } catch (err: any) {
       console.error("Cancel error:", err);
-      toast.error("Failed to cancel subscription.");
+      toast.error(t.errors.subscription);
     }
   };
 
@@ -82,9 +82,9 @@ const Profile = () => {
       });
       if (error) throw error;
       await refreshUser();
-      toast.success("Your Pro subscription has been reactivated!");
+      toast.success(t.profile.reactivated);
     } catch (err) {
-      toast.error("Something went wrong.");
+      toast.error(t.errors.subscription);
     }
   };
 

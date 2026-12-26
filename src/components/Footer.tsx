@@ -1,60 +1,46 @@
 import { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
 import { Link } from "react-router-dom";
-import Logo from "./Logo";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useInstallPrompt } from "@/hooks/useInstallPrompt";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { askConsentAgain } from "@/lib/consent";
+import Logo from "./Logo";
+
+const LINK = "rounded-sm py-2 md:py-0 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const Footer = () => {
   const [open, setOpen] = useState(false);
   const { t } = useLanguage();
+  const install = useInstallPrompt();
+  const { cookies, terms, privacy } = t.footer.legal;
 
   return (
-    <footer className="border-t border-border/50 mt-12">
-      <div className="container py-10 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex flex-col md:flex-row items-center gap-4">
+    <footer className="border-t border-border">
+      <div className="page-width flex flex-col items-center justify-between gap-6 py-10 md:flex-row">
+        <div className="flex flex-col items-center gap-3 md:flex-row md:gap-5">
           <Logo />
           <p className="text-sm text-muted-foreground">{t.footer.rights}</p>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-6 text-sm">
-          <Link to="/contact" className="text-muted-foreground hover:text-foreground transition-smooth">
-            {t.footer.contact}
-          </Link>
-          <Link to="/terms" className="text-muted-foreground hover:text-foreground transition-smooth">
-            {t.footer.legal.terms.label}
-          </Link>
-          <Link to="/privacy" className="text-muted-foreground hover:text-foreground transition-smooth">
-            {t.footer.legal.privacy.label}
-          </Link>
-          <button
-            onClick={() => setOpen(true)}
-            className="text-muted-foreground hover:text-foreground transition-smooth"
-          >
-            {t.footer.legal.cookies.label}
-          </button>
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
+          {install && <button type="button" onClick={install} className="font-medium text-primary hover:underline">{t.install}</button>}
+          <Link to="/contact" className={LINK}>{t.footer.contact}</Link>
+          <Link to="/terms" className={LINK}>{terms.label}</Link>
+          <Link to="/privacy" className={LINK}>{privacy.label}</Link>
+          <button type="button" onClick={() => setOpen(true)} className={LINK}>{cookies.label}</button>
         </div>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl bg-card border-border">
+        <DialogContent className="max-w-lg rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="font-display text-2xl">
-              {t.footer.legal.cookies.title}
-            </DialogTitle>
-            <DialogDescription className="text-muted-foreground">
-              {t.footer.lastUpdated}
-            </DialogDescription>
+            <DialogTitle className="text-left text-xl">{cookies.title}</DialogTitle>
+            <DialogDescription className="text-left">{t.footer.lastUpdated}</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
-            {t.footer.legal.cookies.body.map((p, i) => (
-              <p key={i} className="text-sm text-foreground/90 leading-relaxed">{p}</p>
-            ))}
+          <div className="space-y-3">
+            {cookies.body.map((p) => <p key={p} className="text-sm leading-relaxed">{p}</p>)}
           </div>
+          <Button variant="outline" className="mt-2 w-fit" onClick={() => { setOpen(false); askConsentAgain(); }}>{t.cookies.change}</Button>
         </DialogContent>
       </Dialog>
     </footer>

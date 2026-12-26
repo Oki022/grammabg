@@ -1,10 +1,12 @@
+import { Link } from "react-router-dom";
+
 const Logo = () => (
-  <a href="#top" className="flex items-center group">
-    <img src="/logo.png" className="h-12 w-auto mr-3 transition-transform group-hover:scale-105" alt="GrammaBG Logo" />
-    <span className="font-display text-xl font-bold tracking-tight text-foreground">
-      Gramma<span className="text-gradient-emerald">BG</span>
+  <Link to="/" className="flex items-center" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+    <img src="/logo.png" width={44} height={44} className="mr-2.5 h-11 w-auto" alt="" />
+    <span className="font-brand text-xl font-bold tracking-tight text-foreground">
+      Gramma<span className="text-primary">BG</span>
     </span>
-  </a>
+  </Link>
 );
 
 export default Logo;

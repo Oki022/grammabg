@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="bg" class="dark">
+<html lang="bg">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
-    <title>GRAMMABG.COM - Корекция на документи без загуба на форматиране</title>
-    <meta name="description" content="Коригирайте Word, PDF и български текстове без нарушаване на форматирането. Таблици, лога и структура остават непокътнати." />
+    <title>GrammaBG: корекция на български текст и Word файлове</title>
+    <meta name="description" content="Поставете текст или качете Word файл. GrammaBG поправя правописа, граматиката и пунктуацията, отбелязва всяка промяна и запазва форматирането на документа." />
     <meta name="keywords" content="корекция на документи, Word корекция, PDF корекция, DOCX корекция, българска граматика, проверка на правописа, коректор на текст, GrammaBG, форматиране на Word, бизнес документи" />
     <meta name="author" content="GrammaBG" />
     <meta name="application-name" content="GRAMMABG.COM">
@@ -13,7 +13,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
     
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -24,14 +24,14 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://grammabg.com/" />
-    <meta property="og:title" content="GRAMMABG.COM - Професионална корекция на Word и PDF документи" />
-    <meta property="og:description" content="Коригирайте Word, PDF и български текстове без загуба на форматиране. Таблици, лога и структура остават непокътнати." />
+    <meta property="og:title" content="GrammaBG: корекция на български текст и Word файлове" />
+    <meta property="og:description" content="Поправя правописа, граматиката и пунктуацията, отбелязва всяка промяна и запазва форматирането на Word файла." />
     <meta property="og:image" content="https://grammabg.com/android-chrome-512x512.png" />
     <meta property="og:site_name" content="GRAMMABG.COM" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="GRAMMABG.COM - Корекция на документи без загуба на форматиране" />
-    <meta name="twitter:description" content="Професионална корекция на Word, PDF и български текстове със запазено форматиране." />
+    <meta name="twitter:title" content="GrammaBG: корекция на български текст и Word файлове" />
+    <meta name="twitter:description" content="Поправя правописа, граматиката и пунктуацията и отбелязва всяка промяна." />
     <meta name="twitter:image" content="https://grammabg.com/android-chrome-512x512.png" />
     
     <meta name="google-site-verification" content="XpvLkmP6TeYDCYs5dE2-9kRtYmLrDzOos9IQ9Fxic_A" />
@@ -52,12 +52,12 @@
     }
     </script>
 
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-C4QP042ML4"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-C4QP042ML4');
+      // Sets the theme before the first paint, so the page does not flash.
+      try {
+        var saved = localStorage.getItem("grammabg-theme");
+        if (saved === "dark" || (!saved && !matchMedia("(prefers-color-scheme: light)").matches)) document.documentElement.classList.add("dark");
+      } catch (e) {}
     </script>
   </head>
 

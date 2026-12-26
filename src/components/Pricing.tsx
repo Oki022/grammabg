@@ -1,174 +1,137 @@
+import { useState } from "react";
+import { Check } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Check, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { formatPrice, PRICES } from "@/lib/plans";
+import { cn } from "@/lib/utils";
 
-type PlanId = "free" | "pro" | "yearly";
+const CHECKOUT_URL = "https://qpfrckcumebcvwljdxfw.supabase.co/functions/v1/create-checkout-session";
 
-type Plan = {
-  id: PlanId;
-  price: string;
-  period: string;
-  badge?: string;
-  highlighted?: boolean;
-  stripePriceId?: string;
-  originalPrice?: string;
-  saving?: string;
-  monthlyEquiv?: string;
-};
+type Period = keyof typeof PRICES;
 
-const handleUpgrade = async (priceId: string) => {
-  try {
+const yearlyPerMonth = PRICES.yearly.amount / 12;
+const savedPercent = Math.floor((1 - yearlyPerMonth / PRICES.monthly.amount) * 100);
+
+const Pricing = () => {
+  const { user, isPro } = useAuth();
+  const { t, language } = useLanguage();
+  const navigate = useNavigate();
+  const [period, setPeriod] = useState<Period>("monthly");
+  const [opening, setOpening] = useState(false);
+  const p = t.pricing;
+
+  const goToEditor = () => {
+    if (window.location.pathname !== "/") navigate("/");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.getElementById("source")?.focus({ preventScroll: true });
+  };
+
+  const checkout = async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
-      alert("Authentication Required: Please log in to upgrade your plan.");
+      toast.info(p.loginFirst);
+      navigate("/login");
       return;
     }
-    const response = await fetch('https://qpfrckcumebcvwljdxfw.supabase.co/functions/v1/create-checkout-session', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${session.access_token}`
-      },
-      body: JSON.stringify({ priceId, userId: session.user.id }),
-    });
-    const data = await response.json();
-    if (data.url) {
-      window.location.href = data.url;
-    } else {
-      alert("A problem occurred while going to the payment page.");
+    setOpening(true);
+    try {
+      const response = await fetch(CHECKOUT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ priceId: PRICES[period].priceId, userId: session.user.id }),
+      });
+      const { url } = await response.json();
+      if (!url) throw new Error("No checkout url");
+      window.location.href = url;
+    } catch {
+      toast.error(p.checkoutError);
+      setOpening(false);
     }
-  } catch (error) {
-    alert("The payment process could not be initiated.");
-  }
-};
-
-const handleCheckout = async (priceId?: string) => {
-  if (!priceId) { window.location.href = '/'; return; }
-  await handleUpgrade(priceId);
-};
-
-const plans: Plan[] = [
-  {
-    id: "free",
-    price: "€0",
-    period: "/mo",
-  },
-  {
-    id: "pro",
-    price: "€7.90",
-    period: "/mo",
-    highlighted: true,
-    originalPrice: "€12",
-    saving: "34%",
-    badge: "popular",
-    monthlyEquiv: "",
-    stripePriceId: "price_1TXyw6H7gfnEgeld5CKh7qaq",
-  },
-  {
-    id: "yearly",
-    price: "€69.99",
-    period: "/year",
-    originalPrice: "€94.80",
-    saving: "27%",
-    monthlyEquiv: "€5.83",
-    stripePriceId: "price_1TXywmH7gfnEgeldS7AL13om",
-  }
-];
-
-const Pricing = ({ showBackButton = false }: { showBackButton?: boolean }) => {
-  const { user } = useAuth();
-  const { t } = useLanguage();
-
-  const currentPlan: PlanId | null = user
-    ? ((user.app_metadata as { plan?: PlanId } | null)?.plan ?? "free")
-    : null;
+  };
 
   return (
-    <section id="pricing" className="container py-12 md:py-20">
-      
-      {showBackButton && (
-        <div className="w-full flex justify-end mb-8">
-          <Link to="/profile">
-            <Button variant="ghost" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="w-4 h-4" />
-              {t.common.back}
-            </Button>
-          </Link>
-        </div>
-      )}
-
-      <div className="text-center mb-14">
-        <h2 className="font-display text-3xl md:text-5xl font-bold tracking-tight mb-3">
-          {t.pricing.title} <span className="text-gradient-emerald">{t.pricing.titleAccent}</span>
-        </h2>
-        <p className="text-muted-foreground max-w-xl mx-auto">{t.pricing.subtitle}</p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
-        {plans.map((p) => {
-          const isCurrent = currentPlan === p.id;
-          const plan = t.pricing.plans[p.id];
-          return (
-            <div
-              key={p.id}
-              className={`relative rounded-2xl border p-7 flex flex-col transition-smooth backdrop-blur ${
-                p.highlighted
-                  ? "border-primary/60 bg-gradient-card shadow-emerald md:scale-105 md:-my-2"
-                  : "border-border bg-card/60 hover:border-primary/30"
-              }`}
-            >
-              {p.badge && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center rounded-full bg-gradient-emerald px-3 py-1 text-xs font-semibold text-primary-foreground shadow-emerald">
-                  {t.pricing.popular}
-                </span>
-              )}
-
-              <h3 className="font-display text-xl font-semibold mb-1">{plan.name}</h3>
-              <p className="text-sm text-muted-foreground mb-6">{plan.desc}</p>
-
-              <div className="flex items-end gap-1 mb-1">
-                <span className="font-display text-4xl md:text-5xl font-bold tracking-tight">{p.price}</span>
-                <span className="text-muted-foreground mb-1.5">{p.period}</span>
-              </div>
-
-              {p.originalPrice && (
-                <div className="flex items-center gap-2 mb-6">
-                  <span className="text-sm text-muted-foreground line-through">{p.originalPrice}</span>
-                  <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">-{p.saving}</span>
-                  <span className="text-xs text-muted-foreground">{p.monthlyEquiv}/mo</span>
-                </div>
-              )}
-              {!p.originalPrice && <div className="mb-6" />}
-
-              <ul className="space-y-3 mb-8 flex-1">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-sm">
-                    <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${p.highlighted ? "bg-primary text-primary-foreground" : "bg-secondary text-primary"}`}>
-                      <Check className="h-3 w-3" strokeWidth={3} />
-                    </span>
-                    <span className="text-foreground/90">{f}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <Button
-                variant={isCurrent ? "secondary" : p.highlighted ? "emerald" : "outline"}
-                size="lg"
-                className="w-full"
-                disabled={isCurrent}
-                onClick={() => handleCheckout(p.stripePriceId)}
+    <section id="pricing" className="page-width scroll-mt-16 py-16 md:py-24">
+      <div className="grid gap-8 md:grid-cols-[4fr_8fr] md:gap-12">
+        <div>
+          <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">{p.title}</h2>
+          <p className="mt-4 max-w-md text-pretty text-lg leading-relaxed text-muted-foreground">{p.subtitle}</p>
+          <div role="group" aria-label={p.title} className="mt-6 inline-flex rounded-lg bg-foreground/[0.07] p-1">
+            {(["monthly", "yearly"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={period === value}
+                onClick={() => setPeriod(value)}
+                className={cn(
+                  "h-9 rounded-md px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  period === value ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                )}
               >
-                {isCurrent ? t.pricing.currentPlan : plan.cta}
-              </Button>
+                {p[value]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-card-premium md:grid-cols-2">
+          <PlanCard name={p.plans.free.name} desc={p.plans.free.desc} features={p.plans.free.features}>
+            <p className="font-display text-5xl font-bold tracking-tight md:min-h-[112px]">{formatPrice(0, language)}</p>
+            <Button variant="outline" size="lg" className="w-full max-md:mt-5" onClick={goToEditor}>{p.plans.free.cta}</Button>
+          </PlanCard>
+
+          <PlanCard
+            name={p.plans.pro.name}
+            desc={p.plans.pro.desc}
+            features={p.plans.pro.features}
+            className="border-t border-border bg-accent/40 md:border-l md:border-t-0"
+          >
+            <div className="min-h-[112px]">
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-display text-5xl font-bold tracking-tight tabular-nums">{formatPrice(PRICES[period].amount, language)}</span>
+                <span className="text-muted-foreground">{period === "monthly" ? p.perMonth : p.perYear}</span>
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {period === "yearly"
+                  ? `${p.equals.replace("{price}", formatPrice(Math.round(yearlyPerMonth * 100) / 100, language))} (${p.save.replace("{n}", String(savedPercent))})`
+                  : p.cancelAnytime}
+              </p>
             </div>
-          );
-        })}
+            <Button variant="emerald" size="lg" className="w-full" disabled={isPro || opening} onClick={checkout}>
+              {isPro && user ? p.currentPlan : p.plans.pro.cta}
+            </Button>
+          </PlanCard>
+        </div>
       </div>
     </section>
   );
 };
+
+interface PlanCardProps {
+  name: string;
+  desc: string;
+  features: string[];
+  className?: string;
+  children: React.ReactNode;
+}
+
+const PlanCard = ({ name, desc, features, className, children }: PlanCardProps) => (
+  <div className={cn("flex flex-col p-6 sm:p-8", className)}>
+    <h3 className="text-lg font-semibold">{name}</h3>
+    <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
+    <div className="mt-6">{children}</div>
+    <ul className="mt-6 space-y-3">
+      {features.map((feature) => (
+        <li key={feature} className="flex items-start gap-2.5">
+          <Check className="mt-1 h-4 w-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />
+          {feature}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
 export default Pricing;

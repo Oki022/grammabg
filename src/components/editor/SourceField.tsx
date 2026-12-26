@@ -15,9 +15,9 @@ interface Props extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
  * A textarea that grows with its text and can underline words.
  * The copy under it has the same text and the same letters, so the marks sit exactly behind the words.
  */
-const SourceField = forwardRef<HTMLTextAreaElement, Props>(({ value, parts, activeId, className, ...props }, ref) => (
+const SourceField = forwardRef<HTMLTextAreaElement, Props>(({ value, parts, activeId, className, dir, ...props }, ref) => (
   <div className="grid min-h-full">
-    <div aria-hidden="true" className={cn(TEXT, "pointer-events-none select-none text-transparent")}>
+    <div aria-hidden="true" dir={dir} className={cn(TEXT, "pointer-events-none select-none text-transparent")}>
       {(parts ?? [{ text: value }]).map(({ text, change }, i) =>
         change ? (
           <span key={i} className={cn("source-mark", change.id === activeId && "source-mark-active")}>{text}</span>
@@ -29,6 +29,7 @@ const SourceField = forwardRef<HTMLTextAreaElement, Props>(({ value, parts, acti
     </div>
     <textarea
       ref={ref}
+      dir={dir}
       value={value}
       className={cn(TEXT, "relative resize-none overflow-hidden bg-transparent placeholder:text-muted-foreground/70 focus:outline-none", className)}
       {...props}

@@ -5,7 +5,7 @@ import { make } from "./dom";
 import { findTarget, type Target } from "./fields";
 import { button, showBusy, showFailure, showNote, showResult } from "./result";
 import { STYLE } from "./style";
-import { t } from "./texts";
+import { dir, language, t } from "./texts";
 
 /** The panel beside the text. This file is put into a page only when the user asks for a correction. */
 
@@ -32,7 +32,7 @@ const openPanel = (target: Target | null) => {
     if (isTab) (body.querySelector<HTMLElement>(".main") ?? panel).focus();
     else close();
   };
-  const panel = make("div", { className: "box panel", role: "dialog", label: "GrammaBG", tabIndex: -1 },
+  const panel = make("div", { className: "box panel", role: "dialog", label: "GrammaBG", tabIndex: -1, lang: language, dir },
     make("header", {}, make("b", {}, "Gramma", make("i", {}, "BG")), button(t.common.close, close, "ghost")), body);
   shadow.append(make("style", {}, STYLE), panel);
 

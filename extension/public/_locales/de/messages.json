@@ -1,0 +1,6 @@
+{
+  "name": { "message": "GrammaBG: bulgarische Texte korrigieren" },
+  "description": { "message": "Korrigiert Rechtschreibung, Grammatik und Kommas im Bulgarischen, wo Sie schreiben. Text markieren und rechte Maustaste drücken." },
+  "command": { "message": "Markierten Text korrigieren" },
+  "menu": { "message": "Mit GrammaBG korrigieren" }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Loader2, X } from "lucide-react";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import FindingsList from "@/components/document/FindingsList";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -23,7 +24,7 @@ type State = "written" | "refused" | "lost";
 /** Checks the open document and writes the chosen corrections into it. */
 const WordPane = () => {
   const { user, isPro, signOut } = useAuth();
-  const { t, language, setLanguage } = useLanguage();
+  const { t, count: fill } = useLanguage();
   const { checks, update } = useChecks();
   const w = t.word;
   const d = t.doc;
@@ -126,14 +127,7 @@ const WordPane = () => {
       <header className="flex items-center gap-2 border-b border-border px-3 py-2">
         <img src="/word/icon-32.png" alt="" width={24} height={24} />
         <span className="font-display text-base font-bold">Gramma<span className="text-primary">BG</span></span>
-        <button
-          type="button"
-          onClick={() => setLanguage(language === "bg" ? "en" : "bg")}
-          aria-label={language === "bg" ? "English" : "Български"}
-          className="ml-auto h-8 rounded-md px-2 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {language === "bg" ? "EN" : "BG"}
-        </button>
+        <LanguageSwitcher className="ms-auto h-8 px-2 text-xs" />
         <Button variant="ghost" size="sm" className="px-2" onClick={() => (user ? signOut() : setIsSigningIn(!isSigningIn))}>
           {user ? w.signOut : t.nav.login}
         </Button>
@@ -167,24 +161,24 @@ const WordPane = () => {
           <>
             <section aria-live="polite">
               <h1 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">
-                {changes.length === 0 ? t.editor.noFixes : pending.length ? `${pending.length} ${pending.length === 1 ? t.editor.fixOne : t.editor.fixMany}` : w.ready}
+                {changes.length === 0 ? t.editor.noFixes : pending.length ? fill(t.editor.fixes, pending.length) : w.ready}
               </h1>
               {count("written") > 0 && <p className="mt-1 text-sm text-muted-foreground">{w.written.replace("{n}", String(count("written")))} {tracked ? w.undoTracked : w.undo}</p>}
             </section>
             <FindingsList findings={report.findings} onShow={(index) => { const { block, start, end } = report.findings[index]; show(block, start, end); }} />
             {pending.length > 0 && (
-              <ul className="-mx-1" lang="bg">
+              <ul className="-mx-1">
                 {pending.map((change) => (
                   <li key={change.id} data-testid="change" className={cn("flex items-center rounded-lg hover:bg-secondary/70", activeId === change.id && "bg-secondary")}>
                     <button
                       type="button"
                       onClick={() => { setActiveId(change.id); show(change.block, change.start, change.end); }}
-                      className="min-w-0 flex-1 rounded-lg px-2 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="min-w-0 flex-1 rounded-lg px-2 py-2 text-start text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <span className="block break-words">
+                      <span className="block break-words"><bdi lang="bg" dir="ltr">
                         {change.original && <span className="text-destructive line-through decoration-destructive/60 dark:text-[#ff8f86]">{change.original}</span>}
                         <span className="font-semibold text-primary"> {change.corrected}</span>
-                      </span>
+                      </bdi></span>
                       <span className="block text-xs text-muted-foreground">{activeId === change.id ? t.editor.kinds[change.kind].rule : t.editor.kinds[change.kind].label}</span>
                     </button>
                     {([["written", w.accept, Check, () => write([change])], ["refused", w.refuse, X, () => setStates((before) => new Map(before).set(change.id, "refused"))]] as const).map(([state, label, Icon, act]) => (
@@ -225,7 +219,7 @@ const WordPane = () => {
         </Button>
         {!opened && <Button variant="outline" size="lg" className="w-full" disabled={isChecking} onClick={() => check(true)}>{w.checkSelected}</Button>}
         <p className="text-xs text-muted-foreground">
-          {!isPro && `${checks === 0 ? t.editor.checksNone : checks === 1 ? t.editor.checksLeftOne : t.editor.checksLeft.replace("{n}", String(checks))} `}{w.private}
+          {!isPro && `${checks === 0 ? t.editor.checksNone : fill(t.editor.checksLeft, checks)} `}{w.private}
         </p>
       </footer>
     </div>

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
+import { LANGUAGES } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { clearHistory, isHistoryOn, loadHistory, setHistoryOn, type HistoryItem } from "@/lib/history";
 import { diffTexts, type ChangeKind } from "@/lib/textDiff";
@@ -60,7 +61,7 @@ const HistoryDrawer = ({ open, onOpenChange, onSelect }: Props) => {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex w-full flex-col gap-0 border-border bg-background p-0 sm:max-w-md">
-        <SheetHeader className="space-y-1 border-b border-border px-5 py-5 text-left">
+        <SheetHeader className="space-y-1 border-b border-border px-5 py-5 text-start">
           <SheetTitle className="text-xl font-bold tracking-tight">{h.title}</SheetTitle>
           <SheetDescription>{user ? h.inAccount : h.onDevice}</SheetDescription>
         </SheetHeader>
@@ -92,13 +93,13 @@ const HistoryDrawer = ({ open, onOpenChange, onSelect }: Props) => {
                   <button
                     type="button"
                     onClick={() => { onSelect(item); onOpenChange(false); }}
-                    className="w-full rounded-xl border border-border bg-card p-4 text-left text-sm transition-colors hover:border-primary/50 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="w-full rounded-xl border border-border bg-card p-4 text-start text-sm transition-colors hover:border-primary/50 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                      {new Date(item.createdAt).toLocaleString(language === "bg" ? "bg-BG" : "en-GB", { dateStyle: "medium", timeStyle: "short" })}
+                      {new Date(item.createdAt).toLocaleString(LANGUAGES[language].locale, { dateStyle: "medium", timeStyle: "short" })}
                       {item.title && <span className="flex min-w-0 items-center gap-1 font-medium text-foreground"><FileText className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{item.title}</span></span>}
                     </span>
-                    <span lang="bg" className="mt-1.5 line-clamp-2 leading-relaxed">{item.corrected}</span>
+                    <span lang="bg" dir="ltr" className="mt-1.5 line-clamp-2 leading-relaxed">{item.corrected}</span>
                   </button>
                 </li>
               ))}

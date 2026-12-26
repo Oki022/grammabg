@@ -13,7 +13,7 @@ const FAQ = () => {
         <Accordion type="single" collapsible className="w-full">
           {t.faq.items.map((item, i) => (
             <AccordionItem key={item.q} value={`item-${i}`}>
-              <AccordionTrigger className="gap-4 py-5 text-left text-base font-semibold hover:text-primary hover:no-underline md:text-lg">
+              <AccordionTrigger className="gap-4 py-5 text-start text-base font-semibold hover:text-primary hover:no-underline md:text-lg">
                 {item.q}
               </AccordionTrigger>
               <AccordionContent className="max-w-2xl pb-6 text-base leading-relaxed text-muted-foreground">

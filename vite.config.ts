@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import fs from "fs";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
+import { languagePages } from "./scripts/language-pages";
 
 /** The files that read scanned pages. They are served as they are, under /scan, and load only when they are needed. */
 const SCAN_FILES = [
@@ -38,7 +39,7 @@ export default defineConfig(({ mode }) => ({
       overlay: false,
     },
   },
-  plugins: [react(), scanFiles(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [react(), scanFiles(), languagePages(), mode === "development" && componentTagger()].filter(Boolean),
   build: {
     // The second page is the pane of the Word add-in.
     rollupOptions: { input: [path.resolve(__dirname, "index.html"), path.resolve(__dirname, "word.html")] },

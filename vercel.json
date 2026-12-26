@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/:language(en|tr|ru|uk|de|ar|zh)",
+      "destination": "/:language/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

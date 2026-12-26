@@ -4,13 +4,14 @@ import { correct, readEmail, signIn, signOut } from "./api";
 import { make } from "./dom";
 import { button, showBusy, showFailure, showNote, showResult } from "./result";
 import { STYLE } from "./style";
-import { language, t } from "./texts";
+import { dir, language, t } from "./texts";
 
 /** The small window behind the icon: a field for text that is not on a page. */
 
 const x = t.extension;
 const root = make("main");
 document.documentElement.lang = language;
+document.documentElement.dir = dir;
 document.head.append(make("style", {}, STYLE));
 document.body.className = "box";
 
@@ -39,7 +40,7 @@ const drawAccount = async () => {
 };
 
 const start = async (text = "") => {
-  const field = make("textarea", { value: text, placeholder: x.paste, label: t.editor.yourText, lang: "bg", maxLength: REQUEST_CHARS });
+  const field = make("textarea", { value: text, placeholder: x.paste, label: t.editor.yourText, dir: "auto", maxLength: REQUEST_CHARS });
   const result = make("div");
   const run = async () => {
     const original = field.value.trim();
@@ -56,7 +57,7 @@ const start = async (text = "") => {
     field,
     make("div", { className: "actions" }, button(t.editor.fix, run, "main"), make("a", { className: "plain", href: "https://grammabg.com", target: "_blank", rel: "noopener" }, x.open)),
     make("p", { className: "small" }, x.private),
-    make("p", { className: "small" }, shortcut ? x.howTo.replace("{shortcut}", shortcut) : x.howTo.replace(/,[^,]*\{shortcut\}/, "")),
+    make("p", { className: "small" }, shortcut ? x.howTo.replace("{shortcut}", shortcut) : x.howTo.replace(/[,،，][^,،，]*\{shortcut\}[^.。]*/, "")),
     account,
   );
   field.focus();

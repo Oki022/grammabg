@@ -29,12 +29,6 @@ const BatchWorkspace = lazy(() => import("@/components/document/BatchWorkspace")
 const DRAFT_KEY = "grammabg-draft";
 const MODE_KEY = "grammabg-mode";
 
-/** A real answer of the corrector, kept here so that trying it costs the visitor nothing. */
-const EXAMPLE = {
-  source: "Здравейте, изпращам договора който обсъдихме. Срока за подписване е петък. Незнам дали ще мога по-рано.",
-  output: "Здравейте, изпращам договора, който обсъдихме. Срокът за подписване е петък. Не знам дали ще мога по-рано.",
-};
-
 type Mode = "text" | "document";
 
 interface Result {
@@ -52,8 +46,6 @@ interface Opened {
   sample?: string[];
 }
 
-const exampleResult: Result = { ...EXAMPLE, isExample: true };
-
 const readDraft = () => {
   const shared = new URLSearchParams(window.location.search).get("text");
   return shared ?? sessionStorage.getItem(DRAFT_KEY) ?? "";
@@ -70,14 +62,16 @@ const protectData = (source: string, output: string) => {
 
 const Editor = () => {
   const { user, isPro } = useAuth();
-  const { t } = useLanguage();
+  const { t, language, count } = useLanguage();
   const e = t.editor;
   const { checks, update: updateChecks } = useChecks();
 
   const [input, setInput] = useState(readDraft);
-  // Whoever came to correct text last time finds the text field again.
-  const [mode, setMode] = useState<Mode>(() => (input || localStorage.getItem(MODE_KEY) === "text" ? "text" : "document"));
-  const [result, setResult] = useState<Result>(exampleResult);
+  // Whoever chose a tab finds it again. The others start with what most people come for in their language.
+  const [chosenMode, setMode] = useState(() => (input ? "text" : localStorage.getItem(MODE_KEY)) as Mode | null);
+  const mode = chosenMode ?? (language === "bg" ? "document" : "text");
+  const [ownResult, setResult] = useState<Result | null>(null);
+  const result = useMemo<Result>(() => ownResult ?? { ...t.example, isExample: true }, [ownResult, t]);
   const [reverted, setReverted] = useState<ReadonlySet<number>>(new Set());
   const [activeId, setActiveId] = useState<number | null>(null);
   /** Counts the results, so that the marks appear again for every new one. */
@@ -110,7 +104,7 @@ const Editor = () => {
   const isDone = hasInput && isUnchanged;
 
   useEffect(() => { sessionStorage.setItem(DRAFT_KEY, input); }, [input]);
-  useEffect(() => { localStorage.setItem(MODE_KEY, mode); }, [mode]);
+  useEffect(() => { if (chosenMode) localStorage.setItem(MODE_KEY, chosenMode); }, [chosenMode]);
 
   // Text or a file can be pasted anywhere on the page while nothing is open.
   useEffect(() => {
@@ -139,9 +133,10 @@ const Editor = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const show = (next: Result) => {
+  /** Without a result the example of the language is shown. */
+  const show = (next: Result | null) => {
     const kept = readKeptWords();
-    const { changes } = diffTexts(next.source, next.output);
+    const { changes } = next ? diffTexts(next.source, next.output) : { changes: [] };
     setReverted(new Set(changes.filter((change) => isKept(kept, change.original)).map((change) => change.id)));
     setActiveId(null);
     setResult(next);
@@ -150,18 +145,18 @@ const Editor = () => {
 
   const editInput = (text: string) => {
     setInput(text);
-    if (!text && result.isExample) show(exampleResult);
+    if (!text && result.isExample) show(null);
   };
 
   const clear = () => {
     setInput("");
-    show(exampleResult);
+    show(null);
     sourceField.current?.focus();
   };
 
   const tryExample = () => {
-    setInput(EXAMPLE.source);
-    show(exampleResult);
+    setInput(t.example.source);
+    show(null);
   };
 
   const paste = async () => {
@@ -338,7 +333,7 @@ const Editor = () => {
             className="hidden"
             onChange={(ev) => { openFiles(ev.target.files); ev.target.value = ""; }}
           />
-          <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setHistoryOpen(true)} aria-label={e.history}>
+          <Button variant="ghost" size="sm" className="ms-auto" onClick={() => setHistoryOpen(true)} aria-label={e.history}>
             <History />
             <span className="hidden sm:inline">{e.history}</span>
           </Button>
@@ -369,13 +364,14 @@ const Editor = () => {
               {hasInput && <IconButton label={t.buttons.clear} onClick={clear}><X className="h-4 w-4" /></IconButton>}
             </div>
             <div
-              className="h-[200px] cursor-text overflow-y-auto px-4 sm:px-6 md:h-[clamp(220px,33vh,400px)]"
+              className="h-[clamp(132px,19vh,200px)] cursor-text overflow-y-auto px-4 sm:px-6 md:h-[clamp(220px,33vh,400px)]"
               onClick={() => sourceField.current?.focus({ preventScroll: true })}
             >
               <SourceField
                 ref={sourceField}
                 id="source"
-                lang="bg"
+                lang={language === "bg" ? "bg" : undefined}
+                dir={input ? "auto" : undefined}
                 spellCheck={false}
                 value={input}
                 parts={isUnchanged ? diff.original : undefined}
@@ -388,7 +384,7 @@ const Editor = () => {
             </div>
             <div className="flex min-h-[72px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
               {hasInput ? (
-                <p className="text-sm tabular-nums text-muted-foreground">{words} {words === 1 ? e.word : e.words}</p>
+                <p className="text-sm tabular-nums text-muted-foreground">{count(e.words, words)}</p>
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
                   <Button variant="outline" size="sm" onClick={paste}><ClipboardPaste /> {e.paste}</Button>
@@ -410,14 +406,14 @@ const Editor = () => {
           </div>
 
           {/* What we give back */}
-          <div ref={resultPane} className="flex min-w-0 scroll-mt-20 flex-col border-t border-border bg-secondary/30 md:border-l md:border-t-0">
+          <div ref={resultPane} className="flex min-w-0 scroll-mt-20 flex-col border-t border-border bg-secondary/30 md:border-s md:border-t-0">
             <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
               <h2 className="text-sm font-semibold">{e.correctedText}</h2>
               <p aria-live="polite" className="text-sm font-medium tabular-nums">
                 {fixing ? null : showsExampleOnly ? (
                   <span className="rounded-md bg-secondary px-2 py-1 text-muted-foreground">{e.example}</span>
                 ) : diff.changes.length > 0 && (
-                  <span className="text-primary">{applied} {applied === 1 ? e.fixOne : e.fixMany}</span>
+                  <span className="text-primary">{count(e.fixes, applied)}</span>
                 )}
               </p>
             </div>
@@ -433,6 +429,7 @@ const Editor = () => {
                   key={run}
                   data-testid="result"
                   lang="bg"
+                  dir="ltr"
                   className="whitespace-pre-wrap break-words text-base leading-7 md:text-[17px] md:leading-8"
                 >
                   <CorrectedText
@@ -447,13 +444,13 @@ const Editor = () => {
             </div>
             <div className="flex min-h-[72px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
               {fixing ? null : showsExampleOnly || (result.isExample && isDone) ? (
-                <p className="text-sm text-muted-foreground">{e.hint}</p>
+                <p className="text-sm text-muted-foreground">{diff.rewritten ? e.rewritten : e.hint}</p>
               ) : (
                 <>
                   <p className="hidden text-sm text-muted-foreground lg:block">
                     {diff.rewritten ? e.rewritten : diff.changes.length === 0 ? e.noFixes : e.hint}
                   </p>
-                  <div className="flex flex-wrap items-center gap-2 lg:ml-auto lg:shrink-0 lg:flex-nowrap">
+                  <div className="flex flex-wrap items-center gap-2 lg:ms-auto lg:shrink-0 lg:flex-nowrap">
                     <Button variant="outline" size="lg" className="px-4" onClick={copy}>
                       {copied ? <Check className="text-primary" /> : <Copy />} {copied ? e.copied : t.buttons.copy}
                     </Button>
@@ -486,7 +483,7 @@ const Editor = () => {
 
       {!isPro && (
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          {checks === 0 ? e.checksNone : checks === 1 ? e.checksLeftOne : e.checksLeft.replace("{n}", String(checks))}
+          {checks === 0 ? e.checksNone : count(e.checksLeft, checks)}
           {!user && checks > 0 && ` ${e.noAccount}`}
         </p>
       )}

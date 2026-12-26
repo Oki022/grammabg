@@ -233,7 +233,9 @@ const content: Record<"bg" | "en", {
 
 const Privacy = () => {
   const { language, t } = useLanguage();
-  const c = content[language] ?? content.bg;
+  // The legal texts exist in Bulgarian and English. Every other language gets the English one and a line that says so.
+  const shown = language === "bg" ? "bg" : "en";
+  const c = content[shown];
 
   useEffect(() => {
     document.title =
@@ -248,6 +250,8 @@ const Privacy = () => {
       <main className="flex-1">
         <section className="page-width py-24 md:py-28">
           <div className="max-w-3xl mx-auto">
+            {t.legalNote && <p className="mb-8 text-center text-sm text-muted-foreground">{t.legalNote}</p>}
+            <div lang={shown} dir="ltr">
             <div className="text-center mb-10">
               <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight mb-3">
                 {c.title} <span className="text-gradient-emerald">{c.titleAccent}</span>
@@ -283,9 +287,11 @@ const Privacy = () => {
               </div>
             </div>
 
+            </div>
+
             <p className="mt-8 text-center text-xs text-muted-foreground">
               <Link to="/terms" className="text-primary hover:underline">
-                {language === "bg" ? "Условия за ползване" : "Terms of Service"}
+                {t.footer.legal.terms.label}
               </Link>
               {"  ·  "}
               <Link to="/contact" className="text-primary hover:underline">

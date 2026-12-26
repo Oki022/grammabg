@@ -1,33 +1,40 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { translations } from '@/i18n/translations';
-
-export type Language = 'bg' | 'en';
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { DirectionProvider } from "@radix-ui/react-direction";
+import { LANGUAGES, plural, type Language, type Plural } from "./languages";
+import { loadLanguage, saveLanguage, type LoadedLanguage } from "./load";
+import type { Texts } from "./texts/bg";
 
 interface LanguageContextType {
   language: Language;
-  setLanguage: (lang: Language) => void;
-  t: typeof translations['bg'];
+  setLanguage: (language: Language) => void;
+  t: Texts;
+  /** Fills a number into a text that depends on it. */
+  count: (forms: Plural, n: number) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | null>(null);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(() => {
-    return (localStorage.getItem('gramma_lang') as Language) || 'bg';
-  });
+export function LanguageProvider({ first, children }: { first: LoadedLanguage; children: ReactNode }) {
+  const [{ language, t }, setLoaded] = useState(first);
+  const { dir } = LANGUAGES[language];
 
   useEffect(() => {
     document.documentElement.lang = language;
-  }, [language]);
+    document.documentElement.dir = dir;
+  }, [language, dir]);
 
-  const setLanguage = (lang: Language) => {
-    localStorage.setItem('gramma_lang', lang);
-    setLanguageState(lang);
+  const setLanguage = async (next: Language) => {
+    try {
+      setLoaded(await loadLanguage(next));
+      saveLanguage(next);
+    } catch {
+      // The file did not arrive. The page stays as it is and the menu can be used again.
+    }
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t: translations[language] }}>
-      {children}
+    <LanguageContext.Provider value={{ language, setLanguage, t, count: (forms, n) => plural(forms, n, language) }}>
+      <DirectionProvider dir={dir}>{children}</DirectionProvider>
     </LanguageContext.Provider>
   );
 }

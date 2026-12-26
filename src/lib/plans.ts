@@ -1,3 +1,5 @@
+import { LANGUAGES, type Language } from "@/i18n/languages";
+
 /** Prices and limits in one place. The same numbers stand in the server functions, which decide. */
 export const PRICES = {
   monthly: { amount: 2.99 },
@@ -16,8 +18,8 @@ export const PRO_FILES_AT_ONCE = 20;
 /** The server takes this much text in one request. A longer document is sent in parts. */
 export const REQUEST_CHARS = FREE_PAGES * PAGE_CHARS;
 
-export const formatPrice = (amount: number, language: "bg" | "en") =>
-  new Intl.NumberFormat(language === "bg" ? "bg-BG" : "en-IE", {
+export const formatPrice = (amount: number, language: Language) =>
+  new Intl.NumberFormat(LANGUAGES[language].locale, {
     style: "currency",
     currency: "EUR",
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,

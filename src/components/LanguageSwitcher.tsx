@@ -1,42 +1,40 @@
+import { Check, Globe } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { LANGUAGE_CODES, LANGUAGES } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { cn } from "@/lib/utils";
 
-type Props = {
-  className?: string;
-};
-
-const LanguageSwitcher = ({ className }: Props) => {
+/** The menu of languages. Each one is written the way its readers write it, so they find it on a page they cannot read. */
+const LanguageSwitcher = ({ className }: { className?: string }) => {
   const { language, setLanguage, t } = useLanguage();
 
   return (
-    <div
-      role="group"
-      aria-label={t.nav.language}
-      className={cn(
-        "inline-flex items-center rounded-full border border-border bg-card/60 p-0.5 backdrop-blur",
-        className,
-      )}
-    >
-      {(["bg", "en"] as const).map((lng) => {
-        const active = language === lng;
-        return (
-          <button
-            key={lng}
-            type="button"
-            onClick={() => setLanguage(lng)}
-            aria-pressed={active}
-            className={cn(
-              "px-3 py-1 text-xs font-semibold uppercase tracking-wide rounded-full transition-smooth",
-              active
-                ? "bg-secondary text-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            )}
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger
+        aria-label={`${t.nav.language}: ${LANGUAGES[language].name}`}
+        className={cn(
+          "inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-secondary data-[state=open]:text-foreground",
+          className,
+        )}
+      >
+        <Globe className="h-4 w-4" aria-hidden="true" />
+        <span>{LANGUAGES[language].short}</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-[11rem]">
+        {LANGUAGE_CODES.map((code) => (
+          <DropdownMenuItem
+            key={code}
+            lang={code}
+            aria-current={code === language || undefined}
+            onSelect={() => setLanguage(code)}
+            className={cn("min-h-10 cursor-pointer justify-between text-[15px]", code === language && "font-semibold")}
           >
-            {lng}
-          </button>
-        );
-      })}
-    </div>
+            {LANGUAGES[code].name}
+            {code === language && <Check className="h-4 w-4 text-primary" aria-hidden="true" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };
 

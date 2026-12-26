@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { homePath, languageOfHome } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice, PRICES } from "@/lib/plans";
@@ -25,7 +26,7 @@ const Pricing = () => {
   const p = t.pricing;
 
   const goToEditor = () => {
-    if (window.location.pathname !== "/") navigate("/");
+    if (!languageOfHome(window.location.pathname)) navigate(homePath(language));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -86,7 +87,7 @@ const Pricing = () => {
             name={p.plans.pro.name}
             desc={p.plans.pro.desc}
             features={p.plans.pro.features}
-            className="border-t border-border bg-accent/40 md:border-l md:border-t-0"
+            className="border-t border-border bg-accent/40 md:border-s md:border-t-0"
           >
             <div className="min-h-[112px]">
               <p className="flex flex-wrap items-baseline gap-x-2">

@@ -15,7 +15,7 @@ import { loadMyUsage, type MyUsage } from "@/lib/usage";
 const Profile = () => {
   const navigate = useNavigate();
   const { user, loading, isPro, refreshUser } = useAuth();
-  const { t } = useLanguage();
+  const { t, count } = useLanguage();
   const [usage, setUsage] = useState<MyUsage | null>(null);
   const [loadingUsage, setLoadingUsage] = useState(true);
 
@@ -93,7 +93,7 @@ const Profile = () => {
           <Logo />
           <Link to="/">
             <Button variant="ghost" size="sm">
-              <ArrowLeft className="h-4 w-4 mr-2" /> {t.profile.back}
+              <ArrowLeft className="h-4 w-4 me-2 rtl:-scale-x-100" /> {t.profile.back}
             </Button>
           </Link>
         </div>
@@ -188,8 +188,8 @@ const Profile = () => {
 
             {isCanceling && (
               <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs text-muted-foreground">
-                {t.profile.cancelingMsg} <span className="font-semibold text-foreground">{daysLeft}</span> {t.profile.cancelingMsg2}
-                <button onClick={handleReactivate} className="ml-2 text-primary underline hover:no-underline font-medium">{t.profile.reactivate}</button>
+                {count(t.profile.cancelingMsg, daysLeft)}
+                <button onClick={handleReactivate} className="ms-2 text-primary underline hover:no-underline font-medium">{t.profile.reactivate}</button>
               </div>
             )}
           </div>

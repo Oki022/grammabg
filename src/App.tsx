@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,22 +12,37 @@ import { AuthProvider } from "./hooks/useAuth.tsx";
 import { ThemeProvider } from "./hooks/useTheme.tsx";
 import PricingPage from "./pages/PricingPage";
 import CookieBanner from "./components/CookieBanner";
-import { LanguageProvider } from "@/i18n/LanguageContext";
+import { homePath, LANGUAGE_CODES, languageOfHome } from "@/i18n/languages";
+import { LanguageProvider, useLanguage } from "@/i18n/LanguageContext";
+import type { LoadedLanguage } from "@/i18n/load";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
 
 const queryClient = new QueryClient();
 const ScrollToTop = () => {
   const { pathname } = useLocation();
+  // The home page is one page in every language, so changing the language does not move it.
+  const page = languageOfHome(pathname) ? "home" : pathname;
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [page]);
   return null;
 };
 
-const App = () => {
+/** Keeps the address of the home page in step with the language: "/" for Bulgarian, "/tr" for Turkish. */
+const HomeAddress = () => {
+  const { language } = useLanguage();
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const home = homePath(language);
+  useEffect(() => {
+    if (languageOfHome(pathname) && pathname !== home) navigate(home + search + hash, { replace: true });
+  }, [home, pathname, search, hash, navigate]);
+  return null;
+};
+
+const App = ({ first }: { first: LoadedLanguage }) => {
   const isLocal = import.meta.env.DEV;
   const bakimda = false;
 
@@ -43,15 +58,16 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <LanguageProvider>
+        <LanguageProvider first={first}>
           <TooltipProvider>
             <Toaster />
             <Sonner />
             <BrowserRouter>
               <AuthProvider>
                 <ScrollToTop />
+                <HomeAddress />
                 <Routes>
-                  <Route path="/" element={<Index />} />
+                  {LANGUAGE_CODES.map((code) => <Route key={code} path={homePath(code)} element={<Index />} />)}
                   <Route path="/pricing" element={<PricingPage />} />
                   <Route path="/auth" element={<Auth mode="signin" />} />
                   <Route path="/login" element={<Auth mode="signin" />} />

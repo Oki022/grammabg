@@ -126,9 +126,10 @@ const DocumentCompare = ({ onSample }: { onSample?: () => void }) => {
           )}
         </div>
 
-        <figure className="w-full max-w-[560px] md:ml-auto">
+        <figure className="w-full max-w-[560px] md:ms-auto">
           <div
             ref={frame}
+            dir="ltr"
             className="relative aspect-[10/11] overflow-hidden rounded-lg shadow-[0_1px_2px_rgb(10_40_25/0.12),0_18px_50px_-20px_rgb(10_40_25/0.35)] ring-1 ring-black/10 sm:aspect-[10/9.4]"
           >
             <Sheet fixed />

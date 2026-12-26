@@ -34,8 +34,8 @@ const Footer = () => {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-left text-xl">{cookies.title}</DialogTitle>
-            <DialogDescription className="text-left">{t.footer.lastUpdated}</DialogDescription>
+            <DialogTitle className="text-start text-xl">{cookies.title}</DialogTitle>
+            <DialogDescription className="text-start">{t.footer.lastUpdated}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             {cookies.body.map((p) => <p key={p} className="text-sm leading-relaxed">{p}</p>)}

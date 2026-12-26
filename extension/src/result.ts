@@ -3,7 +3,7 @@ import { composeText, diffTexts, type Change } from "@/lib/textDiff";
 import type { Remaining } from "@/lib/usage";
 import type { Failure } from "./api";
 import { make } from "./dom";
-import { t } from "./texts";
+import { count, t } from "./texts";
 
 const SITE = "https://grammabg.com";
 const x = t.extension;
@@ -49,7 +49,7 @@ export const showResult = (root: HTMLElement, { original, corrected, remaining, 
   const result = () => composeText(diff.corrected, reverted);
 
   const heading = make("h2", { role: "status" });
-  const text = make("div", { className: "text", lang: "bg" });
+  const text = make("div", { className: "text", lang: "bg", dir: "ltr" });
   const card = make("div", { className: "card" });
   const status = make("p", { className: "small", role: "status" });
   let openId: number | null = null;
@@ -63,7 +63,7 @@ export const showResult = (root: HTMLElement, { original, corrected, remaining, 
     card.replaceChildren(
       make("strong", {}, kind.label),
       make("p", {}, kind.rule),
-      make("p", { className: "pair", lang: "bg" }, make("del", {}, change.original), " ", make("ins", {}, change.corrected)),
+      make("p", { className: "pair", lang: "bg", dir: "ltr" }, make("del", {}, change.original), " ", make("ins", {}, change.corrected)),
       button(isOff ? t.editor.reapply : t.editor.revert, () => {
         if (!reverted.delete(change.id)) reverted.add(change.id);
         draw();
@@ -72,8 +72,7 @@ export const showResult = (root: HTMLElement, { original, corrected, remaining, 
   };
 
   const draw = () => {
-    const count = active().length;
-    heading.textContent = diff.rewritten ? t.editor.done : changes.length === 0 ? t.editor.noFixes : `${count} ${count === 1 ? t.editor.fixOne : t.editor.fixMany}`;
+    heading.textContent = diff.rewritten ? t.editor.done : changes.length === 0 ? t.editor.noFixes : count(t.editor.fixes, active().length);
     text.replaceChildren(...diff.corrected.map((part): Node | string => {
       const { change } = part;
       if (!change) return part.text;
@@ -114,7 +113,7 @@ export const showResult = (root: HTMLElement, { original, corrected, remaining, 
   }
   actions.append(copy, ...(extra ? [extra] : []));
 
-  const left = remaining && (remaining.checks === 0 ? t.editor.checksNone : remaining.checks === 1 ? t.editor.checksLeftOne : t.editor.checksLeft.replace("{n}", String(remaining.checks)));
+  const left = remaining && (remaining.checks === 0 ? t.editor.checksNone : count(t.editor.checksLeft, remaining.checks));
   root.replaceChildren(
     heading,
     ...(diff.rewritten ? [make("p", { className: "small" }, t.editor.rewritten)] : changes.length ? [make("p", { className: "small" }, x.why)] : []),

@@ -28,7 +28,7 @@ interface Props {
 
 /** Several documents one after the other, saved together. Part of Pro. */
 const BatchWorkspace = ({ files, onClose, onLimit }: Props) => {
-  const { t } = useLanguage();
+  const { t, count } = useLanguage();
   const d = t.doc;
   const [rows, setRows] = useState<Row[]>(() => files.map((file) => ({ file, status: "waiting" })));
   const [running, setRunning] = useState(false);
@@ -100,7 +100,7 @@ const BatchWorkspace = ({ files, onClose, onLimit }: Props) => {
               <span className="flex items-center gap-3 tabular-nums">
                 {partial && <span className="text-destructive">{d.batchPartial}</span>}
                 {!!findings && <span className="text-[#9a6206] dark:text-[#f0b445]">{d.toCheck}: {findings}</span>}
-                <span className="flex items-center gap-1.5 text-primary"><Check className="h-4 w-4" /> {fixes} {fixes === 1 ? t.editor.fixOne : t.editor.fixMany}</span>
+                <span className="flex items-center gap-1.5 text-primary"><Check className="h-4 w-4" /> {count(t.editor.fixes, fixes)}</span>
                 <Button variant="ghost" size="sm" aria-label={`${t.editor.download}: ${file.name}`} onClick={() => saveBlob(result!.blob, result!.name)}><Download /></Button>
               </span>
             )}

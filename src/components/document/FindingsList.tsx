@@ -20,11 +20,11 @@ const FindingsList = ({ findings, onShow }: { findings: Finding[]; onShow?: (ind
           const body = (
             <>
               <span className="block font-medium">{text.label}</span>
-              <span className="mt-0.5 block break-words tabular-nums" lang="bg">{finding.text}</span>
+              <span className="mt-0.5 block break-words tabular-nums"><bdi lang="bg">{finding.text}</bdi></span>
               <span className="mt-0.5 block text-muted-foreground">{text.hint.replace("{expected}", finding.expected ?? "")}</span>
             </>
           );
-          const look = "block w-full rounded-lg border border-[#e3b75a]/60 bg-[#fff6df] p-3 text-left text-sm text-[#2b2412] [&_.text-muted-foreground]:text-[#6b5a2c] dark:border-[#7a5c1c] dark:bg-[#2d2410] dark:text-[#f6ecd4] dark:[&_.text-muted-foreground]:text-[#c9b581]";
+          const look = "block w-full rounded-lg border border-[#e3b75a]/60 bg-[#fff6df] p-3 text-start text-sm text-[#2b2412] [&_.text-muted-foreground]:text-[#6b5a2c] dark:border-[#7a5c1c] dark:bg-[#2d2410] dark:text-[#f6ecd4] dark:[&_.text-muted-foreground]:text-[#c9b581]";
           return (
             <li key={index} data-testid="finding">
               {onShow ? (

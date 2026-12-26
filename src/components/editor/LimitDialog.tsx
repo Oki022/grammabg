@@ -28,8 +28,8 @@ const LimitDialog = ({ kind, onClose }: { kind: LimitKind | null; onClose: () =>
       {kind && (
         <DialogContent className="rounded-2xl sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="pr-6 text-left text-xl leading-snug">{d[kind].title}</DialogTitle>
-            <DialogDescription className="text-left text-base">{d[kind].desc}</DialogDescription>
+            <DialogTitle className="pe-6 text-start text-xl leading-snug">{d[kind].title}</DialogTitle>
+            <DialogDescription className="text-start text-base">{d[kind].desc}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-2 gap-2 sm:justify-start sm:space-x-0">
             {!isPro && <Button variant="emerald" size="lg" className="px-5" onClick={seePro}>{d.seePro}</Button>}

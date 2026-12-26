@@ -6,6 +6,7 @@ import ThemeToggle from "./ThemeToggle";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { homePath } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { toast } from "sonner";
  
@@ -14,12 +15,13 @@ const Header = () => {
   const [open, setOpen] = useState(false);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const home = homePath(language);
  
   const links = [
-    { href: "/#editor", label: t.nav.editor },
-    { href: "/#pricing", label: t.nav.pricing },
-    { href: "/#faq", label: t.nav.faq },
+    { href: `${home}#editor`, label: t.nav.editor },
+    { href: `${home}#pricing`, label: t.nav.pricing },
+    { href: `${home}#faq`, label: t.nav.faq },
     { href: "/contact", label: t.nav.contact },
   ];
  
@@ -93,11 +95,12 @@ const Header = () => {
           )}
         </div>
  
-        {/* Mobile — sadece ThemeToggle ve hamburger */}
+        {/* Mobile: the languages stay visible, because a visitor who cannot read the page looks for them first. */}
         <div className="lg:hidden flex items-center gap-1">
+          <LanguageSwitcher />
           <ThemeToggle />
           <button
-            aria-label="Меню"
+            aria-label={t.nav.menu}
             aria-expanded={open}
             className="text-foreground p-2"
             onClick={() => setOpen((v) => !v)}
@@ -121,21 +124,16 @@ const Header = () => {
               </a>
             ))}
 
-            {/* Dil seçici mobil menüde */}
-            <div className="pt-1 pb-1">
-              <LanguageSwitcher />
-            </div>
-
             <div className="flex gap-2 pt-1">
               {user ? (
                 <>
                   <Link to="/profile" className="flex-1" onClick={() => setOpen(false)}>
                     <Button variant="outline" size="sm" className="w-full">
-                      <UserIcon className="h-4 w-4 mr-2" /> {t.nav.profile}
+                      <UserIcon className="h-4 w-4 me-2" /> {t.nav.profile}
                     </Button>
                   </Link>
                   <Button variant="ghost" size="sm" className="flex-1 text-foreground border border-border" onClick={handleSignOut}>
-                    <LogOut className="h-4 w-4 mr-2" /> {t.nav.signout}
+                    <LogOut className="h-4 w-4 me-2" /> {t.nav.signout}
                   </Button>
                 </>
               ) : (

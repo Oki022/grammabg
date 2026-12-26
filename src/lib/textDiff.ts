@@ -197,6 +197,15 @@ const classify = (original: string, corrected: string): ChangeKind => {
   return "word";
 };
 
+/** Letters that Bulgarian does not have. Russian and Ukrainian share enough words with it to look like a text full of mistakes. */
+const FOREIGN_LETTERS = /[ыэёіїєґўјљњћђџѓќ]|ь(?!о)/i;
+const MIN_FOREIGN_SHARE = 0.08;
+
+const isTranslated = (a: { text: string }[], b: { text: string }[]) =>
+  a.length > 0 &&
+  a.filter(({ text }) => FOREIGN_LETTERS.test(text)).length / a.length >= MIN_FOREIGN_SHARE &&
+  !b.some(({ text }) => FOREIGN_LETTERS.test(text));
+
 export const diffTexts = (originalText: string, correctedText: string): TextDiff => {
   const a = splitWords(originalText);
   const b = splitWords(correctedText);
@@ -207,7 +216,7 @@ export const diffTexts = (originalText: string, correctedText: string): TextDiff
     rewritten: true,
   };
 
-  const pairs = matchWords(a, b);
+  const pairs = isTranslated(a, b) ? null : matchWords(a, b);
   if (!pairs) return plain;
 
   let chunks: Chunk[] = [];

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AuthProvider } from "@/hooks/useAuth";
 import { LanguageProvider, useLanguage } from "@/i18n/LanguageContext";
+import { loadFirstLanguage } from "@/i18n/load";
 import { startOffice } from "./office";
 import WordPane from "./WordPane";
 import "../index.css";
@@ -22,10 +23,10 @@ const Pane = () => {
   );
 };
 
-createRoot(document.getElementById("root")!).render(
-  <LanguageProvider>
+loadFirstLanguage().then((first) => createRoot(document.getElementById("root")!).render(
+  <LanguageProvider first={first}>
     <AuthProvider>
       <Pane />
     </AuthProvider>
   </LanguageProvider>,
-);
+));

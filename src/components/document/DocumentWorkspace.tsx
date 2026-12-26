@@ -35,7 +35,7 @@ const NO_CHANGES: DocumentChange[] = [];
 /** One open document: its pages on the left, everything that was found on the right. */
 const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRemaining }: Props) => {
   const { user, isPro } = useAuth();
-  const { t, language } = useLanguage();
+  const { t, language, count } = useLanguage();
   const d = t.doc;
 
   const [result, setResult] = useState<OpenDocumentDiff | null>(null);
@@ -164,7 +164,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
         <span className="flex min-w-0 max-w-full flex-1 items-center gap-2 text-sm">
           <FileText className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span className="truncate font-medium">{name}</span>
-          {sheets > 0 && <span className="shrink-0 text-muted-foreground max-sm:hidden">{sheets} {sheets === 1 ? d.page : d.pages}</span>}
+          {sheets > 0 && <span className="shrink-0 text-muted-foreground max-sm:hidden">{count(d.pages, sheets)}</span>}
         </span>
         {result && changes.length > 0 && (
           <div role="group" aria-label={d.view} className="inline-flex rounded-lg bg-foreground/[0.07] p-0.5">
@@ -188,11 +188,11 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
       </div>
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="max-h-[62vh] overflow-auto overscroll-contain bg-[#e9eeeb] p-2 dark:bg-[#0c1511] sm:p-4 lg:h-[min(74vh,860px)] lg:max-h-none">
+        <div dir="ltr" className="max-h-[62vh] overflow-auto overscroll-contain bg-[#e9eeeb] p-2 dark:bg-[#0c1511] sm:p-4 lg:h-[min(74vh,860px)] lg:max-h-none">
           {doc.kind === "docx" ? <WordPages {...view} file={doc.file} /> : <PdfPages {...view} file={doc.file} />}
         </div>
 
-        <aside ref={panel} className="flex min-h-0 flex-col border-t border-border lg:h-[min(74vh,860px)] lg:border-l lg:border-t-0">
+        <aside ref={panel} className="flex min-h-0 flex-col border-t border-border lg:h-[min(74vh,860px)] lg:border-s lg:border-t-0">
           <div className="space-y-5 p-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
             {!result && (
               <div>
@@ -208,7 +208,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
             {result && !hasBoth && (
               <div aria-live="polite">
                 <h2 className="text-lg font-semibold">
-                  {changes.length === 0 ? t.editor.noFixes : `${applied.length} ${applied.length === 1 ? t.editor.fixOne : t.editor.fixMany}`}
+                  {changes.length === 0 ? t.editor.noFixes : count(t.editor.fixes, applied.length)}
                 </h2>
                 {changes.length > 0 && <p className="mt-1 text-sm text-muted-foreground">{d.resultHint}</p>}
               </div>
@@ -227,7 +227,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
                       list === value ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    {label} <span className={cn("ml-1 tabular-nums", value === "findings" ? "text-[#8a5604] dark:text-[#f0b445]" : "text-primary")}>{count}</span>
+                    {label} <span className={cn("ms-1 tabular-nums", value === "findings" ? "text-[#8a5604] dark:text-[#f0b445]" : "text-primary")}>{count}</span>
                   </button>
                 ))}
               </div>
@@ -245,21 +245,21 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
             )}
             {!!result?.skipped && <p className="text-sm text-muted-foreground">{d.skipped.replace("{n}", String(result.skipped))}</p>}
             {changes.length > 0 && (!hasBoth || list === "changes") && (
-              <ul className="-mx-2" lang="bg">
+              <ul className="-mx-2">
                 {changes.map((change) => {
                   const isOff = reverted.has(change.id);
                   return (
-                    <li key={change.id} data-testid="change" className={cn("group flex items-center gap-1 rounded-lg pr-1 hover:bg-secondary/70", activeId === change.id && "bg-secondary")}>
+                    <li key={change.id} data-testid="change" className={cn("group flex items-center gap-1 rounded-lg pe-1 hover:bg-secondary/70", activeId === change.id && "bg-secondary")}>
                       <button
                         type="button"
                         onClick={() => { setShowOriginal(false); setActiveId(change.id); pages.current?.showChange(change.id); }}
-                        className="min-w-0 flex-1 rounded-lg px-2 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="min-w-0 flex-1 rounded-lg px-2 py-2 text-start text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <span className={cn("block break-words", isOff && "opacity-60")}>
+                        <span className={cn("block break-words", isOff && "opacity-60")}><bdi lang="bg" dir="ltr">
                           {change.original && <span className={cn(!isOff && "text-destructive line-through decoration-destructive/60 dark:text-[#ff8f86]")}>{change.original}</span>}
                           {!isOff && <span className="font-semibold text-primary"> {change.corrected}</span>}
                           {isOff && !change.original && change.corrected}
-                        </span>
+                        </bdi></span>
                         <span className="block text-xs text-muted-foreground">{isOff ? d.keptMine : t.editor.kinds[change.kind].label}</span>
                       </button>
                       <button

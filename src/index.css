@@ -289,3 +289,6 @@
   .prose-editor em { font-style: italic; }
   .prose-editor a { color: hsl(var(--primary)); text-decoration: underline; }
 }
+
+/* Arabic letters are joined, so nothing may pull them apart or together. */
+html[dir="rtl"] * { letter-spacing: 0; }

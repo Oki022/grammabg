@@ -18,7 +18,7 @@ const Contact = () => {
   const { t } = useLanguage();
 
   useEffect(() => {
-    document.title = "Контакт | GRAMMABG.COM";
+    document.title = `${t.nav.contact} | GRAMMABG.COM`;
     const metaRobots = document.createElement('meta');
     metaRobots.name = "robots";
     metaRobots.content = "noindex, nofollow";
@@ -30,7 +30,7 @@ const Contact = () => {
         head.removeChild(metaRobots);
       }
     };
-  }, []);
+  }, [t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

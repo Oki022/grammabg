@@ -24,7 +24,7 @@ const ChangeCard = ({ change, isReverted, onToggle, onKeep }: Props) => {
         <p className="font-semibold">{kind.label}</p>
         <p className="mt-0.5 text-muted-foreground">{kind.rule}</p>
       </div>
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base" lang="bg">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base" lang="bg" dir="ltr">
         {change.original && (
           <>
             <span className="text-destructive line-through decoration-destructive/60 dark:text-[#ff8f86]">{change.original}</span>

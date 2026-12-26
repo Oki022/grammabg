@@ -49,7 +49,9 @@ const content: Record<"bg" | "en", {
           "Когато поискате корекция, текстът се изпраща криптирано към нашия сървър и оттам към доставчик на езикови модели, който извършва самата корекция. Проверките на IBAN, дати и суми се правят в браузъра ви.",
           "Обработката се извършва в реално време. След връщане на резултата текстът не се съхранява на нашите сървъри.",
           "Историята на поправките съдържа оригиналния и поправения текст. Без акаунт тя се пази само в браузъра ви. С акаунт се пази в профила ви. Можете да я изключите или изтриете по всяко време от бутона „История“.",
-          "Word и PDF файловете се отварят в браузъра ви и не се качват на нашите сървъри.",
+          "Word и PDF файловете се отварят в браузъра ви и не се качват на нашите сървъри. Снимките и сканираните страници също се четат в браузъра ви.",
+          "Разширението за Chrome изпраща само текста, който сте избрали, или текста в полето, в което пишете, и само когато го поискате. Не чете страниците, които посещавате. Пази в браузъра ви случаен номер, с който броим безплатните проверки, и входа в акаунта ви.",
+          "Добавката за Word изпраща текста на документа или на избраната част, когато натиснете бутона за проверка.",
         ],
       },
       {
@@ -155,7 +157,9 @@ const content: Record<"bg" | "en", {
           "When you request a correction, the text is sent encrypted to our server and from there to a language model provider that performs the correction. IBANs, dates and amounts are checked in your browser.",
           "Processing happens in real time. Once the result is returned, the text is not retained on our servers.",
           "The history of corrections holds the original and the corrected text. Without an account it is kept only in your browser. With an account it is kept in your profile. You can turn it off or delete it at any time from the “History” button.",
-          "Word and PDF files are opened in your browser and are not uploaded to our servers.",
+          "Word and PDF files are opened in your browser and are not uploaded to our servers. Photos and scanned pages are read in your browser too.",
+          "The Chrome extension sends only the text you selected, or the text of the field you are writing in, and only when you ask for it. It does not read the pages you visit. It keeps in your browser a random number, with which we count the free checks, and the sign-in to your account.",
+          "The Word add-in sends the text of the document, or of the selected part, when you press the check button.",
         ],
       },
       {

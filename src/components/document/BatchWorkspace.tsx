@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { correctBlocks, LimitError } from "@/lib/corrector";
 import type { DocumentChange } from "@/lib/document/changes";
-import { baseName, checkOpenDocument, countPages, findChanges, openDocument, PAGE_CHARS } from "@/lib/document/open";
+import { baseName, checkOpenDocument, countPages, findChanges, openDocument } from "@/lib/document/open";
 import { saveBlob } from "@/lib/files";
 import { isKept, readKeptWords } from "@/lib/keptWords";
-import { PRO_PAGES } from "@/lib/plans";
+import { PAGE_CHARS, PRO_PAGES } from "@/lib/plans";
 
 interface Row {
   file: File;

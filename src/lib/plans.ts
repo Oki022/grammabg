@@ -1,10 +1,11 @@
-import { PAGE_CHARS } from "@/lib/document/open";
-
 /** Prices and limits in one place. The same numbers stand in the server functions, which decide. */
 export const PRICES = {
   monthly: { amount: 2.99 },
   yearly: { amount: 19.99 },
 } as const;
+
+/** One page is 1800 characters, the way publishers and translators count it. */
+export const PAGE_CHARS = 1800;
 
 export const FREE_CHECKS_PER_DAY = 10;
 export const FREE_PAGES = 10;

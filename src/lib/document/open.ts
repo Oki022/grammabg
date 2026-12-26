@@ -1,13 +1,11 @@
 import { findDocumentChanges, isReadersMistake, type DocumentDiff } from "./changes";
+import { PAGE_CHARS } from "@/lib/plans";
 import { checkDocument, type CheckReport } from "./checks";
 import type { WordFile } from "./docx";
 import type { PdfFile } from "./pdf";
 
 export type OpenDocument = { kind: "docx"; file: WordFile } | { kind: "pdf"; file: PdfFile };
 export type DocumentKind = OpenDocument["kind"];
-
-/** One page is 1800 characters, the way publishers and translators count it. */
-export const PAGE_CHARS = 1800;
 
 const ENDINGS = /\.(docx|pdf|jpe?g|png|webp|heic|heif)$/i;
 

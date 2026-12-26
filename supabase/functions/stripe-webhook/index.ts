@@ -10,12 +10,23 @@ const YEARLY_PRICE_ID = 'price_1TXywmH7gfnEgeldS7AL13om';
 const MONTHLY_PRICE_ID = 'price_1TXyw6H7gfnEgeld5CKh7qaq';
 
 // Stripe signature verification - manuel olarak yapiyoruz
+const SIGNATURE_TOLERANCE_SECONDS = 300;
+
 async function verifyStripeSignature(body: string, signature: string, secret: string): Promise<boolean> {
+  // This endpoint is public, so the signature is the only protection.
+  if (!secret) {
+    console.error('STRIPE_WEBHOOK_SECRET is not set');
+    return false;
+  }
   try {
     const parts = signature.split(',');
     const timestamp = parts.find(p => p.startsWith('t='))?.slice(2);
     const v1 = parts.find(p => p.startsWith('v1='))?.slice(3);
     if (!timestamp || !v1) return false;
+
+    // Reject old events so a captured request cannot be replayed later.
+    const age = Math.abs(Date.now() / 1000 - Number(timestamp));
+    if (!Number.isFinite(age) || age > SIGNATURE_TOLERANCE_SECONDS) return false;
 
     const signedPayload = `${timestamp}.${body}`;
     const encoder = new TextEncoder();

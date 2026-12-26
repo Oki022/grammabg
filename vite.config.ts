@@ -39,6 +39,10 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [react(), scanFiles(), mode === "development" && componentTagger()].filter(Boolean),
+  build: {
+    // The second page is the pane of the Word add-in.
+    rollupOptions: { input: [path.resolve(__dirname, "index.html"), path.resolve(__dirname, "word.html")] },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

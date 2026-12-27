@@ -163,7 +163,9 @@ async function correctChunk(texts: string[], apiKey: string): Promise<string[]> 
   return halves.flat();
 }
 
-async function correctParagraphs(texts: string[], apiKey: string): Promise<string[]> {
+type OnProgress = (share: number) => void;
+
+async function correctParagraphs(texts: string[], apiKey: string, onProgress?: OnProgress): Promise<string[]> {
   const chunks: string[][] = [];
   let chars = Infinity;
   for (const text of texts) {
@@ -176,10 +178,12 @@ async function correctParagraphs(texts: string[], apiKey: string): Promise<strin
   }
   const results: string[][] = new Array(chunks.length);
   let next = 0;
+  let done = 0;
   await Promise.all(Array.from({ length: PARALLEL_CALLS }, async () => {
     while (next < chunks.length) {
       const i = next++;
       results[i] = await correctChunk(chunks[i], apiKey);
+      onProgress?.(++done / chunks.length);
     }
   }));
   return results.flat();
@@ -190,7 +194,7 @@ interface NodeInfo {
   paraIndex: number; nodeIndex: number;
 }
 
-async function correctDocx(docXml: string, apiKey: string): Promise<string> {
+async function correctDocx(docXml: string, apiKey: string, onProgress?: OnProgress): Promise<string> {
   const allNodes: NodeInfo[] = [];
   const PARA_REGEX = /<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g;
   let paraIdx = 0;
@@ -219,7 +223,7 @@ async function correctDocx(docXml: string, apiKey: string): Promise<string> {
 
   // Empty paragraphs are not worth a place in the request.
   const filled = paragraphs.filter((p) => p.paraText.trim());
-  const answers = await correctParagraphs(filled.map((p) => p.paraText), apiKey);
+  const answers = await correctParagraphs(filled.map((p) => p.paraText), apiKey, onProgress);
   const correctedTexts = new Map(filled.map((p, i) => [p, answers[i]]));
 
   const nodeReplacements = new Map<number, string>();
@@ -305,27 +309,34 @@ async function readBack(text: string, language: string, apiKey: string): Promise
   return translated.join('\n');
 }
 
-// Two lines of JSON: the Bulgarian text as soon as it is ready, then what it says in the reader's language.
-const answerWithReadBack = (body: { result: string }, language: string, apiKey: string) => {
+// An answer that is sent line by line, each line one piece of JSON.
+const answerInLines = (write: (send: (line: unknown) => void) => Promise<void>) => {
   const encoder = new TextEncoder();
+  let isOpen = true;
   const stream = new ReadableStream({
     async start(controller) {
-      const send = (line: unknown) => controller.enqueue(encoder.encode(JSON.stringify(line) + '\n'));
-      try {
-        send(body);
-        const readBackText = await readBack(body.result, language, apiKey).catch((error) => {
-          console.error('fix-text, read back:', error instanceof Error ? error.message : error);
-          return null;
-        });
-        send({ readBack: readBackText });
-        controller.close();
-      } catch {
-        // The visitor left before the answer was complete.
-      }
+      await write((line) => {
+        // Nobody reads any more when the visitor has left.
+        if (isOpen) controller.enqueue(encoder.encode(JSON.stringify(line) + '\n'));
+      });
+      if (isOpen) controller.close();
     },
+    cancel() { isOpen = false; },
   });
   return new Response(stream, { headers: { ...corsHeaders, 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-cache' } });
 };
+
+// Two lines: the Bulgarian text as soon as it is ready, then what it says in the reader's language.
+const answerWithReadBack = (body: { result: string }, language: string, apiKey: string) =>
+  answerInLines(async (send) => {
+    send(body);
+    send({
+      readBack: await readBack(body.result, language, apiKey).catch((error) => {
+        console.error('fix-text, read back:', error instanceof Error ? error.message : error);
+        return null;
+      }),
+    });
+  });
 
 const answer = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -338,7 +349,7 @@ serve(async (req: Request) => {
     if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set');
     const supabaseAdmin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SERVICE_ROLE_KEY')!);
 
-    const { text, fileBase64, fingerprint, readBackIn } = await req.json();
+    const { text, fileBase64, fingerprint, readBackIn, withProgress } = await req.json();
 
     // Who is asking. Visitors are counted per browser and per address, accounts per account.
     let subject: string;
@@ -380,17 +391,35 @@ serve(async (req: Request) => {
     const remaining = isPro ? undefined : { checks: usage.checks, resetAt: usage.resetAt };
     if (!usage.allowed) return answer({ error: 'Limit reached', limitReason: usage.reason, resetAt: usage.resetAt, remaining }, 429);
 
+    const release = () => supabaseAdmin.rpc('release_check', { p_subject: subject, p_ip: ip, p_chars: chars });
+    const correctFile = async (onProgress?: OnProgress) => {
+      const corrected = await correctDocx(source, OPENAI_API_KEY, onProgress);
+      zip!.file("word/document.xml", corrected);
+      return { result: extractPreviewText(corrected), fileResult: await zip!.generateAsync({ type: "base64" }), remaining };
+    };
+    // A long file takes a while. Every finished part is reported, which also keeps the connection open.
+    if (zip && withProgress === true) {
+      return answerInLines(async (send) => {
+        try {
+          send({ progress: 0 });
+          send(await correctFile((progress) => send({ progress })));
+        } catch (error) {
+          console.error('fix-text:', error instanceof Error ? error.message : error);
+          await release();
+          send({ error: 'Correction failed' });
+        }
+      });
+    }
+
     try {
       if (!zip) {
         const body = { result: await correctText(source, OPENAI_API_KEY), remaining };
         const language = READER_LANGUAGES.get(readBackIn);
         return language && body.result.trim() ? answerWithReadBack(body, language, OPENAI_API_KEY) : answer(body);
       }
-      const corrected = await correctDocx(source, OPENAI_API_KEY);
-      zip.file("word/document.xml", corrected);
-      return answer({ result: extractPreviewText(corrected), fileResult: await zip.generateAsync({ type: "base64" }), remaining });
+      return answer(await correctFile());
     } catch (error) {
-      await supabaseAdmin.rpc('release_check', { p_subject: subject, p_ip: ip, p_chars: chars });
+      await release();
       throw error;
     }
   } catch (error) {

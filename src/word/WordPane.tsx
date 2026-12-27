@@ -5,7 +5,8 @@ import FindingsList from "@/components/document/FindingsList";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { correctBlocks, LimitError, NetworkError, SignedOutError } from "@/lib/corrector";
+import { FixingProgress } from "@/components/FixingProgress";
+import { correctBlocks, LimitError, NetworkError, SignedOutError, SlowError } from "@/lib/corrector";
 import { findDocumentChanges, type DocumentChange } from "@/lib/document/changes";
 import { checkDocument } from "@/lib/document/checks";
 import { countPages } from "@/lib/document/open";
@@ -50,11 +51,11 @@ const WordPane = () => {
   useEffect(() => { if (opened) heading.current?.focus(); }, [opened]);
 
   const messageOf = (error: unknown) =>
-    error instanceof NetworkError ? t.errors.network : error instanceof SignedOutError ? t.errors.unauthorized : t.errors.generic;
+    error instanceof SlowError ? t.errors.slow : error instanceof NetworkError ? t.errors.network : error instanceof SignedOutError ? t.errors.unauthorized : t.errors.generic;
 
   const check = async (onlySelected: boolean) => {
     if (isChecking) return;
-    setProgress(0.04);
+    setProgress(0);
     setNotes([]);
     setLimit(null);
     if (opened) forget(opened.paragraphs);
@@ -69,7 +70,7 @@ const WordPane = () => {
       }
       const answer = await correctBlocks(read.blocks, {
         maxChars: REQUEST_CHARS * (pages / FREE_PAGES),
-        onProgress: (share) => setProgress(Math.max(0.04, share)),
+        onProgress: setProgress,
       });
       const diff = findDocumentChanges(read.blocks, answer.corrected);
       const kept = readKeptWords();
@@ -140,11 +141,7 @@ const WordPane = () => {
           <section>
             <h1 className="text-lg font-semibold">{isChecking ? t.editor.fixing : w.title}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{w.intro}</p>
-            {isChecking && (
-              <div role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={t.editor.fixing} className="mt-4 h-2 overflow-hidden rounded-full bg-foreground/10">
-                <div className="h-full animate-pulse rounded-full bg-primary transition-[width] duration-700" style={{ width: `${progress * 100}%` }} />
-              </div>
-            )}
+            {isChecking && <FixingProgress progress={progress} />}
           </section>
         )}
 
@@ -215,7 +212,7 @@ const WordPane = () => {
           </>
         )}
         <Button variant={opened ? "outline" : "emerald"} size="lg" className="w-full" disabled={isChecking || isWriting} onClick={() => check(false)}>
-          {isChecking && <Loader2 className="animate-spin" />} {isChecking ? `${Math.round(progress * 100)}%` : opened ? w.again : w.check}
+          {isChecking && <Loader2 className="animate-spin" />} {isChecking ? `${t.editor.fixing}${progress ? ` ${Math.round(progress * 100)}%` : ""}` : opened ? w.again : w.check}
         </Button>
         {!opened && <Button variant="outline" size="lg" className="w-full" disabled={isChecking} onClick={() => check(true)}>{w.checkSelected}</Button>}
         <p className="text-xs text-muted-foreground">

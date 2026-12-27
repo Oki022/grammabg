@@ -34,6 +34,7 @@ export const tr: Texts = {
   errors: {
     generic: "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
     network: "Bağlantı hatası. İnternetinizi kontrol edin.",
+    slow: "Sunucu bu metni zamanında bitiremedi. Daha kısa bir dosya deneyin.",
     required: "Bu alan zorunlu.",
     invalidEmail: "E-posta adresi geçersiz.",
     passwordTooShort: "Şifre en az 6 karakter olmalı.",
@@ -174,6 +175,7 @@ export const tr: Texts = {
     reading: "Dosya okunuyor…",
     fix: "Doğru Bulgarcasını al",
     fixing: "Hazırlanıyor…",
+    takesLong: "Uzun bir belge birkaç dakika sürebilir. Sayfayı kapatmayın.",
     done: "Hazır",
     words: { other: "{n} kelime" },
     fixes: { other: "{n} düzeltme" },

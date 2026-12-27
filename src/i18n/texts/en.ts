@@ -34,6 +34,7 @@ export const en: Texts = {
   errors: {
     generic: "Something went wrong. Please try again.",
     network: "Network error. Check your connection.",
+    slow: "The server could not finish this text in time. Try a shorter file.",
     required: "This field is required.",
     invalidEmail: "Invalid email address.",
     passwordTooShort: "Password must be at least 6 characters.",
@@ -174,6 +175,7 @@ export const en: Texts = {
     reading: "Reading the file…",
     fix: "Get correct Bulgarian",
     fixing: "Working…",
+    takesLong: "A long document can take a few minutes. Keep this page open.",
     done: "Done",
     words: { one: "{n} word", other: "{n} words" },
     fixes: { one: "{n} correction", other: "{n} corrections" },

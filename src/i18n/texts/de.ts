@@ -34,6 +34,7 @@ export const de: Texts = {
   errors: {
     generic: "Etwas ist schiefgelaufen. Bitte versuchen Sie es noch einmal.",
     network: "Netzwerkfehler. Prüfen Sie Ihre Verbindung.",
+    slow: "Der Server ist mit diesem Text nicht rechtzeitig fertig geworden. Versuchen Sie es mit einer kürzeren Datei.",
     required: "Dieses Feld muss ausgefüllt werden.",
     invalidEmail: "Die E-Mail-Adresse ist ungültig.",
     passwordTooShort: "Das Passwort muss mindestens 6 Zeichen haben.",
@@ -174,6 +175,7 @@ export const de: Texts = {
     reading: "Datei wird gelesen…",
     fix: "Richtiges Bulgarisch holen",
     fixing: "In Arbeit…",
+    takesLong: "Ein langes Dokument kann einige Minuten dauern. Lassen Sie die Seite offen.",
     done: "Fertig",
     words: { one: "{n} Wort", other: "{n} Wörter" },
     fixes: { one: "{n} Korrektur", other: "{n} Korrekturen" },

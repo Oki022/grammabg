@@ -5,6 +5,10 @@ import { getFingerprint, type Remaining } from "@/lib/usage";
 
 const FIX_TEXT_URL = "https://qpfrckcumebcvwljdxfw.supabase.co/functions/v1/fix-text";
 const PARALLEL_REQUESTS = 3;
+/** The server is cut off after 150 seconds without a word. Later than that no answer comes any more. */
+const SILENCE_MS = 170_000;
+/** An answer that breaks off after this long was too slow. Before that, the connection is to blame. */
+const SLOW_MS = 100_000;
 
 /** The free checks of the day, or the pages of the month, are used up. */
 export class LimitError extends Error {
@@ -14,8 +18,14 @@ export class LimitError extends Error {
 }
 export class SignedOutError extends Error {}
 export class NetworkError extends Error {}
+/** The server did not manage the text in time. */
+export class SlowError extends Error {}
+
+type OnProgress = (share: number) => void;
 
 interface Answer {
+  /** How much of a file is done. Such lines come before the answer itself. */
+  progress?: number;
   result?: string;
   fileResult?: string;
   error?: string;
@@ -25,8 +35,11 @@ interface Answer {
   readBack?: Promise<string | null>;
 }
 
-/** The server sends one line of JSON, and a second one when it also translates the text back. */
-const readAnswer = async (res: Response): Promise<Answer> => {
+/**
+ * The server sends one line of JSON, and a second one when it also translates the text back.
+ * For a file it first says, line by line, how much is done.
+ */
+const readAnswer = async (res: Response, onProgress: OnProgress): Promise<Answer> => {
   if (!res.body || !res.headers.get("Content-Type")?.includes("ndjson")) return res.json().catch(() => ({}));
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let text = "";
@@ -40,13 +53,27 @@ const readAnswer = async (res: Response): Promise<Answer> => {
     text = text.slice(line.length + 1);
     return JSON.parse(line);
   };
-  const answer = await readLine();
+  let answer: Answer = await readLine();
+  while (typeof answer.progress === "number") {
+    onProgress(answer.progress);
+    answer = await readLine();
+  }
   return { ...answer, readBack: readLine().then(({ readBack }) => readBack || null).catch(() => null) };
 };
 
-const ask = async (body: Record<string, unknown>): Promise<Answer> => {
+const ask = async (body: Record<string, unknown>, onProgress?: OnProgress): Promise<Answer> => {
   const { data: { session } } = await supabase.auth.getSession();
+  const started = Date.now();
+  const failed = () => (navigator.onLine && Date.now() - started > SLOW_MS ? new SlowError() : new NetworkError());
+  const abort = new AbortController();
+  let silence = 0;
+  const heard = () => {
+    window.clearTimeout(silence);
+    silence = window.setTimeout(() => abort.abort(), SILENCE_MS);
+  };
+  heard();
   let res: Response;
+  let data: Answer;
   try {
     res = await fetch(FIX_TEXT_URL, {
       method: "POST",
@@ -55,11 +82,18 @@ const ask = async (body: Record<string, unknown>): Promise<Answer> => {
         ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
       },
       body: JSON.stringify({ ...body, tone: "standard", fingerprint: await getFingerprint() }),
+      signal: abort.signal,
+    });
+    data = await readAnswer(res, (share) => {
+      heard();
+      onProgress?.(share);
     });
   } catch {
-    throw new NetworkError();
+    throw failed();
+  } finally {
+    window.clearTimeout(silence);
   }
-  const data = await readAnswer(res).catch(() => { throw new NetworkError(); });
+  if (res.status === 504 || res.status === 546) throw new SlowError();
   if (res.status === 429 || data.limitReason) throw new LimitError(data.limitReason ?? "daily");
   if (res.status === 401 || res.status === 403) throw new SignedOutError();
   if (!res.ok || data.error) throw new Error(data.error ?? `Status ${res.status}`);
@@ -100,10 +134,10 @@ const splitIntoRequests = (pieces: Piece[]): Piece[][] => {
   return requests;
 };
 
-const correctPieces = async (pieces: Piece[]) => {
+const correctPieces = async (pieces: Piece[], onProgress: OnProgress) => {
   const { createDocx, WordFile } = await import("@/lib/document/docx");
   const plain = await createDocx(pieces.map(({ text }) => text));
-  const { fileResult, remaining } = await ask({ fileBase64: toBase64(plain), fileName: "document.docx", isFile: true });
+  const { fileResult, remaining } = await ask({ fileBase64: toBase64(plain), fileName: "document.docx", isFile: true, withProgress: true }, onProgress);
   if (!fileResult) throw new Error("Empty answer");
   const answer = await WordFile.open(Uint8Array.from(atob(fileResult), (c) => c.charCodeAt(0)));
   if (answer.blocks.length !== pieces.length) throw new Error("The answer does not match the document");
@@ -126,7 +160,7 @@ export interface BlocksResult {
  */
 export const correctBlocks = async (
   blocks: string[],
-  { maxChars = Infinity, onProgress }: { maxChars?: number; onProgress?: (share: number) => void } = {},
+  { maxChars = Infinity, onProgress }: { maxChars?: number; onProgress?: OnProgress } = {},
 ): Promise<BlocksResult> => {
   let budget = maxChars;
   const pieces = blocks.map((text, block) => ({ text, block })).filter(({ text }) => {
@@ -143,14 +177,23 @@ export const correctBlocks = async (
   let next = 0;
   let done = 0;
   let failure: unknown;
+  const sizes = requests.map((own) => own.reduce((sum, { text }) => sum + text.length, 0));
+  const total = sizes.reduce((sum, size) => sum + size, 0);
+  const shares = requests.map(() => 0);
+  const report = (request: number, share: number) => {
+    shares[request] = share;
+    onProgress?.(shares.reduce((sum, part, i) => sum + part * sizes[i], 0) / total);
+  };
   const work = async () => {
     while (next < requests.length && !failure) {
-      const own = requests[next++];
+      const request = next++;
+      const own = requests[request];
       try {
-        const answer = await correctPieces(own);
+        const answer = await correctPieces(own, (share) => report(request, share));
         own.forEach(({ block }, i) => { corrected[block] = answer.texts[i]; });
         remaining = answer.remaining ?? remaining;
-        onProgress?.(++done / requests.length);
+        done++;
+        report(request, 1);
       } catch (error) {
         failure = error;
       }

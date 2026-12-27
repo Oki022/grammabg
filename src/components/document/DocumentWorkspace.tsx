@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { correctBlocks, LimitError, NetworkError, SignedOutError, type BlocksResult } from "@/lib/corrector";
+import { FixingProgress } from "@/components/FixingProgress";
+import { correctBlocks, LimitError, NetworkError, SignedOutError, SlowError, type BlocksResult } from "@/lib/corrector";
 import { applyChanges, type DocumentChange } from "@/lib/document/changes";
 import { isEdit, overlaps, placeOf, withEdits, writeAt, type Place } from "@/lib/document/edits";
 import { baseName, checkOpenDocument, countPages, findChanges, type OpenDocument, type OpenDocumentDiff } from "@/lib/document/open";
@@ -70,7 +71,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
 
   const fix = async () => {
     if (isFixing) return;
-    setProgress(0.04);
+    setProgress(0);
     try {
       let answer: BlocksResult;
       if (sample) {
@@ -79,7 +80,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
       } else {
         answer = await correctBlocks(blocks, {
           maxChars: isPro ? REQUEST_CHARS * (PRO_PAGES / FREE_PAGES) : REQUEST_CHARS,
-          onProgress: (share) => setProgress(Math.max(0.04, share)),
+          onProgress: setProgress,
         });
       }
       const kept = readKeptWords();
@@ -96,7 +97,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
       }
     } catch (error) {
       if (error instanceof LimitError) onLimit(error.reason);
-      else toast.error(error instanceof NetworkError ? t.errors.network : error instanceof SignedOutError ? t.errors.unauthorized : t.errors.generic);
+      else toast.error(error instanceof SlowError ? t.errors.slow : error instanceof NetworkError ? t.errors.network : error instanceof SignedOutError ? t.errors.unauthorized : t.errors.generic, { duration: 20_000 });
     } finally {
       setProgress(null);
     }
@@ -217,11 +218,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
               <div>
                 <h2 className="text-lg font-semibold">{isFixing ? t.editor.fixing : d.readyTitle}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{isTooLong ? d.tooLong.replace("{n}", String(isPro ? PRO_PAGES : FREE_PAGES)) : sample ? d.sampleDesc : d.readyDesc}</p>
-                {isFixing && (
-                  <div role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={t.editor.fixing} className="mt-4 h-2 overflow-hidden rounded-full bg-foreground/10">
-                    <div className="h-full animate-pulse rounded-full bg-primary transition-[width] duration-700" style={{ width: `${progress * 100}%` }} />
-                  </div>
-                )}
+                {isFixing && <FixingProgress progress={progress} />}
               </div>
             )}
             {result && !hasBoth && (
@@ -304,7 +301,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
             {!result ? (
               <Button variant="emerald" size="lg" className="w-full text-[15px]" onClick={fix} disabled={isFixing}>
                 {isFixing && <Loader2 className="animate-spin" />}
-                {isFixing ? `${Math.round(progress * 100)}%` : isTooLong ? d.fixFirst.replace("{n}", String(isPro ? PRO_PAGES : FREE_PAGES)) : d.fix}
+                {isFixing ? `${t.editor.fixing}${progress ? ` ${Math.round(progress * 100)}%` : ""}` : isTooLong ? d.fixFirst.replace("{n}", String(isPro ? PRO_PAGES : FREE_PAGES)) : d.fix}
               </Button>
             ) : shown.length > 0 && (
               <>

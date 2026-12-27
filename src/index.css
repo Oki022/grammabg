@@ -275,6 +275,11 @@
     border-radius: 0.5rem;
   }
 
+  /* Work of unknown length: a piece of the bar runs from start to end. */
+  .fixing-run { animation: fixing-run 1.6s ease-in-out infinite; }
+  @keyframes fixing-run { from { inset-inline-start: -33%; } to { inset-inline-start: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .fixing-run { animation: none; width: 100%; opacity: 0.5; } }
+
   /* What comes into view while scrolling rises into its place. It follows the scrolling itself, without a script. */
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {

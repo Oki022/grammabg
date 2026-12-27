@@ -13,7 +13,7 @@ import SourceField from "@/components/editor/SourceField";
 import { useAuth } from "@/hooks/useAuth";
 import { readerLanguage } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { correctBlocks, correctText, LimitError, NetworkError, SignedOutError } from "@/lib/corrector";
+import { correctBlocks, correctText, LimitError, NetworkError, SignedOutError, SlowError } from "@/lib/corrector";
 import { touchesData } from "@/lib/document/changes";
 import { checkDocument } from "@/lib/document/checks";
 import { isPicture, kindOf, openDocument, type OpenDocument } from "@/lib/document/open";
@@ -272,7 +272,7 @@ const Editor = () => {
       if (window.innerWidth < 768) resultPane.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {
       if (error instanceof LimitError) showLimit(error.reason);
-      else toast.error(error instanceof NetworkError ? t.errors.network : error instanceof SignedOutError ? t.errors.unauthorized : t.errors.generic);
+      else toast.error(error instanceof SlowError ? t.errors.slow : error instanceof NetworkError ? t.errors.network : error instanceof SignedOutError ? t.errors.unauthorized : t.errors.generic);
     } finally {
       setFixing(false);
     }

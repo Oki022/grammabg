@@ -34,6 +34,7 @@ export const zh: Texts = {
   errors: {
     generic: "出了点问题，请再试一次。",
     network: "网络错误，请检查您的连接。",
+    slow: "服务器未能及时处理完这段文字。请尝试较短的文件。",
     required: "此项必填。",
     invalidEmail: "电子邮箱地址无效。",
     passwordTooShort: "密码至少需要 6 个字符。",
@@ -174,6 +175,7 @@ export const zh: Texts = {
     reading: "正在读取文件…",
     fix: "生成正确的保加利亚语",
     fixing: "处理中…",
+    takesLong: "较长的文档可能需要几分钟。请不要关闭页面。",
     done: "完成",
     words: { other: "{n} 个词" },
     fixes: { other: "{n} 处修改" },

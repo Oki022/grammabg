@@ -103,9 +103,10 @@ const Editor = () => {
   const findings = useMemo(() => checkDocument(input.split("\n")).findings, [input]);
 
   const isUnchanged = input === result.source;
-  const showsExampleOnly = !!result.isExample && !isUnchanged;
   const hasInput = !!input.trim();
   const isDone = hasInput && isUnchanged;
+  /** The second half appears when it has something to show: a result, or the example the visitor asked for. */
+  const hasResult = fixing || !result.isExample || isDone;
   const readBack = ((): ReadBack | null => {
     if (fixing) return language === "bg" ? null : { language };
     return result.isExample && t.example.readBack ? { language, text: t.example.readBack } : ownReadBack;
@@ -377,13 +378,13 @@ const Editor = () => {
 
         <div className={cn("grid md:grid-cols-2", mode !== "text" && "hidden")}>
           {/* What the user wrote */}
-          <div className="flex min-w-0 flex-col">
+          <div className={cn("flex min-w-0 flex-col", !hasResult && "md:col-span-2")}>
             <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
               <label htmlFor="source" className="shrink-0 text-sm font-semibold">{e.yourText}</label>
               {hasInput && <IconButton label={t.buttons.clear} onClick={clear}><X className="h-4 w-4" /></IconButton>}
             </div>
             <div
-              className="h-[clamp(132px,19vh,200px)] cursor-text overflow-y-auto px-4 sm:px-6 md:h-[clamp(220px,33vh,400px)]"
+              className={cn("h-[clamp(132px,19vh,200px)] cursor-text overflow-y-auto px-4 sm:px-6", hasResult ? "md:h-[clamp(220px,33vh,400px)]" : "md:h-[clamp(180px,26vh,300px)]")}
               onClick={() => sourceField.current?.focus({ preventScroll: true })}
             >
               <SourceField
@@ -425,15 +426,11 @@ const Editor = () => {
           </div>
 
           {/* What we give back */}
-          <div ref={resultPane} className="flex min-w-0 scroll-mt-20 flex-col border-t border-border bg-secondary/30 md:border-s md:border-t-0">
+          {hasResult && <div ref={resultPane} className="flex min-w-0 animate-fade-in-up scroll-mt-20 flex-col border-t border-border bg-secondary/30 md:border-s md:border-t-0">
             <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
               <h2 className="text-sm font-semibold">{e.correctedText}</h2>
               <p aria-live="polite" className="text-sm font-medium tabular-nums">
-                {fixing ? null : showsExampleOnly ? (
-                  <span className="rounded-md bg-secondary px-2 py-1 text-muted-foreground">{e.example}</span>
-                ) : diff.changes.length > 0 && (
-                  <span className="text-primary">{count(e.fixes, applied)}</span>
-                )}
+                {!fixing && diff.changes.length > 0 && <span className="text-primary">{count(e.fixes, applied)}</span>}
               </p>
             </div>
             <div className="max-h-[60vh] min-h-[140px] overflow-y-auto px-4 sm:px-6 md:h-[clamp(220px,33vh,400px)]">
@@ -462,7 +459,7 @@ const Editor = () => {
               )}
             </div>
             <div className="flex min-h-[72px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
-              {fixing ? null : showsExampleOnly || (result.isExample && isDone) ? (
+              {fixing ? null : result.isExample ? (
                 <p className="text-sm text-muted-foreground">{diff.rewritten ? e.rewritten : e.hint}</p>
               ) : (
                 <>
@@ -487,8 +484,8 @@ const Editor = () => {
                 </>
               )}
             </div>
-          </div>
-          {readBack && <ReadBackRow readBack={readBack} />}
+          </div>}
+          {hasResult && readBack && <ReadBackRow readBack={readBack} />}
           {findings.length > 0 && (
             <div className="border-t border-border p-4 sm:px-6 md:col-span-2"><FindingsList findings={findings} /></div>
           )}

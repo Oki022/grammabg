@@ -167,7 +167,6 @@ export const en: Texts = {
   editor: {
     yourText: "Your text",
     correctedText: "In Bulgarian",
-    example: "Example",
     placeholder: "Write or paste your text here, in English or in Bulgarian…",
     paste: "Paste",
     tryExample: "Try an example",

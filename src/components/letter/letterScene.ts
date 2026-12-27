@@ -1,9 +1,10 @@
 import {
-  type BufferGeometry, DirectionalLight, ExtrudeGeometry, Group, Mesh, MeshPhysicalMaterial, NeutralToneMapping, Path,
+  type BufferGeometry, DirectionalLight, ExtrudeGeometry, Group, Mesh, type MeshPhysicalMaterial, NeutralToneMapping, Path,
   PerspectiveCamera, PMREMGenerator, Scene, Shape, WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { createLook, disposeLook } from "./letterLooks";
 
 /** The letters are drawn here, ten units high, because the fonts of the page cannot be used in three dimensions. */
 const outline = (points: [number, number][]) => {
@@ -97,10 +98,15 @@ export const createLetterScene = (canvas: HTMLCanvasElement, shadow: HTMLElement
 
   const camera = new PerspectiveCamera(26, 1, 1, 100);
   camera.position.z = 32;
-  const material = new MeshPhysicalMaterial({ color: 0x12905a, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.08 });
   const made = new Map<string, BufferGeometry>();
   const geometryOf = (letter: string) => made.get(letter) ?? made.set(letter, solid(letter)).get(letter)!;
-  const mesh = new Mesh(geometryOf(first), material);
+  const looks = new Map<string, MeshPhysicalMaterial>();
+  const lookOf = (letter: string) => looks.get(letter) ?? looks.set(letter, createLook(letter)).get(letter)!;
+  const mesh = new Mesh(geometryOf(first), lookOf(first));
+  const become = (letter: string) => {
+    mesh.geometry = geometryOf(letter);
+    mesh.material = lookOf(letter);
+  };
   const holder = new Group().add(mesh);
   scene.add(holder);
 
@@ -139,7 +145,7 @@ export const createLetterScene = (canvas: HTMLCanvasElement, shadow: HTMLElement
     aim();
     const moving = [tiltX, tiltY, spin, jump].map((part) => part.step(time)).some(Boolean);
     // The letter changes while only its edge is seen.
-    if (mesh.geometry !== geometryOf(next) && spin.to - spin.at < PI * 1.5) mesh.geometry = geometryOf(next);
+    if (mesh.geometry !== geometryOf(next) && spin.to - spin.at < PI * 1.5) become(next);
     draw();
     raf = moving && visible ? requestAnimationFrame(step) : 0;
   };
@@ -175,7 +181,7 @@ export const createLetterScene = (canvas: HTMLCanvasElement, shadow: HTMLElement
     show: (letter) => {
       next = letter;
       if (calm) {
-        mesh.geometry = geometryOf(letter);
+        become(letter);
         draw();
         return;
       }
@@ -190,7 +196,7 @@ export const createLetterScene = (canvas: HTMLCanvasElement, shadow: HTMLElement
       window.removeEventListener("pointermove", onMouse);
       window.removeEventListener("scroll", wake);
       made.forEach((geometry) => geometry.dispose());
-      material.dispose();
+      looks.forEach(disposeLook);
       room.dispose();
       renderer.dispose();
     },

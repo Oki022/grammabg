@@ -167,7 +167,6 @@ export const uk: Texts = {
   editor: {
     yourText: "Ваш текст",
     correctedText: "Болгарською",
-    example: "Приклад",
     placeholder: "Напишіть або вставте текст, українською чи болгарською…",
     paste: "Вставити",
     tryExample: "Приклад",

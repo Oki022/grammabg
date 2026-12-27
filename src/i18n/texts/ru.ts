@@ -167,7 +167,6 @@ export const ru: Texts = {
   editor: {
     yourText: "Ваш текст",
     correctedText: "На болгарском",
-    example: "Пример",
     placeholder: "Напишите или вставьте текст, по-русски или по-болгарски…",
     paste: "Вставить",
     tryExample: "Пример",

@@ -167,7 +167,6 @@ export const ar: Texts = {
   editor: {
     yourText: "نصك",
     correctedText: "بالبلغارية",
-    example: "مثال",
     placeholder: "اكتب نصك هنا أو الصقه، بالعربية أو بالبلغارية…",
     paste: "لصق",
     tryExample: "جرّب مثالاً",

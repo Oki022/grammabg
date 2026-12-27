@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { cn } from "@/lib/utils";
 import type { LetterScene } from "./letterScene";
 
-/** The letters that make people stop when they write Bulgarian, each with a word. */
+/** The letters that make people stop when they write Bulgarian, each with a word and the color of what it means. */
 const LETTERS = [
-  { letter: "Ъ", word: "България" },
-  { letter: "Щ", word: "къща" },
-  { letter: "Я", word: "ябълка" },
-  { letter: "Ж", word: "живот" },
-  { letter: "Ю", word: "ключ" },
+  { letter: "Ъ", word: "България", color: "text-[#a80f1c] dark:text-[#ff8a8a]" },
+  { letter: "Щ", word: "къща", color: "text-[#a34a22] dark:text-[#ec9a72]" },
+  { letter: "Я", word: "ябълка", color: "text-[#b51c23] dark:text-[#ff8a8a]" },
+  { letter: "Ж", word: "живот", color: "text-[#4f7412] dark:text-[#a9d65c]" },
+  { letter: "Ю", word: "ключ", color: "text-[#86610f] dark:text-[#eac468]" },
 ];
 
 /** A solid Bulgarian letter that follows the mouse. A click turns it into the next one. Only on screens with room for it. */
@@ -19,7 +20,7 @@ const LetterToy = () => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const shadow = useRef<HTMLSpanElement>(null);
   const scene = useRef<LetterScene>();
-  const { letter, word } = LETTERS[index];
+  const { letter, word, color } = LETTERS[index];
   const shown = useRef(letter);
   shown.current = letter;
   const [start, end] = word.split(new RegExp(`${letter}(.*)`, "i"));
@@ -63,11 +64,11 @@ const LetterToy = () => {
           ref={shadow}
           className="absolute inset-x-[22%] bottom-[7%] h-[7%] rounded-[50%] bg-[radial-gradient(closest-side,rgb(4_40_24/0.38),transparent)] dark:bg-[radial-gradient(closest-side,rgb(0_0_0/0.7),transparent)]"
         />
-        {!ready && <span lang="bg" className="absolute inset-0 grid place-items-center text-[170px] font-bold leading-none text-primary">{letter}</span>}
+        {!ready && <span lang="bg" className={cn("absolute inset-0 grid place-items-center text-[170px] font-bold leading-none", color)}>{letter}</span>}
         <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
       </span>
       <span key={word} className="animate-fade-in-up text-lg">
-        <span lang="bg" className="font-semibold">{start}<span className="text-primary">{word.charAt(start.length)}</span>{end}</span>
+        <span lang="bg" className="font-semibold">{start}<span className={color}>{word.charAt(start.length)}</span>{end}</span>
         {meaning && <span className="text-muted-foreground"> · {meaning}</span>}
       </span>
       <span lang={language} className="mt-1 text-sm text-muted-foreground">{t.faq.letter.hint}</span>

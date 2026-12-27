@@ -167,7 +167,6 @@ export const zh: Texts = {
   editor: {
     yourText: "您的文字",
     correctedText: "保加利亚语",
-    example: "示例",
     placeholder: "在这里输入或粘贴文字，中文或保加利亚语都可以…",
     paste: "粘贴",
     tryExample: "试试示例",

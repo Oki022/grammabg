@@ -167,7 +167,6 @@ export const tr: Texts = {
   editor: {
     yourText: "Metniniz",
     correctedText: "Bulgarcası",
-    example: "Örnek",
     placeholder: "Metninizi buraya yazın ya da yapıştırın. Türkçe ya da Bulgarca olabilir…",
     paste: "Yapıştır",
     tryExample: "Bir örnek deneyin",

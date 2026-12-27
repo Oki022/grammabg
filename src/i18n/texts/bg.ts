@@ -159,7 +159,6 @@ export const bg = {
   editor: {
     yourText: "Вашият текст",
     correctedText: "Поправен текст",
-    example: "Пример",
     placeholder: "Поставете текста си тук…",
     paste: "Постави",
     tryExample: "Пробвай с пример",

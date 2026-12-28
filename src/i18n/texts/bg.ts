@@ -1,6 +1,39 @@
 import type { Plural } from "../languages";
 
 /** The Bulgarian texts. They also say which texts every other language needs. */
+/** Explains a Bulgarian letter to the person who received it. The words of the example are written by hand. */
+export interface ReceivedTexts {
+  tab: string;
+  title: string;
+  intro: string;
+  placeholder: string;
+  choose: string;
+  explain: string;
+  explaining: string;
+  private: string;
+  tooLong: string;
+  fileType: string;
+  failed: string;
+  from: string;
+  must: string;
+  may: string;
+  know: string;
+  missing: string;
+  letter: string;
+  today: string;
+  passed: string;
+  calendar: string;
+  receivedOn: string;
+  unsure: string;
+  notFound: string;
+  scan: string;
+  note: string;
+  reply: string;
+  another: string;
+  daysLeft: Plural;
+  example: { from: { text: string; quote: string }; about: string; steps: string[]; reply: string };
+}
+
 export const bg = {
   /** The title and the summary that search engines show. */
   meta: {
@@ -229,6 +262,8 @@ export const bg = {
       monthly: { title: "Страниците за месеца свършиха", desc: "Pro включва 1000 страници на месец. Новите идват на първо число." },
     },
   },
+  /** Only in the other languages: who reads Bulgarian needs no explanation in Bulgarian. */
+  received: undefined as ReceivedTexts | undefined,
   history: {
     title: "История",
     inAccount: "Пази се в акаунта Ви.",

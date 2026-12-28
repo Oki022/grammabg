@@ -215,6 +215,24 @@
     background: hsl(var(--destructive) / 0.16);
   }
 
+  /* A sentence of a received letter. The chosen one is drawn over, like with a marker. */
+  .letter-mark {
+    cursor: pointer;
+    color: inherit;
+    padding: 0.12em 0;
+    background: linear-gradient(hsl(152 62% 80%), hsl(152 62% 80%)) no-repeat 0 100% / 0% 100%, hsl(152 62% 80% / 0.35);
+    -webkit-box-decoration-break: slice;
+    box-decoration-break: slice;
+    transition: background-size 0.45s ease-out;
+  }
+  .dark .letter-mark {
+    background-image: linear-gradient(hsl(152 55% 26%), hsl(152 55% 26%));
+    background-color: hsl(152 55% 26% / 0.35);
+  }
+  .letter-mark-active {
+    background-size: 100% 100%;
+  }
+
   @keyframes mark-in {
     from {
       background-color: transparent;

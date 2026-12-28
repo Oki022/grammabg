@@ -62,7 +62,7 @@ const isEik = (text: string) => {
   return control === d[12];
 };
 
-const isEgn = (text: string) => {
+export const isEgn = (text: string) => {
   const d = Array.from(text, Number);
   let year = 1900 + d[0] * 10 + d[1];
   let month = d[2] * 10 + d[3];
@@ -73,7 +73,7 @@ const isEgn = (text: string) => {
 const dateExists = (day: number, month: number, year: number) =>
   month >= 1 && month <= 12 && day >= 1 && day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
 
-const MONTHS = ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"];
+export const MONTHS = ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"];
 export const WEEKDAYS = ["неделя", "понеделник", "вторник", "сряда", "четвъртък", "петък", "събота"];
 const DATE = `(\\d{1,2})(?:\\.(\\d{1,2})\\.|\\s(${MONTHS.join("|")})\\s)(\\d{4})`;
 const LETTER = "а-яА-Яa-zA-Z";

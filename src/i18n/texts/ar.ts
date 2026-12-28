@@ -114,6 +114,7 @@ export const ar: Texts = {
   footer: {
     rights: "© 2026 GrammaBG. جميع الحقوق محفوظة.",
     rules: "قواعد الكتابة البلغارية",
+    letters: undefined,
     contact: "اتصل بنا",
     lastUpdated: "آخر تحديث: يناير 2026",
     legal: {

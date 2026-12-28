@@ -50,10 +50,10 @@ const Header = () => {
         isVisible || open ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      <div className="page-width relative flex h-16 items-center lg:h-20 justify-between">
+      <div className="page-width flex h-16 items-center lg:h-20 justify-between">
         <Logo />
  
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-8 absolute left-1/2 -translate-x-1/2">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-8">
           {links.map((l) => (
             <a
               key={l.href}

@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Practice from "@/components/rules/Practice";
 import { Button } from "@/components/ui/button";
-import { RULES, RULES_TEXT as text, rulePath, type Rule } from "@/content/rules";
+import { relatedTo, RULES, RULES_TEXT as text, rulePath, type Rule } from "@/content/rules";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { diffTexts, type Part } from "@/lib/textDiff";
 import NotFound from "./NotFound";
@@ -41,7 +41,15 @@ const AllRules = () => {
     <div className="page-width pb-20 pt-24 md:pt-28 lg:pt-32">
       <h1 className={H1}>{text.heading}</h1>
       <p className="mb-10 mt-4 text-lg text-muted-foreground">{text.intro}</p>
-      <div className="max-w-3xl"><RuleList rules={RULES} /></div>
+      <div className="grid items-start gap-x-14 gap-y-14 lg:grid-cols-2">
+        {text.groups.map((group) => (
+          <section key={group.id}>
+            <h2 className={H2}>{group.title}</h2>
+            <p className="mb-5 mt-2 text-pretty text-muted-foreground">{group.text}</p>
+            <RuleList rules={RULES.filter((rule) => rule.group === group.id)} />
+          </section>
+        ))}
+      </div>
     </div>
   );
 };
@@ -120,7 +128,7 @@ const OneRule = ({ rule }: { rule: Rule }) => {
 
       <section className="mt-16 max-w-3xl">
         <h2 className={`${H2} mb-5`}>{text.more}</h2>
-        <RuleList rules={RULES.filter((other) => other !== rule)} />
+        <RuleList rules={relatedTo(rule)} />
       </section>
     </article>
   );

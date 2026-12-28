@@ -171,6 +171,9 @@ const splitChunk = (chunk: Chunk, a: Word[], b: Word[]): Chunk[] => {
   return out;
 };
 
+/** The same preposition in its short and its long form. */
+const DOUBLED = ["в във", "във в", "с със", "със с"];
+
 const classify = (original: string, corrected: string): ChangeKind => {
   if (!original) return "added";
   if (original !== corrected && toCyrillicLookalikes(original) === toCyrillicLookalikes(corrected)) return "letters";
@@ -185,6 +188,7 @@ const classify = (original: string, corrected: string): ChangeKind => {
   if (x.endsWith(` ${y}`) || x.startsWith(`${y} `)) return "removed";
   if (y.endsWith(` ${x}`) || y.startsWith(`${x} `)) return "added";
 
+  if (DOUBLED.includes(`${x} ${y}`)) return "spelling";
   if (!x.includes(" ") && !y.includes(" ")) {
     if (/(ът|ят)$/.test(y) && x === y.slice(0, -2) + (y.endsWith("ът") ? "а" : "я")) return "fullArticle";
     if (/(ът|ят)$/.test(x) && y === x.slice(0, -2) + (x.endsWith("ът") ? "а" : "я")) return "shortArticle";

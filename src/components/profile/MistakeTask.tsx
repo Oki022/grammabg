@@ -22,6 +22,7 @@ const MistakeTask = ({ word, onRight, onWrong, onNext }: TaskProps) => {
   const m = t.profile.mistakes;
   const [answer, setAnswer] = useState(word.original);
   const [status, setStatus] = useState<Status>("asking");
+  const field = useRef<HTMLInputElement>(null);
   const next = useRef(onNext);
   next.current = onNext;
 
@@ -44,6 +45,16 @@ const MistakeTask = ({ word, onRight, onWrong, onNext }: TaskProps) => {
     }
   };
 
+  /** Many keyboards have no "ѝ", so a button writes it where the cursor stands. */
+  const insertLetter = () => {
+    const input = field.current;
+    if (!input) return;
+    input.setRangeText("ѝ", input.selectionStart ?? answer.length, input.selectionEnd ?? answer.length, "end");
+    setAnswer(input.value);
+    setStatus("asking");
+    input.focus();
+  };
+
   const isOpen = status === "asking" || status === "wrong";
   return (
     <form onSubmit={check} noValidate>
@@ -52,6 +63,7 @@ const MistakeTask = ({ word, onRight, onWrong, onNext }: TaskProps) => {
         {word.before}
         {isOpen ? (
           <input
+            ref={field}
             value={answer}
             onChange={(event) => { setAnswer(event.target.value); setStatus("asking"); }}
             aria-label={m.task}
@@ -74,6 +86,7 @@ const MistakeTask = ({ word, onRight, onWrong, onNext }: TaskProps) => {
       <div className="mt-4 flex flex-wrap gap-2">
         <Button type="submit" disabled={status === "right"}>{status === "shown" ? m.next : m.check}</Button>
         {isOpen && <Button type="button" variant="ghost" onClick={() => setStatus("shown")}>{m.show}</Button>}
+        {isOpen && word.corrected.includes("ѝ") && <Button type="button" variant="outline" lang="bg" onClick={insertLetter}>ѝ</Button>}
       </div>
       <div aria-live="polite" className="mt-4 min-h-12 text-sm">
         {status !== "asking" && (

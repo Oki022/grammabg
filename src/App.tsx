@@ -18,7 +18,10 @@ import type { LoadedLanguage } from "@/i18n/load";
 import Privacy from "./pages/Privacy";
 import Rules from "./pages/Rules";
 import Terms from "./pages/Terms";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
+
+/** The letters come with their texts in four languages, so they load only on their own pages. */
+const Letters = lazy(() => import("./pages/Letters"));
 
 const queryClient = new QueryClient();
 const ScrollToTop = () => {
@@ -79,6 +82,7 @@ const App = ({ first }: { first: LoadedLanguage }) => {
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/pravila" element={<Rules />} />
                   <Route path="/pravila/:slug" element={<Rules />} />
+                  <Route path="/:language/:slug" element={<Suspense fallback={null}><Letters /></Suspense>} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
                 <CookieBanner />

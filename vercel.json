@@ -14,8 +14,12 @@
       "destination": "/pravila/index.html"
     },
     {
-      "source": "/pravila/:rule(ne-znam|palen-chlen|po-dobre)",
+      "source": "/pravila/:rule(ne-znam|palen-chlen|po-dobre|zapetaya-che|zapetaya-i|broyna-forma|vsashtnost|vav-i-sas|i-s-udarenie|glavna-bukva-vie|vie-ste-kazali|predvid|mesetsi)",
       "destination": "/pravila/:rule.html"
+    },
+    {
+      "source": "/:language(tr|en|ru|uk)/:letter(bulgarca-mektup-ornekleri|bulgarca-dilekce-ornegi|bulgarca-is-basvurusu|bulgarca-teklif-mektubu|bulgarca-ev-sahibine-mektup|bulgarian-letter-templates|bulgarian-request-letter|bulgarian-job-application|bulgarian-price-offer|bulgarian-letter-to-landlord|pisma-na-bolgarskom|zayavlenie-na-bolgarskom|otklik-na-vakansiyu-na-bolgarskom|kommercheskoe-predlozhenie-na-bolgarskom|pismo-hozyainu-kvartiry-na-bolgarskom|lysty-bolharskoyu|zayava-bolharskoyu|vidhuk-na-vakansiyu-bolharskoyu|komertsiyna-propozytsiya-bolharskoyu|lyst-vlasnyku-kvartyry-bolharskoyu)",
+      "destination": "/:language/:letter.html"
     },
     {
       "source": "/:page(auth|login|register|profile|contact)",

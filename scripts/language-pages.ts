@@ -1,5 +1,7 @@
+import fs from "node:fs";
 import type { Plugin } from "vite";
-import { RULES, RULES_TEXT, rulePath, type Rule } from "../src/content/rules";
+import { BULGARIAN, LETTER_IDS, LETTERS, lettersPath, type LetterId, type LetterTexts } from "../src/content/letters";
+import { relatedTo, RULES, RULES_TEXT, rulePath, type Rule } from "../src/content/rules";
 import { homePath, LANGUAGE_CODES, LANGUAGES, type Language } from "../src/i18n/languages";
 import { ar } from "../src/i18n/texts/ar";
 import { bg, type Texts } from "../src/i18n/texts/bg";
@@ -53,7 +55,7 @@ const firstView = (language: Language) => {
   const { free, pro } = t.pricing.plans;
   const links = [
     ...LANGUAGE_CODES.map((code) => [homePath(code), LANGUAGES[code].name]),
-    ["/pricing", t.nav.pricing], [rulePath(), t.footer.rules], ["/terms", t.footer.legal.terms.label], ["/privacy", t.footer.legal.privacy.label],
+    ["/pricing", t.nav.pricing], [rulePath(), t.footer.rules], ...(t.footer.letters ? [[t.footer.letters.path, t.footer.letters.label]] : []), ["/terms", t.footer.legal.terms.label], ["/privacy", t.footer.legal.privacy.label],
   ];
   const section = (content: string) => `<section class="page-width py-16">${content}</section>`;
   return `<div class="page-glow min-h-screen"><main>
@@ -90,6 +92,34 @@ const homePage = (html: string, language: Language) => {
   return replace(page, EMPTY_ROOT, `<div id="root">${firstView(language)}</div>\n    ${keepOnlyWhenRight(language)}`);
 };
 
+const LETTER_LANGUAGES = Object.keys(LETTERS) as Language[];
+
+/** The words of a letter page, there before any script runs. */
+const letterView = (language: Language, texts: LetterTexts, id?: LetterId) => {
+  const p = (text: string) => `<p class="mt-3 text-lg">${escape(text)}</p>`;
+  const h2 = (text: string) => `<h2 class="mt-10 text-2xl font-bold tracking-tight">${escape(text)}</h2>`;
+  const h1 = (text: string) => `<h1 class="mt-3 text-balance font-display text-[1.75rem] font-bold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">${escape(text)}</h1>`;
+  const pairs = (lines: string[], meanings: string[]) => lines.map((line, i) => `<p class="mt-3 font-medium" lang="bg">${escape(line)}</p><p class="text-sm text-muted-foreground">${escape(meanings[i])}</p>`);
+  const links = LETTER_IDS.filter((other) => other !== id).map((other) => `<p class="mt-3 text-lg"><a href="${lettersPath(language, other)}">${escape(texts.letters[other].heading)}</a></p>`);
+  const letter = id && texts.letters[id];
+  const content = letter
+    ? [
+        `<a class="text-sm font-medium text-primary" href="${lettersPath(language)}">${escape(texts.all)}</a>`, h1(letter.heading), p(letter.intro),
+        h2(texts.letterHeading), p(texts.brackets), ...pairs(BULGARIAN[id].lines, letter.lines),
+        h2(texts.tips), ...letter.tips.map(p), h2(texts.phrases), ...pairs(BULGARIAN[id].phrases, letter.phrases), h2(texts.more), ...links,
+      ]
+    : [h1(texts.heading), p(texts.intro), ...links];
+  return `<div class="page-glow min-h-screen"><main class="page-width pb-20 pt-24 md:pt-28 lg:pt-32">\n${content.join("\n")}\n<p class="mt-10"><a href="${homePath(language)}">GrammaBG</a></p>\n</main></div>`;
+};
+
+const letterPage = (html: string, language: Language, texts: LetterTexts, id?: LetterId) => {
+  const { title, description } = id ? texts.letters[id] : texts;
+  let page = replace(html, /<html lang="bg">/, `<html lang="${language}" dir="${LANGUAGES[language].dir}">`);
+  page = setDescription(setAddress(page, title, SITE + lettersPath(language, id)), description);
+  page = setMeta(page, ['property="og:image"', 'name="twitter:image"'], `${SITE}/share/${language}.png`);
+  return replace(page, EMPTY_ROOT, `<div id="root">${letterView(language, texts, id)}</div>`);
+};
+
 const RULE_ADDRESSES = [rulePath(), ...RULES.map(({ slug }) => rulePath(slug))];
 
 /** The words of a rule, there before any script runs, like those of the home page. */
@@ -97,7 +127,7 @@ const ruleView = (rule?: Rule) => {
   const p = (text: string) => `<p class="mt-3 text-lg">${escape(text)}</p>`;
   const h2 = (text: string) => `<h2 class="mt-10 text-2xl font-bold tracking-tight">${escape(text)}</h2>`;
   const h1 = (text: string) => `<h1 class="mt-3 text-balance font-display text-[1.75rem] font-bold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">${escape(text)}</h1>`;
-  const links = RULES.filter((other) => other !== rule).map(({ slug, question }) => `<p class="mt-3 text-lg"><a href="${rulePath(slug)}">${escape(question)}</a></p>`).join("");
+  const linksTo = (rules: Rule[]) => rules.map(({ slug, question }) => `<p class="mt-3 text-lg"><a href="${rulePath(slug)}">${escape(question)}</a></p>`).join("");
   const T = RULES_TEXT;
   const content = rule
     ? [
@@ -106,9 +136,9 @@ const ruleView = (rule?: Rule) => {
         h2(T.check), p(rule.check.text), ...rule.check.examples.map(p),
         h2(T.examples), ...rule.examples.map(({ original, corrected }) => p(`${T.wrong}: ${original} ${T.right}: ${corrected}`)),
         h2(T.exceptions), ...rule.exceptions.map(({ text, example }) => p(`${text} ${example}`)),
-        p(`${T.source}: ${rule.source.text}`), h2(T.more), links,
+        p(`${T.source}: ${rule.source.text}`), h2(T.more), linksTo(relatedTo(rule)),
       ].join("\n")
-    : [h1(T.heading), p(T.intro), links].join("\n");
+    : [h1(T.heading), p(T.intro), ...T.groups.flatMap(({ id, title, text }) => [h2(title), p(text), linksTo(RULES.filter(({ group }) => group === id))])].join("\n");
   return `<div class="page-glow min-h-screen"><main class="page-width pb-20 pt-24 md:pt-28 lg:pt-32">\n${content}\n<p class="mt-10"><a href="/">${T.tryButton}</a></p>\n</main></div>`;
 };
 
@@ -120,11 +150,17 @@ const rulePage = (html: string, rule?: Rule) => {
 
 /** Every address names all the others, so that a search engine shows each reader the page in their language. */
 const sitemap = () => {
+  const letters = [undefined, ...LETTER_IDS].flatMap((id) => {
+    const links = [...LETTER_LANGUAGES.map((code) => [code, lettersPath(code, id)]), ["x-default", lettersPath("en", id)]]
+      .map(([code, path]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${path}" />`).join("\n");
+    return LETTER_LANGUAGES.map((code) => `  <url>\n    <loc>${SITE}${lettersPath(code, id)}</loc>\n${links}\n  </url>`);
+  });
   const links = [...LANGUAGE_CODES.map((code) => [code, homePath(code)]), ["x-default", homePath("en")]]
     .map(([code, path]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${path}" />`).join("\n");
   const urls = [
     ...LANGUAGE_CODES.map((code) => `  <url>\n    <loc>${SITE}${homePath(code)}</loc>\n${links}\n  </url>`),
     ...[...Object.keys(SINGLE_PAGES).map((name) => `/${name}`), ...RULE_ADDRESSES].map((path) => `  <url>\n    <loc>${SITE}${path}</loc>\n  </url>`),
+    ...letters,
   ].join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 };
@@ -153,6 +189,24 @@ export const languagePages = (): Plugin => ({
     }
     emit("pravila/index.html", rulePage(html));
     for (const rule of RULES) emit(`pravila/${rule.slug}.html`, rulePage(html, rule));
+    // An address that the server does not know would answer 404 on the real site only.
+    const known = fs.readFileSync("vercel.json", "utf8").split(/[^\w-]+/);
+    const serve = (path: string) => {
+      const missing = path.split("/").find((part) => part && !known.includes(part));
+      if (missing) throw new Error(`${path} has no rewrite in vercel.json.`);
+    };
+    RULE_ADDRESSES.forEach(serve);
+    for (const language of LETTER_LANGUAGES) {
+      const texts = LETTERS[language]!;
+      if (TEXTS[language].footer.letters?.path !== lettersPath(language)) throw new Error(`The footer in ${language} links to another address than its letters.`);
+      for (const id of [undefined, ...LETTER_IDS]) {
+        const letter = id && texts.letters[id];
+        if (letter && (letter.lines.length !== BULGARIAN[id].lines.length || letter.phrases.length !== BULGARIAN[id].phrases.length)) throw new Error(`${language}/${id}: every Bulgarian line needs its translation.`);
+        const path = lettersPath(language, id)!;
+        serve(path);
+        emit(`${path.slice(1)}.html`, letterPage(html, language, texts, id));
+      }
+    }
     for (const name of ["app", "404"]) emit(`${name}.html`, setTitle(html, "GrammaBG", '<meta name="robots" content="noindex" />'));
     index.source = homePage(html, "bg");
     emit("sitemap.xml", sitemap());

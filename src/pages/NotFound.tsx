@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Logo from "@/components/Logo";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const NotFound = () => {
   const { t } = useLanguage();
+  usePageTitle(`${t.notFound.title} | GrammaBG`);
 
   return (
     <main className="page-glow flex min-h-screen flex-col items-center justify-center px-4 text-center">

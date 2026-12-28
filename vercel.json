@@ -1,12 +1,17 @@
 {
+  "trailingSlash": false,
   "rewrites": [
     {
       "source": "/:language(en|tr|ru|uk|de|ar|zh)",
       "destination": "/:language/index.html"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/:page(pricing|terms|privacy)",
+      "destination": "/:page.html"
+    },
+    {
+      "source": "/:page(auth|login|register|profile|contact)",
+      "destination": "/app.html"
     }
   ]
 }

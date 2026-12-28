@@ -1,4 +1,5 @@
 import type { Plugin } from "vite";
+import { RULES, RULES_TEXT, rulePath, type Rule } from "../src/content/rules";
 import { homePath, LANGUAGE_CODES, LANGUAGES, type Language } from "../src/i18n/languages";
 import { ar } from "../src/i18n/texts/ar";
 import { bg, type Texts } from "../src/i18n/texts/bg";
@@ -52,7 +53,7 @@ const firstView = (language: Language) => {
   const { free, pro } = t.pricing.plans;
   const links = [
     ...LANGUAGE_CODES.map((code) => [homePath(code), LANGUAGES[code].name]),
-    ["/pricing", t.nav.pricing], ["/terms", t.footer.legal.terms.label], ["/privacy", t.footer.legal.privacy.label],
+    ["/pricing", t.nav.pricing], [rulePath(), t.footer.rules], ["/terms", t.footer.legal.terms.label], ["/privacy", t.footer.legal.privacy.label],
   ];
   const section = (content: string) => `<section class="page-width py-16">${content}</section>`;
   return `<div class="page-glow min-h-screen"><main>
@@ -89,13 +90,41 @@ const homePage = (html: string, language: Language) => {
   return replace(page, EMPTY_ROOT, `<div id="root">${firstView(language)}</div>\n    ${keepOnlyWhenRight(language)}`);
 };
 
+const RULE_ADDRESSES = [rulePath(), ...RULES.map(({ slug }) => rulePath(slug))];
+
+/** The words of a rule, there before any script runs, like those of the home page. */
+const ruleView = (rule?: Rule) => {
+  const p = (text: string) => `<p class="mt-3 text-lg">${escape(text)}</p>`;
+  const h2 = (text: string) => `<h2 class="mt-10 text-2xl font-bold tracking-tight">${escape(text)}</h2>`;
+  const h1 = (text: string) => `<h1 class="mt-3 text-balance font-display text-[1.75rem] font-bold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">${escape(text)}</h1>`;
+  const links = RULES.filter((other) => other !== rule).map(({ slug, question }) => `<p class="mt-3 text-lg"><a href="${rulePath(slug)}">${escape(question)}</a></p>`).join("");
+  const T = RULES_TEXT;
+  const content = rule
+    ? [
+        `<a class="text-sm font-medium text-primary" href="${rulePath()}">${T.all}</a>`, h1(rule.question), p(rule.answer),
+        h2(T.why), ...rule.why.map(p),
+        h2(T.check), p(rule.check.text), ...rule.check.examples.map(p),
+        h2(T.examples), ...rule.examples.map(({ original, corrected }) => p(`${T.wrong}: ${original} ${T.right}: ${corrected}`)),
+        h2(T.exceptions), ...rule.exceptions.map(({ text, example }) => p(`${text} ${example}`)),
+        p(`${T.source}: ${rule.source.text}`), h2(T.more), links,
+      ].join("\n")
+    : [h1(T.heading), p(T.intro), links].join("\n");
+  return `<div class="page-glow min-h-screen"><main class="page-width pb-20 pt-24 md:pt-28 lg:pt-32">\n${content}\n<p class="mt-10"><a href="/">${T.tryButton}</a></p>\n</main></div>`;
+};
+
+const rulePage = (html: string, rule?: Rule) => {
+  const { title, description } = rule ?? RULES_TEXT;
+  const page = setDescription(setAddress(html, title, SITE + rulePath(rule?.slug)), description);
+  return replace(page, EMPTY_ROOT, `<div id="root">${ruleView(rule)}</div>`);
+};
+
 /** Every address names all the others, so that a search engine shows each reader the page in their language. */
 const sitemap = () => {
   const links = [...LANGUAGE_CODES.map((code) => [code, homePath(code)]), ["x-default", homePath("en")]]
     .map(([code, path]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${path}" />`).join("\n");
   const urls = [
     ...LANGUAGE_CODES.map((code) => `  <url>\n    <loc>${SITE}${homePath(code)}</loc>\n${links}\n  </url>`),
-    ...Object.keys(SINGLE_PAGES).map((name) => `  <url>\n    <loc>${SITE}/${name}</loc>\n  </url>`),
+    ...[...Object.keys(SINGLE_PAGES).map((name) => `/${name}`), ...RULE_ADDRESSES].map((path) => `  <url>\n    <loc>${SITE}${path}</loc>\n  </url>`),
   ].join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 };
@@ -122,6 +151,8 @@ export const languagePages = (): Plugin => ({
       const page = setAddress(html, title, `${SITE}/${name}`);
       emit(`${name}.html`, description ? setDescription(page, description) : replace(page, /\s*<meta name="description" content=".*?" \/>/, ""));
     }
+    emit("pravila/index.html", rulePage(html));
+    for (const rule of RULES) emit(`pravila/${rule.slug}.html`, rulePage(html, rule));
     for (const name of ["app", "404"]) emit(`${name}.html`, setTitle(html, "GrammaBG", '<meta name="robots" content="noindex" />'));
     index.source = homePage(html, "bg");
     emit("sitemap.xml", sitemap());

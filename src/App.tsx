@@ -16,6 +16,7 @@ import { homePath, LANGUAGE_CODES, languageOfHome } from "@/i18n/languages";
 import { LanguageProvider, useLanguage } from "@/i18n/LanguageContext";
 import type { LoadedLanguage } from "@/i18n/load";
 import Privacy from "./pages/Privacy";
+import Rules from "./pages/Rules";
 import Terms from "./pages/Terms";
 import { useEffect } from "react";
 
@@ -76,6 +77,8 @@ const App = ({ first }: { first: LoadedLanguage }) => {
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/terms" element={<Terms />} />
+                  <Route path="/pravila" element={<Rules />} />
+                  <Route path="/pravila/:slug" element={<Rules />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
                 <CookieBanner />

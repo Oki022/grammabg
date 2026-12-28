@@ -50,15 +50,15 @@ const Header = () => {
         isVisible || open ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      <div className="page-width relative flex h-16 items-center justify-between">
+      <div className="page-width relative flex h-16 items-center lg:h-20 justify-between">
         <Logo />
  
-        <nav className="hidden lg:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-8 absolute left-1/2 -translate-x-1/2">
           {links.map((l) => (
             <a
               key={l.href}
               href={l.href}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-smooth"
+              className="whitespace-nowrap text-[15px] font-medium xl:text-[17px] text-muted-foreground hover:text-foreground transition-smooth"
             >
               {l.label}
             </a>
@@ -66,7 +66,7 @@ const Header = () => {
         </nav>
  
         {/* Desktop */}
-        <div className="hidden lg:flex items-center gap-2">
+        <div className="hidden lg:flex items-center xl:gap-2">
           <LanguageSwitcher />
           <ThemeToggle />
           {user ? (
@@ -75,20 +75,20 @@ const Header = () => {
                 to="/profile"
                 aria-label={t.nav.profile}
                 title={user.email ?? "Profile"}
-                className="h-9 w-9 rounded-full bg-gradient-emerald flex items-center justify-center text-primary-foreground hover:opacity-90 transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="h-11 w-11 rounded-full bg-gradient-emerald flex items-center justify-center text-primary-foreground hover:opacity-90 transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                <UserIcon className="h-4 w-4" strokeWidth={2.25} />
+                <UserIcon className="h-5 w-5" strokeWidth={2.25} />
               </Link>
-              <Button variant="ghost" size="sm" onClick={handleSignOut}>
+              <Button variant="ghost" className="h-11 px-2.5 text-[15px] xl:px-3 xl:text-base" onClick={handleSignOut}>
                 <LogOut className="h-4 w-4" /> {t.nav.signout}
               </Button>
             </>
           ) : (
             <>
-              <Button variant="ghost" size="sm" onClick={() => navigate("/login")}>
+              <Button variant="ghost" className="h-11 px-2.5 text-[15px] xl:px-4 xl:text-base" onClick={() => navigate("/login")}>
                 {t.nav.login}
               </Button>
-              <Button variant="emerald" size="sm" onClick={() => navigate("/register")}>
+              <Button variant="emerald" className="h-11 px-3 text-[15px] xl:px-5 xl:text-base" onClick={() => navigate("/register")}>
                 {t.nav.signup}
               </Button>
             </>
@@ -102,10 +102,10 @@ const Header = () => {
           <button
             aria-label={t.nav.menu}
             aria-expanded={open}
-            className="text-foreground p-2"
+            className="grid h-11 w-11 place-items-center text-foreground"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
       </div>

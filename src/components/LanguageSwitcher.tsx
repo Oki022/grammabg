@@ -13,11 +13,11 @@ const LanguageSwitcher = ({ className }: { className?: string }) => {
       <DropdownMenuTrigger
         aria-label={`${t.nav.language}: ${LANGUAGES[language].name}`}
         className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-secondary data-[state=open]:text-foreground",
+          "inline-flex h-11 items-center gap-1.5 rounded-md px-2.5 text-base font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-secondary data-[state=open]:text-foreground",
           className,
         )}
       >
-        <Globe className="h-4 w-4" aria-hidden="true" />
+        <Globe className="h-5 w-5" aria-hidden="true" />
         <span>{LANGUAGES[language].short}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[11rem]">

@@ -335,7 +335,7 @@ const Editor = () => {
   const words = countWords(input);
 
   return (
-    <section id="editor" aria-label={t.nav.editor} className="page-width scroll-mt-20 pb-20 md:pb-24">
+    <section id="editor" aria-label={t.nav.editor} className="page-width scroll-mt-20 lg:scroll-mt-24 pb-20 md:pb-24">
       <div
         className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-card-premium"
         onDragOver={(ev) => { if (ev.dataTransfer.types.includes("Files")) { ev.preventDefault(); setDragging(true); } }}
@@ -442,7 +442,7 @@ const Editor = () => {
           </div>
 
           {/* What we give back */}
-          {hasResult && <div ref={resultPane} className="flex min-w-0 animate-fade-in-up scroll-mt-20 flex-col border-t border-border bg-secondary/30 md:border-s md:border-t-0">
+          {hasResult && <div ref={resultPane} className="flex min-w-0 animate-fade-in-up scroll-mt-20 lg:scroll-mt-24 flex-col border-t border-border bg-secondary/30 md:border-s md:border-t-0">
             <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
               <h2 className="text-sm font-semibold">{e.correctedText}</h2>
               <p aria-live="polite" className="text-sm font-medium tabular-nums">

@@ -58,7 +58,7 @@ const Pricing = () => {
   };
 
   return (
-    <section id="pricing" className="page-width scroll-mt-16 py-16 md:py-24">
+    <section id="pricing" className="page-width scroll-mt-16 lg:scroll-mt-20 py-16 md:py-24">
       <div className="grid gap-8 md:grid-cols-[4fr_8fr] md:grid-rows-[auto_1fr] md:gap-x-12 md:gap-y-4">
         <div>
           <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">{p.title}</h2>

@@ -8,7 +8,6 @@ interface Props {
   /** The words that were typed correctly. They fly away. */
   gone: ReadonlySet<string>;
   activeId?: string;
-  isShown: (word: Mistake) => boolean;
   onPick: (word: Mistake) => void;
   label: string;
 }
@@ -18,7 +17,7 @@ export interface WordPileHandle {
 }
 
 /** The wrong words as things that fall, pile up and can be thrown around. Without motion they are a plain list. */
-const WordPile = forwardRef<WordPileHandle, Props>(({ words, gone, activeId, isShown, onPick, label }, ref) => {
+const WordPile = forwardRef<WordPileHandle, Props>(({ words, gone, activeId, onPick, label }, ref) => {
   const [falls, setFalls] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const box = useRef<HTMLDivElement>(null);
   const tiles = useRef(new Map<string, HTMLElement>());
@@ -56,13 +55,12 @@ const WordPile = forwardRef<WordPileHandle, Props>(({ words, gone, activeId, isS
     >
       {words.map((word) => {
         const isGone = gone.has(word.id);
-        const shown = isShown(word);
         return (
           <button
             key={word.id}
             ref={(element) => { if (element) tiles.current.set(word.id, element); else tiles.current.delete(word.id); }}
             type="button"
-            disabled={isGone || !shown}
+            disabled={isGone}
             aria-pressed={word.id === activeId}
             onClick={() => { if (!pile.current?.wasThrown()) onPick(word); }}
             className={cn(
@@ -79,7 +77,6 @@ const WordPile = forwardRef<WordPileHandle, Props>(({ words, gone, activeId, isS
                   : word.id === activeId
                     ? "border-destructive bg-[hsl(0_80%_95%)] text-[hsl(0_70%_38%)] dark:bg-[hsl(0_45%_20%)] dark:text-[#ffb3ac]"
                     : "border-border bg-card text-foreground hover:border-destructive/60",
-                !shown && "opacity-25",
               )}
             >
               {isGone ? word.corrected : word.original}

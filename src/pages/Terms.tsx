@@ -100,7 +100,7 @@ const content: Record<"bg" | "en", {
       {
         h: "10. Прекратяване",
         p: [
-          "Можете да прекратите използването на услугата и да поискате изтриване на акаунта си по всяко време през формата за контакт.",
+          "Можете да прекратите използването на услугата и да изтриете акаунта си по всяко време от страницата „Профил“. Активният абонамент се прекратява заедно с акаунта.",
           "Можем да прекратим или спрем достъпа ви при съществено нарушение на тези условия, като ви уведомим, освен ако незабавното спиране не е необходимо.",
         ],
       },
@@ -212,7 +212,7 @@ const content: Record<"bg" | "en", {
       {
         h: "10. Termination",
         p: [
-          "You may stop using the service and request deletion of your account at any time through the contact form.",
+          "You may stop using the service and delete your account at any time from the “Profile” page. An active subscription ends together with the account.",
           "We may terminate or suspend your access for a material breach of these terms, giving you notice unless immediate suspension is necessary.",
         ],
       },

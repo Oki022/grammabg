@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { HistoryItem } from "@/lib/history";
 import { COMMON_MISTAKES, findMistakes, isRight, readLearned, saveLearned, type Mistake } from "@/lib/mistakes";
-import type { ChangeKind } from "@/lib/textDiff";
 import { cn } from "@/lib/utils";
 import WordPile, { type WordPileHandle } from "./WordPile";
 
@@ -29,21 +28,13 @@ const Mistakes = ({ items }: { items: HistoryItem[] }) => {
   // Words that are learned during a round stay in it, so that they can be seen leaving.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const words = useMemo(() => all.filter(({ id }) => !learned.has(id)).slice(0, MAX_WORDS), [all, round]);
-  const [kind, setKind] = useState<ChangeKind | null>(null);
   const [activeId, setActiveId] = useState<string>();
   const pile = useRef<WordPileHandle>(null);
 
   const left = words.filter(({ id }) => !learned.has(id));
-  const shown = left.filter((word) => !kind || word.kind === kind);
   // While the right word is on its way out, it is still the one in the sentence.
-  const active = words.find(({ id }) => id === activeId) ?? shown[0];
+  const active = words.find(({ id }) => id === activeId) ?? left[0];
   const leftInAll = all.filter(({ id }) => !learned.has(id)).length;
-
-  const kinds = useMemo(() => {
-    const counts = new Map<ChangeKind, number>();
-    for (const word of left) counts.set(word.kind, (counts.get(word.kind) ?? 0) + 1);
-    return [...counts].sort((a, b) => b[1] - a[1]);
-  }, [left]);
 
   const learn = (word: Mistake) => {
     // It stays in the sentence until the next word comes.
@@ -55,12 +46,9 @@ const Mistakes = ({ items }: { items: HistoryItem[] }) => {
 
   const goOn = (from: Mistake) => {
     const rest = left.filter(({ id }) => id !== from.id);
-    if (rest.length === 0) { setActiveId(undefined); setKind(null); setRound((n) => n + 1); return; }
-    const sameKind = rest.filter((word) => !kind || word.kind === kind);
-    if (sameKind.length === 0) setKind(null);
-    const queue = sameKind.length ? sameKind : rest;
+    if (rest.length === 0) { setActiveId(undefined); setRound((n) => n + 1); return; }
     const at = words.findIndex(({ id }) => id === from.id);
-    setActiveId((queue.find((word) => words.indexOf(word) > at) ?? queue[0]).id);
+    setActiveId((rest.find((word) => words.indexOf(word) > at) ?? rest[0]).id);
   };
 
   const startAgain = () => {
@@ -83,19 +71,6 @@ const Mistakes = ({ items }: { items: HistoryItem[] }) => {
         <div className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {active ? (
             <>
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                {kinds.length > 1 && (
-                  <>
-                    <Chip isOn={!kind} onClick={() => { setKind(null); setActiveId(undefined); }}>{m.all}</Chip>
-                    {kinds.slice(0, 4).map(([name, n]) => (
-                      <Chip key={name} isOn={kind === name} onClick={() => { setKind(name); setActiveId(left.find((word) => word.kind === name)?.id); }}>
-                        {t.editor.kinds[name].label} <span className="tabular-nums opacity-70">{n}</span>
-                      </Chip>
-                    ))}
-                  </>
-                )}
-                <span className="ms-auto whitespace-nowrap text-muted-foreground" aria-live="polite">{count(m.left, leftInAll)}</span>
-              </div>
               <div className="flex-1">
                 <WordPile
                   key={`${round}-${isSample}`}
@@ -103,11 +78,11 @@ const Mistakes = ({ items }: { items: HistoryItem[] }) => {
                   words={words}
                   gone={learned}
                   activeId={active.id}
-                  isShown={(word) => !kind || word.kind === kind}
                   onPick={(word) => setActiveId(word.id)}
                   label={m.title}
                 />
               </div>
+              <p className="text-end text-sm text-muted-foreground" aria-live="polite">{count(m.left, leftInAll)}</p>
             </>
           ) : (
             <div className="grid min-h-[270px] flex-1 place-content-center justify-items-center rounded-xl border border-dashed border-border bg-background p-6 text-center">
@@ -124,18 +99,6 @@ const Mistakes = ({ items }: { items: HistoryItem[] }) => {
     </section>
   );
 };
-
-const Chip = ({ isOn, ...props }: { isOn: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <button
-    type="button"
-    aria-pressed={isOn}
-    className={cn(
-      "rounded-full border px-3 py-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      isOn ? "border-primary bg-accent text-accent-foreground" : "border-border text-muted-foreground hover:text-foreground",
-    )}
-    {...props}
-  />
-);
 
 interface TaskProps {
   word: Mistake;

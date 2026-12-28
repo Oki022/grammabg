@@ -6,7 +6,7 @@ const FAQ = () => {
   const { t } = useLanguage();
 
   return (
-    <section id="faq" className="scroll-mt-16 border-t border-border">
+    <section id="faq" className="scroll-mt-16 lg:scroll-mt-20 border-t border-border">
       <div className="page-width grid gap-8 py-16 md:grid-cols-[4fr_8fr] md:gap-12 md:py-24">
         <div className="self-start md:sticky md:top-24">
           <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">

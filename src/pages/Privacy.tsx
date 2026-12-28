@@ -69,7 +69,7 @@ const content: Record<"bg" | "en", {
       {
         h: "5. Срок на съхранение",
         p: [
-          "Данните на акаунта се съхраняват, докато акаунтът ви е активен.",
+          "Данните на акаунта се съхраняват, докато акаунтът ви е активен. Можете да го изтриете от страницата „Профил“, заедно с историята и данните за употреба.",
           "Данните за употреба без акаунт, включително IP адресът, се изтриват, след като денят изтече. Данните за употреба на акаунтите се пазят, докато акаунтът е активен.",
           "Историята на поправките в акаунта ви се съхранява, докато не я изтриете или не закриете акаунта си.",
           "Съобщенията от формата за контакт се съхраняват до 12 месеца.",
@@ -177,7 +177,7 @@ const content: Record<"bg" | "en", {
       {
         h: "5. Retention period",
         p: [
-          "Account data is kept for as long as your account is active.",
+          "Account data is kept for as long as your account is active. You can delete the account on the “Profile” page, together with its history and usage data.",
           "Usage data of visitors without an account, including the IP address, is deleted after the day has passed. Usage data of accounts is kept while the account is active.",
           "The history in your account is kept until you delete it or close your account.",
           "Contact form messages are kept for up to 12 months.",

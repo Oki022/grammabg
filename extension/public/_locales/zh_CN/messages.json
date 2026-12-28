@@ -1,0 +1,6 @@
+{
+  "name": { "message": "GrammaBG：保加利亚语文本校对" },
+  "description": { "message": "在您写作的地方校对保加利亚语的拼写、语法和逗号。选中文字，然后点击鼠标右键。" },
+  "command": { "message": "校对选中的文字" },
+  "menu": { "message": "用 GrammaBG 校对" }
+}

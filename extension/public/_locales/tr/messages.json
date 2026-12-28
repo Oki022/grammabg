@@ -1,0 +1,6 @@
+{
+  "name": { "message": "GrammaBG: Bulgarca metin düzeltme" },
+  "description": { "message": "Yazdığınız yerde Bulgarca yazım, dil bilgisi ve virgül hatalarını düzeltir. Metni seçin ve sağ tuşa basın." },
+  "command": { "message": "Seçili metni düzelt" },
+  "menu": { "message": "GrammaBG ile düzelt" }
+}

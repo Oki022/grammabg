@@ -1,0 +1,6 @@
+{
+  "name": { "message": "GrammaBG: Bulgarian text correction" },
+  "description": { "message": "Corrects Bulgarian spelling, grammar and commas where you write. Select text and press the right mouse button." },
+  "command": { "message": "Correct the selected text" },
+  "menu": { "message": "Correct with GrammaBG" }
+}

@@ -22,6 +22,7 @@ export default {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
+          strong: "hsl(var(--primary-strong))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -64,7 +65,9 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        display: ["'Space Grotesk'", "system-ui", "sans-serif"],
+        // Space Grotesk has no Cyrillic letters, so it is used only for the Latin logo.
+        brand: ["'Space Grotesk'", "Inter", "sans-serif"],
+        display: ["Inter", "system-ui", "sans-serif"],
         sans: ["Inter", "system-ui", "sans-serif"],
       },
       keyframes: {
@@ -90,8 +93,8 @@ export default {
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
+        "accordion-down": "accordion-down 0.32s cubic-bezier(0.22, 1, 0.36, 1)",
+        "accordion-up": "accordion-up 0.24s cubic-bezier(0.22, 1, 0.36, 1)",
         "fade-in-up": "fade-in-up 0.6s ease-out forwards",
         "float-in": "float-in 0.3s ease-out forwards",
         "pulse-glow": "pulse-glow 2s ease-in-out infinite",

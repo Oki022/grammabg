@@ -1,119 +1,122 @@
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Badge } from "@/components/ui/badge";
-import { History, Clock, Lock, Sparkles } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth"; 
+import { useEffect, useMemo, useState } from "react";
+import { FileText } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
+import { useAuth } from "@/hooks/useAuth";
+import { LANGUAGES } from "@/i18n/languages";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { clearHistory, isHistoryOn, loadHistory, setHistoryOn, type HistoryItem } from "@/lib/history";
+import { diffTexts, type ChangeKind } from "@/lib/textDiff";
 
-interface HistoryDrawerProps {
+interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  history?: any[];
-  onSelect?: (item: any) => void;
+  onSelect: (item: HistoryItem) => void;
 }
 
-const toneStyles: Record<string, string> = {
-  Standard: "bg-secondary text-secondary-foreground border-border",
-  Formal: "bg-primary/15 text-primary border-primary/30",
-  Friendly: "bg-accent text-accent-foreground border-accent",
-  Academic: "bg-muted text-muted-foreground border-border",
+/** Below this the list of frequent mistakes would say more about chance than about the writer. */
+const ENOUGH_MISTAKES = 5;
+
+const countMistakes = (items: HistoryItem[]) => {
+  const counts = new Map<ChangeKind, number>();
+  for (const { original, corrected } of items) {
+    const { changes, rewritten } = diffTexts(original, corrected);
+    if (!rewritten) for (const { kind } of changes) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]);
 };
 
-const HistoryDrawer = ({ open, onOpenChange, history = [], onSelect }: HistoryDrawerProps) => {
-  const { isPro, loading } = useAuth();
+const HistoryDrawer = ({ open, onOpenChange, onSelect }: Props) => {
+  const { user } = useAuth();
+  const { t, language } = useLanguage();
+  const h = t.history;
+  const [items, setItems] = useState<HistoryItem[]>([]);
+  const [isOn, setIsOn] = useState(isHistoryOn);
+  const [confirming, setConfirming] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setConfirming(false);
+    let stale = false;
+    loadHistory(user?.id).then((loaded) => { if (!stale) setItems(loaded); });
+    return () => { stale = true; };
+  }, [open, user?.id]);
+
+  const mistakes = useMemo(() => (open ? countMistakes(items) : []), [open, items]);
+  const total = mistakes.reduce((sum, [, count]) => sum + count, 0);
+
+  const clear = async () => {
+    if (!confirming) { setConfirming(true); return; }
+    try {
+      await clearHistory(user?.id);
+      setItems([]);
+    } catch {
+      toast.error(t.errors.generic);
+    }
+    setConfirming(false);
+  };
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="left"
-        className="w-full sm:max-w-md bg-background/95 backdrop-blur border-r border-border p-0 flex flex-col"
-      >
-        <SheetHeader className="px-6 py-5 border-b border-border bg-gradient-card">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-emerald shadow-emerald">
-              <History className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <div className="text-left">
-              <SheetTitle className="text-xl font-display font-bold tracking-tight">
-                Your History
-              </SheetTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Recently corrected texts
-              </p>
-            </div>
-          </div>
+      <SheetContent side="right" className="flex w-full flex-col gap-0 border-border bg-background p-0 sm:max-w-md">
+        <SheetHeader className="space-y-1 border-b border-border px-5 py-5 text-start">
+          <SheetTitle className="text-xl font-bold tracking-tight">{h.title}</SheetTitle>
+          <SheetDescription>{user ? h.inAccount : h.onDevice}</SheetDescription>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
-          {loading ? (
-            <p className="text-center text-sm text-muted-foreground pt-10 animate-pulse">
-              Veriler kontrol ediliyor...
-            </p>
-          ) : !isPro ? (
-            <div className="flex flex-col items-center justify-center py-20 px-6 text-center space-y-4">
-              <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center">
-                <Lock className="h-8 w-8 text-muted-foreground" />
-              </div>
-              <div className="space-y-2">
-                <h3 className="font-display text-lg font-bold">History is a Pro Feature</h3>
-                <p className="text-sm text-muted-foreground">
-                  Upgrade to Pro to save and access your previous grammar corrections anytime.
-                </p>
-              </div>
-              <Link to="/pricing" onClick={() => onOpenChange(false)}>
-                <Button className="bg-gradient-emerald text-white border-none shadow-emerald hover:opacity-90">
-                  <Sparkles className="mr-2 h-4 w-4" /> Upgrade Now
-                </Button>
-              </Link>
-            </div>
-          ) : history.length === 0 ? (
-            <p className="text-center text-sm text-muted-foreground pt-10">
-              No corrections yet. Start typing to see your history!
-            </p>
-          ) : (
-            history.map((item, idx) => {
-              const dateObj = new Date(item.created_at);
-              const formattedDate = isNaN(dateObj.getTime()) 
-                ? "Just now" 
-                : dateObj.toLocaleDateString('en-GB', { hour: '2-digit', minute: '2-digit' });
-
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    onSelect?.(item);
-                    onOpenChange(false);
-                  }}
-                  className="group w-full text-left rounded-xl border border-border bg-card/60 hover:bg-secondary/60 hover:border-primary/40 p-4 transition-smooth hover:-translate-y-0.5 hover:shadow-card-premium"
-                >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground font-medium">
-                      <Clock className="h-3 w-3" />
-                      {formattedDate}
+        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+          {total >= ENOUGH_MISTAKES && (
+            <section aria-label={h.frequent}>
+              <h3 className="text-sm font-semibold">{h.frequent}</h3>
+              <ul className="mt-3 space-y-3">
+                {mistakes.slice(0, 3).map(([kind, count]) => (
+                  <li key={kind} className="text-sm">
+                    <p className="flex justify-between gap-3 font-medium"><span>{t.editor.kinds[kind].label}</span><span className="tabular-nums">{count}</span></p>
+                    <div className="mt-1 h-1.5 rounded-full bg-foreground/10">
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${(count / mistakes[0][1]) * 100}%` }} />
                     </div>
-                    <Badge
-                      variant="outline"
-                      className={`text-[10px] font-semibold uppercase tracking-wide ${toneStyles[item.tone || "Standard"]}`}
-                    >
-                      {item.tone || "Standard"}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-foreground/85 line-clamp-2 leading-relaxed group-hover:text-foreground transition-colors">
-                    {item.original_text}
-                  </p>
-                </button>
-              );
-            })
+                    <p className="mt-1 text-muted-foreground">{t.editor.kinds[kind].rule}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {items.length === 0 ? (
+            <p className="pt-6 text-center text-sm text-muted-foreground">{h.empty}</p>
+          ) : (
+            <ul className="space-y-2">
+              {items.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => { onSelect(item); onOpenChange(false); }}
+                    className="w-full rounded-xl border border-border bg-card p-4 text-start text-sm transition-colors hover:border-primary/50 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                      {new Date(item.createdAt).toLocaleString(LANGUAGES[language].locale, { dateStyle: "medium", timeStyle: "short" })}
+                      {item.title && <span className="flex min-w-0 items-center gap-1 font-medium text-foreground"><FileText className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{item.title}</span></span>}
+                    </span>
+                    <span lang="bg" dir="ltr" className="mt-1.5 line-clamp-2 leading-relaxed">{item.corrected}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-        
-        {isPro && !loading && (
-          <div className="p-4 border-t border-border/50 bg-secondary/20">
-             <p className="text-[11px] text-center text-muted-foreground/70 italic">
-                Showing your latest premium history
-             </p>
-          </div>
-        )}
+
+        <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-4">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+            <Switch checked={isOn} onCheckedChange={(on) => { setIsOn(on); setHistoryOn(on); }} /> {h.keep}
+          </label>
+          {items.length > 0 && (
+            <Button variant="ghost" size="sm" className={confirming ? "text-destructive hover:text-destructive" : undefined} onClick={clear}>
+              {confirming ? h.confirmClear : h.clear}
+            </Button>
+          )}
+        </div>
       </SheetContent>
     </Sheet>
   );

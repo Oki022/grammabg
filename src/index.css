@@ -17,7 +17,8 @@
     --popover-foreground: 160 30% 10%;
 
     /* Emerald primary (kept across themes) */
-    --primary: 152 76% 38%;
+    --primary: 152 74% 28%;
+    --primary-strong: 152 78% 22%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 152 90% 52%;
 
@@ -35,19 +36,19 @@
 
     --border: 160 15% 88%;
     --input: 160 15% 90%;
-    --ring: 152 76% 38%;
+    --ring: 152 74% 28%;
 
     --radius: 0.75rem;
 
     /* Gradients */
     --gradient-hero: radial-gradient(ellipse at top, hsl(152 70% 80% / 0.55), transparent 60%),
                      radial-gradient(ellipse at bottom right, hsl(152 80% 70% / 0.25), transparent 55%);
-    --gradient-emerald: linear-gradient(135deg, hsl(152 76% 40%), hsl(152 90% 55%));
+    --gradient-emerald: hsl(var(--primary));
     --gradient-card: linear-gradient(180deg, hsl(0 0% 100% / 0.95), hsl(150 25% 98% / 0.9));
 
     /* Shadows */
-    --shadow-emerald: 0 10px 40px -10px hsl(152 90% 40% / 0.35);
-    --shadow-card: 0 8px 30px -12px hsl(160 30% 20% / 0.18);
+    --shadow-emerald: none;
+    --shadow-card: 0 1px 2px hsl(160 30% 20% / 0.05), 0 16px 48px -24px hsl(160 40% 20% / 0.28);
     --shadow-glow: 0 0 60px hsl(152 90% 50% / 0.2);
 
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -73,7 +74,8 @@
     --popover: 160 25% 8%;
     --popover-foreground: 150 15% 96%;
 
-    --primary: 152 76% 44%;
+    --primary: 152 56% 48%;
+    --primary-strong: 152 60% 56%;
     --primary-foreground: 160 30% 6%;
     --primary-glow: 152 90% 58%;
 
@@ -95,11 +97,11 @@
 
     --gradient-hero: radial-gradient(ellipse at top, hsl(152 70% 18% / 0.55), transparent 60%),
                      radial-gradient(ellipse at bottom right, hsl(152 80% 30% / 0.25), transparent 55%);
-    --gradient-emerald: linear-gradient(135deg, hsl(152 76% 44%), hsl(152 90% 58%));
+    --gradient-emerald: hsl(var(--primary));
     --gradient-card: linear-gradient(180deg, hsl(160 22% 11% / 0.9), hsl(160 25% 7% / 0.9));
 
-    --shadow-emerald: 0 10px 40px -10px hsl(152 90% 45% / 0.45);
-    --shadow-card: 0 8px 30px -12px hsl(160 80% 4% / 0.7);
+    --shadow-emerald: none;
+    --shadow-card: 0 16px 48px -24px hsl(160 80% 2% / 0.9);
     --shadow-glow: 0 0 60px hsl(152 90% 50% / 0.25);
 
     --sidebar-background: 160 25% 6%;
@@ -122,11 +124,21 @@
     scroll-behavior: smooth;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "ss01", "cv11";
-    background-image: var(--gradient-hero);
-    background-attachment: fixed;
     transition: background-color 0.35s ease, color 0.35s ease;
   }
 }
@@ -148,11 +160,143 @@
     box-shadow: var(--shadow-glow);
   }
   .text-gradient-emerald {
-    background: var(--gradient-emerald);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: hsl(var(--primary));
   }
+  /* Every section starts and ends on the same two lines */
+  .page-width {
+    @apply mx-auto w-full max-w-[1216px] px-4 sm:px-8;
+  }
+
+  /* The soft green light at the top of the page */
+  .page-glow {
+    background: radial-gradient(ellipse 90% 640px at 50% -60px, hsl(152 62% 76% / 0.5), transparent) no-repeat;
+  }
+  .dark .page-glow {
+    background: radial-gradient(ellipse 90% 640px at 50% -60px, hsl(152 60% 24% / 0.55), transparent) no-repeat;
+  }
+
+  /* A corrected word: always the same green, everywhere on the site */
+  .change-mark {
+    cursor: pointer;
+    border-radius: 0.25rem;
+    padding: 0.1em 0.12em;
+    margin: 0 -0.12em;
+    font-weight: 500;
+    color: hsl(var(--accent-foreground));
+    background: hsl(152 62% 86%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    animation: mark-in 0.45s ease-out backwards;
+    transition: background-color 0.15s, box-shadow 0.15s;
+  }
+  .dark .change-mark {
+    background: hsl(152 55% 22%);
+  }
+  .change-mark:hover,
+  .change-mark-open,
+  .change-mark:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px hsl(var(--primary));
+  }
+  .change-mark-off,
+  .dark .change-mark-off {
+    background: hsl(var(--foreground) / 0.08);
+    color: inherit;
+  }
+
+  /* The same word in the user's own text */
+  .source-mark {
+    border-radius: 0.2rem;
+    text-decoration: underline 2px hsl(var(--destructive) / 0.75);
+    text-underline-offset: 5px;
+    transition: background-color 0.15s;
+  }
+  .source-mark-active {
+    background: hsl(var(--destructive) / 0.16);
+  }
+
+  @keyframes mark-in {
+    from {
+      background-color: transparent;
+      color: inherit;
+    }
+  }
+
+  /* The notes on the small sample page come one after the other */
+  .note-in {
+    animation: note-in 0.5s cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
+  }
+  @keyframes note-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.9);
+    }
+  }
+
+  /* Marks and notes on the pages of a PDF */
+  .pdf-mark {
+    animation: mark-appear 0.35s ease-out backwards;
+  }
+  .finding-flash {
+    animation: finding-flash 0.5s ease-in-out 3;
+  }
+  @keyframes mark-appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes finding-flash {
+    50% {
+      box-shadow: 0 0 0 5px rgb(217 154 28 / 0.55);
+    }
+  }
+
+  /* The whole picture is the slider; the visible handle is drawn above it */
+  .compare-range {
+    appearance: none;
+    background: transparent;
+    touch-action: pan-y;
+  }
+  .compare-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 44px;
+    height: 600px;
+    background: transparent;
+  }
+  .compare-range::-moz-range-thumb {
+    width: 44px;
+    height: 600px;
+    border: 0;
+    background: transparent;
+  }
+  .compare-range:focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: -3px;
+    border-radius: 0.5rem;
+  }
+
+  /* Work of unknown length: a piece of the bar runs from start to end. */
+  .fixing-run { animation: fixing-run 1.6s ease-in-out infinite; }
+  @keyframes fixing-run { from { inset-inline-start: -33%; } to { inset-inline-start: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .fixing-run { animation: none; width: 100%; opacity: 0.5; } }
+
+  /* What comes into view while scrolling rises into its place. It follows the scrolling itself, without a script. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .rise {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0px entry 160px;
+      }
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+  }
+
   .transition-smooth {
     transition: var(--transition-smooth);
   }
@@ -178,3 +322,6 @@
   .prose-editor em { font-style: italic; }
   .prose-editor a { color: hsl(var(--primary)); text-decoration: underline; }
 }
+
+/* Arabic letters are joined, so nothing may pull them apart or together. */
+html[dir="rtl"] * { letter-spacing: 0; }

@@ -1,9 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 type Section = { h: string; p: string[] };
@@ -18,7 +16,7 @@ const content: Record<"bg" | "en", {
   bg: {
     title: "Политика за",
     titleAccent: "поверителност",
-    updated: "Последна актуализация: 17 октомври 2026 г.",
+    updated: "Последна актуализация: 26 декември 2026 г.",
     intro:
       "GrammaBG („ние“, „нас“) предоставя онлайн услуга за езикова корекция на български текстове и документи на адрес grammabg.com. Тази политика обяснява какви лични данни събираме, защо ги събираме, с кого ги споделяме и какви права имате върху тях.",
     sections: [
@@ -27,8 +25,8 @@ const content: Record<"bg" | "en", {
         p: [
           "Данни за акаунт: имейл адрес, име за показване и криптирана парола. Ако влезете чрез Google, получаваме от Google вашия имейл адрес, име и профилна снимка — нямаме достъп до паролата на Google акаунта ви.",
           "Данни за абонамент: при закупуване на Pro план нашият платежен доставчик Stripe обработва данните на картата ви. Ние не получаваме и не съхраняваме номера на карти. Запазваме само идентификатор на клиент, идентификатор на абонамент, статус и дата на подновяване.",
-          "Данни за употреба: брой извършени текстови корекции, обработени Word файлове и PDF експорти, за да прилагаме лимитите на съответния план.",
-          "Текст и документи: текстът, който поставяте, и файловете, които качвате, за да бъдат коригирани.",
+          "Данни за употреба: брой проверки на ден и брой обработени знаци, за да прилагаме лимитите на съответния план.",
+          "Текст: текстът, който поставяте, и текстът на документите, които отваряте. Самите файлове, със снимките и подписите в тях, остават в браузъра ви.",
           "Технически данни: IP адрес, тип браузър, език и операционна система, събирани автоматично при посещение на сайта.",
           "Идентификатор на устройство: за потребители без акаунт генерираме анонимен технически идентификатор от характеристиките на браузъра (тип браузър, езикови настройки, резолюция, часова зона). Той служи единствено за прилагане на дневния безплатен лимит и не позволява да бъдете идентифицирани като личност.",
           "Съобщения: когато ни пишете през формата за контакт, запазваме вашето име, имейл адрес и съдържанието на съобщението.",
@@ -48,10 +46,12 @@ const content: Record<"bg" | "en", {
       {
         h: "3. Обработка на текста и документите ви",
         p: [
-          "Когато поискате корекция, съдържанието на текста или документа се изпраща криптирано към нашия сървър и оттам към доставчик на езикови модели, който извършва самата корекция.",
+          "Когато поискате корекция, текстът се изпраща криптирано към нашия сървър и оттам към доставчик на езикови модели, който извършва самата корекция. Проверките на IBAN, дати и суми се правят в браузъра ви.",
           "Обработката се извършва в реално време. След връщане на резултата текстът не се съхранява на нашите сървъри.",
-          "Единственото изключение е историята на корекциите за Pro потребители: ако използвате Pro план, оригиналният и коригираният текст се запазват във вашия профил, за да имате достъп до тях по-късно. Можете да поискате изтриването им по всяко време.",
-          "Word и PDF файловете се обработват временно в паметта и не се архивират.",
+          "Историята на поправките съдържа оригиналния и поправения текст. Без акаунт тя се пази само в браузъра ви. С акаунт се пази в профила ви. Можете да я изключите или изтриете по всяко време от бутона „История“.",
+          "Word и PDF файловете се отварят в браузъра ви и не се качват на нашите сървъри. Снимките и сканираните страници също се четат в браузъра ви.",
+          "Разширението за Chrome изпраща само текста, който сте избрали, или текста в полето, в което пишете, и само когато го поискате. Не чете страниците, които посещавате. Пази в браузъра ви случаен номер, с който броим безплатните проверки, и входа в акаунта ви.",
+          "Добавката за Word изпраща текста на документа или на избраната част, когато натиснете бутона за проверка.",
         ],
       },
       {
@@ -70,8 +70,8 @@ const content: Record<"bg" | "en", {
         h: "5. Срок на съхранение",
         p: [
           "Данните на акаунта се съхраняват, докато акаунтът ви е активен.",
-          "Данните за употреба се нулират ежедневно за безплатния план и ежемесечно за Pro плана.",
-          "Историята на корекциите на Pro потребители се съхранява до изтриване на акаунта или до изрично искане за заличаване.",
+          "Данните за употреба без акаунт, включително IP адресът, се изтриват, след като денят изтече. Данните за употреба на акаунтите се пазят, докато акаунтът е активен.",
+          "Историята на поправките в акаунта ви се съхранява, докато не я изтриете или не закриете акаунта си.",
           "Съобщенията от формата за контакт се съхраняват до 12 месеца.",
           "Данните за фактуриране се съхраняват от Stripe съгласно приложимото счетоводно законодателство.",
         ],
@@ -124,7 +124,7 @@ const content: Record<"bg" | "en", {
   en: {
     title: "Privacy",
     titleAccent: "Policy",
-    updated: "Last updated: 17 October 2026",
+    updated: "Last updated: 26 December 2026",
     intro:
       "GrammaBG (\"we\", \"us\") provides an online language correction service for Bulgarian text and documents at grammabg.com. This policy explains what personal data we collect, why we collect it, who we share it with, and what rights you have over it.",
     sections: [
@@ -133,8 +133,8 @@ const content: Record<"bg" | "en", {
         p: [
           "Account data: email address, display name and an encrypted password. If you sign in with Google, we receive your email address, name and profile picture from Google — we never have access to your Google password.",
           "Subscription data: when you purchase a Pro plan, our payment provider Stripe processes your card details. We never receive or store card numbers. We keep only a customer identifier, a subscription identifier, its status and the renewal date.",
-          "Usage data: the number of text corrections, Word files processed and PDF exports, so that we can apply the limits of your plan.",
-          "Text and documents: the text you paste and the files you upload for correction.",
+          "Usage data: the number of checks per day and the number of characters processed, so that we can apply the limits of your plan.",
+          "Text: the text you paste and the text of the documents you open. The files themselves, with their pictures and signatures, stay in your browser.",
           "Technical data: IP address, browser type, language and operating system, collected automatically when you visit the site.",
           "Device identifier: for users without an account we generate an anonymous technical identifier from browser characteristics (browser type, language settings, screen resolution, time zone). It is used solely to enforce the daily free limit and does not allow you to be identified as an individual.",
           "Messages: when you write to us through the contact form, we store your name, email address and the content of your message.",
@@ -154,10 +154,12 @@ const content: Record<"bg" | "en", {
       {
         h: "3. Processing of your text and documents",
         p: [
-          "When you request a correction, the content of your text or document is sent over an encrypted connection to our server and from there to a language model provider that performs the correction itself.",
+          "When you request a correction, the text is sent encrypted to our server and from there to a language model provider that performs the correction. IBANs, dates and amounts are checked in your browser.",
           "Processing happens in real time. Once the result is returned, the text is not retained on our servers.",
-          "The only exception is correction history for Pro users: if you are on a Pro plan, the original and corrected text are saved to your profile so you can access them later. You may request their deletion at any time.",
-          "Word and PDF files are processed temporarily in memory and are not archived.",
+          "The history of corrections holds the original and the corrected text. Without an account it is kept only in your browser. With an account it is kept in your profile. You can turn it off or delete it at any time from the “History” button.",
+          "Word and PDF files are opened in your browser and are not uploaded to our servers. Photos and scanned pages are read in your browser too.",
+          "The Chrome extension sends only the text you selected, or the text of the field you are writing in, and only when you ask for it. It does not read the pages you visit. It keeps in your browser a random number, with which we count the free checks, and the sign-in to your account.",
+          "The Word add-in sends the text of the document, or of the selected part, when you press the check button.",
         ],
       },
       {
@@ -176,8 +178,8 @@ const content: Record<"bg" | "en", {
         h: "5. Retention period",
         p: [
           "Account data is kept for as long as your account is active.",
-          "Usage data resets daily on the free plan and monthly on the Pro plan.",
-          "Correction history for Pro users is kept until your account is deleted or until you explicitly request erasure.",
+          "Usage data of visitors without an account, including the IP address, is deleted after the day has passed. Usage data of accounts is kept while the account is active.",
+          "The history in your account is kept until you delete it or close your account.",
           "Contact form messages are kept for up to 12 months.",
           "Billing records are retained by Stripe in accordance with applicable accounting law.",
         ],
@@ -231,7 +233,9 @@ const content: Record<"bg" | "en", {
 
 const Privacy = () => {
   const { language, t } = useLanguage();
-  const c = content[language] ?? content.bg;
+  // The legal texts exist in Bulgarian and English. Every other language gets the English one and a line that says so.
+  const shown = language === "bg" ? "bg" : "en";
+  const c = content[shown];
 
   useEffect(() => {
     document.title =
@@ -244,24 +248,15 @@ const Privacy = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-1">
-        <section className="container py-16 md:py-24">
-          <div className="mb-6 flex justify-end">
-            <Link to="/">
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="h-4 w-4 mr-2" /> {t.common.back}
-              </Button>
-            </Link>
-          </div>
-
+        <section className="page-width py-24 md:py-28">
           <div className="max-w-3xl mx-auto">
+            {t.legalNote && <p className="mb-8 text-center text-sm text-muted-foreground">{t.legalNote}</p>}
+            <div lang={shown} dir="ltr">
             <div className="text-center mb-10">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-emerald shadow-emerald mb-5">
-                <ShieldCheck className="h-6 w-6 text-primary-foreground" />
-              </div>
               <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight mb-3">
                 {c.title} <span className="text-gradient-emerald">{c.titleAccent}</span>
               </h1>
-              <p className="text-xs uppercase tracking-widest text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {c.updated}
               </p>
             </div>
@@ -292,9 +287,11 @@ const Privacy = () => {
               </div>
             </div>
 
+            </div>
+
             <p className="mt-8 text-center text-xs text-muted-foreground">
               <Link to="/terms" className="text-primary hover:underline">
-                {language === "bg" ? "Условия за ползване" : "Terms of Service"}
+                {t.footer.legal.terms.label}
               </Link>
               {"  ·  "}
               <Link to="/contact" className="text-primary hover:underline">

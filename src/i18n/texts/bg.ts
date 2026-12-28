@@ -106,6 +106,7 @@ export const bg = {
   },
   footer: {
     rights: "© 2026 GrammaBG. Всички права запазени.",
+    rules: "Правила за писане",
     contact: "Контакти",
     lastUpdated: "Последна актуализация: Януари 2026",
     legal: {

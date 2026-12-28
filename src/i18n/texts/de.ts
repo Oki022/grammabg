@@ -113,6 +113,7 @@ export const de: Texts = {
   },
   footer: {
     rights: "© 2026 GrammaBG. Alle Rechte vorbehalten.",
+    rules: "Bulgarische Regeln",
     contact: "Kontakt",
     lastUpdated: "Zuletzt aktualisiert: Januar 2026",
     legal: {

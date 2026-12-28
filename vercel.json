@@ -10,6 +10,14 @@
       "destination": "/:page.html"
     },
     {
+      "source": "/pravila",
+      "destination": "/pravila/index.html"
+    },
+    {
+      "source": "/pravila/:rule(ne-znam|palen-chlen|po-dobre)",
+      "destination": "/pravila/:rule.html"
+    },
+    {
       "source": "/:page(auth|login|register|profile|contact)",
       "destination": "/app.html"
     }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useInstallPrompt } from "@/hooks/useInstallPrompt";
+import { rulePath } from "@/content/rules";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { askConsentAgain } from "@/lib/consent";
 import Logo from "./Logo";
@@ -24,6 +25,7 @@ const Footer = () => {
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
           {install && <button type="button" onClick={install} className="font-medium text-primary hover:underline">{t.install}</button>}
+          <Link to={rulePath()} className={LINK}>{t.footer.rules}</Link>
           <Link to="/contact" className={LINK}>{t.footer.contact}</Link>
           <Link to="/terms" className={LINK}>{terms.label}</Link>
           <Link to="/privacy" className={LINK}>{privacy.label}</Link>

@@ -113,6 +113,7 @@ export const en: Texts = {
   },
   footer: {
     rights: "© 2026 GrammaBG. All rights reserved.",
+    rules: "Bulgarian spelling rules",
     contact: "Contact",
     lastUpdated: "Last updated: January 2026",
     legal: {

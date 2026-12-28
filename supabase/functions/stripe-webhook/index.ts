@@ -202,9 +202,13 @@ serve(async (req: Request) => {
 
     if (event.type === 'customer.subscription.deleted') {
       const subscription = event.data.object;
-      const { data: profile } = await supabaseAdmin
+      const { data: profile, error: lookupError } = await supabaseAdmin
         .from('profiles').select('id')
-        .eq('stripe_customer_id', subscription.customer).single();
+        .eq('stripe_customer_id', subscription.customer).maybeSingle();
+      // With an error answer Stripe sends the event again. Otherwise the account would stay Pro for free.
+      if (lookupError) throw new Error(`Profile lookup failed: ${lookupError.message}`);
+      // Nobody is left to change after an account was deleted.
+      if (!profile) console.error(`No profile for the customer of subscription ${subscription.id}`);
 
       if (profile?.id) {
         const { error: downgradeError } = await supabaseAdmin.auth.admin.updateUserById(profile.id, {
@@ -216,10 +220,9 @@ serve(async (req: Request) => {
           }
         });
         if (downgradeError) {
-          console.error(`Downgrade failed for ${profile.id}:`, downgradeError.message);
-        } else {
-          console.log(`🚫 ${profile.id} downgraded to free plan`);
+          throw new Error(`Downgrade failed for ${profile.id}: ${downgradeError.message}`);
         }
+        console.log(`🚫 ${profile.id} downgraded to free plan`);
       }
     }
 

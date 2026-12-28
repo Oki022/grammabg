@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarPlus, Loader2, TriangleAlert, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { LANGUAGES } from "@/i18n/languages";
 import { explainLetter, LimitError, NetworkError, SignedOutError, SlowError } from "@/lib/corrector";
@@ -9,7 +10,7 @@ import { isPicture, kindOf, openDocument, type OpenDocument } from "@/lib/docume
 import { saveBlob } from "@/lib/files";
 import { REQUEST_CHARS } from "@/lib/plans";
 import {
-  calendarFile, checkExplanation, dayOf, daysUntil, exampleLetter, hidePersonalNumbers, isoDate,
+  calendarFile, checkExplanation, dayOf, daysUntil, exampleLetter, googleCalendarLink, hidePersonalNumbers, isoDate,
   type CheckedExplanation, type CheckedStep, type Place, type StepKind,
 } from "@/lib/received";
 import { findScamSigns, linksIn, type Link, type ScamSign } from "@/lib/scam";
@@ -196,9 +197,19 @@ const LetterReader = ({ dropped, onLimit, onRemaining, onReply }: Props) => {
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <p><time dateTime={day} className="font-semibold">{asDate(day)}</time> <span className={cn("text-sm", daysUntil(day) < 4 ? "font-semibold text-destructive" : "text-muted-foreground")}>{left(day)}</span></p>
             {daysUntil(day) >= 0 && (
-              <Button variant="ghost" size="sm" className="text-primary" onClick={() => saveBlob(new Blob([calendarFile(day, step.text, step.quote)], { type: "text/calendar;charset=utf-8" }), "GrammaBG.ics")}>
-                <CalendarPlus /> {r.calendar}
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="text-primary"><CalendarPlus /> {r.calendar}</Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem asChild className="cursor-pointer">
+                    <a href={googleCalendarLink(day, step.text, step.quote)} target="_blank" rel="noopener noreferrer">{r.googleCalendar}</a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer" onClick={() => saveBlob(new Blob([calendarFile(day, step.text, step.quote)], { type: "text/calendar;charset=utf-8" }), "GrammaBG.ics")}>
+                    {r.otherCalendar}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
         ) : null}

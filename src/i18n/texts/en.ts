@@ -257,6 +257,8 @@ export const en: Texts = {
     today: "today",
     passed: "the date has passed",
     calendar: "Add to calendar",
+    googleCalendar: "Google Calendar",
+    otherCalendar: "Apple, Outlook or another",
     receivedOn: "When did you get the letter?",
     unsure: "We are not sure about this one. Show the sentence to someone or ask the sender.",
     notFound: "We could not find this in the letter. Do not rely on it, ask the sender.",

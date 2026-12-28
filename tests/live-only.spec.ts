@@ -1,0 +1,10 @@
+import { test, expect } from '@playwright/test';
+
+// Yalnız yayındaki sitede geçerli: adresleri Vercel yönetir, bilgisayardaki kopya bunu bilmez.
+test.skip(({ baseURL }) => baseURL !== 'https://grammabg.com', 'Yalnız canlı sitede');
+
+test('unknown addresses answer 404', async ({ request }) => {
+  for (const path of ['/yok', '/pravila/yok', '/tr/yok', '/tr/bulgarian-price-offer']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});

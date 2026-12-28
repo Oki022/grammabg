@@ -257,6 +257,8 @@ export const zh: Texts = {
     today: "今天",
     passed: "日期已过",
     calendar: "加入日历",
+    googleCalendar: "Google 日历",
+    otherCalendar: "Apple、Outlook 或其他",
     receivedOn: "您是哪天收到信的？",
     unsure: "这一条我们不确定。请把这句话给别人看看，或询问寄信人。",
     notFound: "我们在信中没有找到这一条。请不要依赖它，直接询问寄信人。",

@@ -257,6 +257,8 @@ export const tr: Texts = {
     today: "bugün",
     passed: "tarihi geçti",
     calendar: "Takvime ekle",
+    googleCalendar: "Google Takvim",
+    otherCalendar: "Apple, Outlook veya başka",
     receivedOn: "Mektup size ne zaman geldi?",
     unsure: "Buradan emin değiliz. Mektuptaki cümleyi birine sorun ya da gönderene danışın.",
     notFound: "Bunu mektupta bulamadık. Buna güvenmeyin, gönderene sorun.",

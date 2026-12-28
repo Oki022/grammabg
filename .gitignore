@@ -25,3 +25,7 @@ dist-ssr
 .env
 supabase/.temp/
 dist-extension*
+
+# Playwright
+test-results/
+playwright-report/

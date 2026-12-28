@@ -210,5 +210,7 @@ export const languagePages = (): Plugin => ({
     for (const name of ["app", "404"]) emit(`${name}.html`, setTitle(html, "GrammaBG", '<meta name="robots" content="noindex" />'));
     index.source = homePage(html, "bg");
     emit("sitemap.xml", sitemap());
+    // The tests on Azure wait until the live site shows the commit they belong to.
+    emit("version.txt", process.env.VERCEL_GIT_COMMIT_SHA ?? "local");
   },
 });

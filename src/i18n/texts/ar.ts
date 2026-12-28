@@ -257,6 +257,8 @@ export const ar: Texts = {
     today: "اليوم",
     passed: "مضى التاريخ",
     calendar: "أضف إلى التقويم",
+    googleCalendar: "تقويم Google",
+    otherCalendar: "Apple أو Outlook أو غيرهما",
     receivedOn: "متى وصلتك الرسالة؟",
     unsure: "لسنا متأكدين هنا. اعرض الجملة على شخص ما أو اسأل المرسل.",
     notFound: "لم نجد هذا في الرسالة. لا تعتمد عليه واسأل المرسل.",

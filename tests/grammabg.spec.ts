@@ -29,8 +29,14 @@ test('text fix works for anonymous user', async ({ page }) => {
   await expect(fixButton).toBeVisible({ timeout: 10000 });
   await fixButton.click();
 
+  // Günlük ücretsiz hak bittiyse bu bir site hatası değildir, test atlanır
+  const result = page.getByTestId('result');
+  const limit = page.getByRole('dialog', { name: 'Безплатните проверки за днес свършиха' });
+  await expect(result.or(limit)).toBeVisible({ timeout: 30000 });
+  test.skip(await limit.isVisible(), 'Günlük ücretsiz hak bitti, düzeltme denenemedi');
+
   // Sonuç geliyor mu (sayfa açılınca burada örnek metin durur)
-  await expect(page.getByTestId('result')).toContainText(/тест/i, { timeout: 30000 });
+  await expect(result).toContainText(/тест/i);
 });
 
 // ── TEST 3: Örnek belge açılıp düzeltiliyor mu? (sunucuya gitmez, hak harcamaz) ──

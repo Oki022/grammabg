@@ -79,6 +79,13 @@ const dateStandsIn = (date: string, quote: string) => {
     && (!years.length || years.includes(year));
 };
 
+/** "в 14-дневен срок от получаването на това писмо": the days stand in the sentence, also when the explanation left them out. */
+const daysIn = (quote: string) => {
+  const [, a, b] = quote.match(/(?:(\d{1,3})\s*-?\s*дневен срок|(\d{1,3})\s+(?:календарни\s+)?дни),?\s+(?:считано\s+)?(?:от|след)\s+(?:датата на\s+)?(?:получаване|връчване)(?:то)?(?![а-я])(?!\s+на\s+(?!това|тази|този|настоящ|писмо|уведомлен|съобщен|покана))/i) ?? [];
+  const days = Number(a ?? b);
+  return days > 0 && days <= 365 ? days : null;
+};
+
 /** Compares the explanation with the letter. What cannot be found there is marked as unsure. */
 export const checkExplanation = (letter: string, explanation: Explanation, isUnclear: (place: Place) => boolean = () => false): CheckedExplanation => ({
   ...explanation,
@@ -95,7 +102,7 @@ export const checkExplanation = (letter: string, explanation: Explanation, isUnc
       place,
       // A wrong deadline is worse than none.
       date: dateIsRight ? step.date : null,
-      daysFromReceipt: daysAreRight ? step.daysFromReceipt : null,
+      daysFromReceipt: (daysAreRight ? step.daysFromReceipt : null) ?? (step.date ? null : daysIn(quote)),
       sure: step.sure && !!place && dateIsRight && daysAreRight && numbersStandIn(step.text, letter) && !isUnclear(place),
     };
   }),
@@ -137,6 +144,12 @@ export const calendarFile = (day: string, title: string, note: string) => [
   "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P2D", `DESCRIPTION:${calendarText(title)}`, "END:VALARM",
   "END:VEVENT", "END:VCALENDAR", "",
 ].map(fold).join("\r\n");
+
+/** Opens the new event in Google Calendar, filled in. The visitor saves it there, so no access to the account is needed. */
+export const googleCalendarLink = (day: string, title: string, note: string) =>
+  `https://calendar.google.com/calendar/render?${new URLSearchParams({
+    action: "TEMPLATE", text: title, details: note, dates: `${day}/${addDays(day, 1)}`.replace(/-/g, ""),
+  })}`;
 
 /** A made-up letter for the example. Its dates are always a few days ahead. */
 export const exampleLetter = () => {

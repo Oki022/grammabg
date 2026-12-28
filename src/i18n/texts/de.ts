@@ -257,6 +257,8 @@ export const de: Texts = {
     today: "heute",
     passed: "das Datum ist vorbei",
     calendar: "In den Kalender",
+    googleCalendar: "Google Kalender",
+    otherCalendar: "Apple, Outlook oder ein anderer",
     receivedOn: "Wann haben Sie den Brief bekommen?",
     unsure: "Hier sind wir nicht sicher. Zeigen Sie den Satz jemandem oder fragen Sie den Absender.",
     notFound: "Das haben wir im Brief nicht gefunden. Verlassen Sie sich nicht darauf, fragen Sie den Absender.",

@@ -257,6 +257,8 @@ export const uk: Texts = {
     today: "сьогодні",
     passed: "дата минула",
     calendar: "У календар",
+    googleCalendar: "Google Календар",
+    otherCalendar: "Apple, Outlook або інший",
     receivedOn: "Коли ви отримали лист?",
     unsure: "Тут ми не впевнені. Покажіть це речення комусь або запитайте відправника.",
     notFound: "Ми не знайшли цього в листі. Не покладайтеся на це, запитайте відправника.",

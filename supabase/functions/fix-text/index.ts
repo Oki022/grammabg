@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import JSZip from "https://esm.sh/jszip"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { explainPrompt, readExplanation } from './explain.ts'
+import { explainIn as explainInLanguage, explainPrompt, letterToExplain } from './explain.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -417,7 +417,8 @@ serve(async (req: Request) => {
     try {
       if (explainLanguage && !zip) {
         const today = new Date().toISOString().slice(0, 10);
-        const explanation = readExplanation(await askModel(explainPrompt(explainLanguage, today), source, OPENAI_API_KEY));
+        const explanation = await explainInLanguage(explainIn, () =>
+          askModel(explainPrompt(explainLanguage, today), letterToExplain(explainLanguage, source), OPENAI_API_KEY));
         return answer({ explanation, remaining });
       }
       if (!zip) {

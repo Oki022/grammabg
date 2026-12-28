@@ -5,8 +5,29 @@ pool:
   name: Default
 
 steps:
+# Vercel publishes the same commit. The tests must not meet the previous version.
+- script: node scripts/wait-for-release.mjs $(Build.SourceVersion)
+  displayName: 'Wait until the new version is live'
+
+# npm and npx are batch files on Windows: without "call" the script ends after the first one, and the step still counts as passed.
 - script: |
-    npm install @playwright/test
-    npx playwright install chromium
-    npx playwright test --project=chromium
+    call npm install --no-save @playwright/test || exit /b 1
+    call npx playwright install chromium || exit /b 1
+    call npx playwright test --project=chromium || exit /b 1
   displayName: 'Install and run Playwright E2E tests'
+  env:
+    CI: 'true'
+
+- task: PublishTestResults@2
+  condition: succeededOrFailed()
+  displayName: 'Show the results in the Tests tab'
+  inputs:
+    testResultsFormat: 'JUnit'
+    testResultsFiles: 'test-results/results.xml'
+    testRunTitle: 'Playwright'
+    failTaskOnMissingResultsFile: true
+
+- publish: playwright-report
+  condition: failed()
+  artifact: playwright-report
+  displayName: 'Keep the report with screenshots'

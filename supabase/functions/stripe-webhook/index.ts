@@ -183,11 +183,14 @@ serve(async (req: Request) => {
       if (profile?.id) {
         await supabaseAdmin.rpc('reset_monthly_usage', { p_user_id: profile.id });
 
-        if (invoice.subscription) {
-          const subRes = await fetch(`https://api.stripe.com/v1/subscriptions/${invoice.subscription}`, {
+        // Newer Stripe API versions moved the subscription id under "parent".
+        const subscriptionId = invoice.parent?.subscription_details?.subscription ?? invoice.subscription;
+        if (subscriptionId) {
+          const subRes = await fetch(`https://api.stripe.com/v1/subscriptions/${subscriptionId}`, {
             headers: { 'Authorization': `Bearer ${stripeKey}` }
           });
           const subscription = await subRes.json();
+          if (!subRes.ok) throw new Error(`Stripe answered ${subRes.status}`);
           const newPeriodEnd = periodEndOf(subscription);
           await supabaseAdmin.auth.admin.updateUserById(profile.id, {
             app_metadata: { stripe_period_end: newPeriodEnd }

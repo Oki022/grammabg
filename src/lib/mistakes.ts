@@ -90,18 +90,6 @@ const normalize = (text: string) =>
   text.trim().replace(/\s+/g, " ").replace(/["“”„«»]/g, '"').replace(/[‐‑–—]/g, "-").replace(/[’‘]/g, "'");
 export const isRight = (answer: string, mistake: Mistake) => normalize(answer) === normalize(mistake.corrected);
 
-const MIN_WORDS = 20;
-const TREND_TEXTS = 8;
-
-/** Mistakes in every 100 words, one number for each of the last texts, the oldest first. */
-export const mistakesPer100Words = (items: HistoryItem[]): number[] =>
-  items.flatMap(({ original, corrected }) => {
-    const words = original.split(/\s+/).filter(Boolean).length;
-    if (words < MIN_WORDS) return [];
-    const { changes, rewritten } = diffTexts(original, corrected);
-    return rewritten ? [] : [(changes.length / words) * 100];
-  }).slice(0, TREND_TEXTS).reverse();
-
 const LEARNED_KEY = "grammabg-learned";
 
 export const readLearned = (): ReadonlySet<string> => {

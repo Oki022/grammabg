@@ -56,7 +56,7 @@ const firstView = (language: Language) => {
   ];
   const section = (content: string) => `<section class="page-width py-16">${content}</section>`;
   return `<div class="page-glow min-h-screen"><main>
-<div class="page-width pb-8 pt-24 text-center md:pb-10 md:pt-28">
+<div class="page-width pb-8 pt-24 text-center md:pb-10 md:pt-28 lg:pt-32">
 <h1 class="text-balance font-display text-[1.75rem] font-bold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">${escape(t.hero.h1)}${language === "zh" ? "" : " "}<span class="inline-block max-w-full text-balance text-primary">${escape(t.hero.h1Accent)}</span></h1>
 <p class="mx-auto mt-4 max-w-2xl text-balance text-base leading-relaxed text-muted-foreground md:text-lg">${escape(t.hero.subtitle)}</p>
 </div>

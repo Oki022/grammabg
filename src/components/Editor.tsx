@@ -69,7 +69,7 @@ const Editor = () => {
   const navigate = useNavigate();
   const { t, language, count } = useLanguage();
   const e = t.editor;
-  const { checks, update: updateChecks } = useChecks();
+  const { checks, update: updateChecks, usedUp } = useChecks();
 
   const [input, setInput] = useState(readFirstText);
   // Whoever chose a tab finds it again. The others start with what most people come for in their language.
@@ -263,7 +263,10 @@ const Editor = () => {
 
   const showLimit = (reason: string) => {
     if (reason === "long" || reason === "batch" || reason === "monthly") setLimit(reason);
-    else setLimit("daily");
+    else {
+      setLimit("daily");
+      usedUp();
+    }
   };
 
   const fix = async () => {

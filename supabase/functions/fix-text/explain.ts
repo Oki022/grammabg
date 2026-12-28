@@ -17,7 +17,7 @@ RULES:
 Return ONLY valid JSON:
 {
   "from": {"text": "who sent the letter, in ${language}", "quote": "..."} or null when the letter does not say it,
-  "about": "what the letter is about, one or two sentences in ${language}",
+  "about": "what the letter is about, one or two sentences in ${language}. What the reader has to do is told as a duty. A right to object or to ask does not replace it, so never write that they can do one or the other, unless the letter itself offers that choice",
   "steps": [
     {
       "kind": "must" for what the reader has to do, "may" for what they are allowed to do (object, appeal, ask), "know" for what will happen without them doing anything (a visit, a consequence),

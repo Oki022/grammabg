@@ -51,7 +51,10 @@ export const useChecks = () => {
     if (!user) localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
   }, [user]);
 
-  return { checks, update };
+  /** The server refused, so nothing is left, whatever the last answer said. */
+  const usedUp = useCallback(() => setChecks(0), []);
+
+  return { checks, update, usedUp };
 };
 
 /** Groups the requests of one browser. It must stay stable, or the server would count a visitor twice. */

@@ -114,6 +114,7 @@ export const zh: Texts = {
   footer: {
     rights: "© 2026 GrammaBG。保留所有权利。",
     rules: "保加利亚语规则",
+    letters: undefined,
     contact: "联系我们",
     lastUpdated: "最后更新：2026 年 1 月",
     legal: {

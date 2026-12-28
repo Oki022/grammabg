@@ -1,4 +1,4 @@
-import { isLanguage, languageOfHome, type Language } from "./languages";
+import { isLanguage, type Language } from "./languages";
 import { bg, type Texts } from "./texts/bg";
 
 const STORAGE_KEY = "gramma_lang";
@@ -36,7 +36,9 @@ const languageOfBrowser = (): Language => {
 
 /** The address decides first, then the last choice, then the browser. */
 export const loadFirstLanguage = async (): Promise<LoadedLanguage> => {
-  const ofAddress = languageOfHome(window.location.pathname);
+  // "/tr" is the home page, "/tr/…" a letter in the same language.
+  const [, first] = window.location.pathname.split("/");
+  const ofAddress = isLanguage(first) ? first : undefined;
   const saved = localStorage.getItem(STORAGE_KEY);
   const language = ofAddress && ofAddress !== "bg" ? ofAddress : isLanguage(saved) ? saved : languageOfBrowser();
   // Without the file of a language the site still opens.

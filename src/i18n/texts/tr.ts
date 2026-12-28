@@ -114,6 +114,7 @@ export const tr: Texts = {
   footer: {
     rights: "© 2026 GrammaBG. Tüm hakları saklıdır.",
     rules: "Bulgarca yazım kuralları",
+    letters: { label: "Bulgarca mektup örnekleri", path: "/tr/bulgarca-mektup-ornekleri" },
     contact: "İletişim",
     lastUpdated: "Son güncelleme: Ocak 2026",
     legal: {

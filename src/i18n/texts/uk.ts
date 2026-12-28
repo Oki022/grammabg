@@ -114,6 +114,7 @@ export const uk: Texts = {
   footer: {
     rights: "© 2026 GrammaBG. Усі права захищено.",
     rules: "Правила болгарської",
+    letters: { label: "Зразки листів болгарською", path: "/uk/lysty-bolharskoyu" },
     contact: "Контакти",
     lastUpdated: "Оновлено: січень 2026",
     legal: {

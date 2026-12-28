@@ -19,12 +19,13 @@ const Footer = () => {
   return (
     <footer className="border-t border-border">
       <div className="page-width flex flex-col items-center justify-between gap-6 py-10 md:flex-row">
-        <div className="flex flex-col items-center gap-3 md:flex-row md:gap-5">
+        <div className="flex shrink-0 flex-col items-center gap-2 md:items-start">
           <Logo />
           <p className="text-sm text-muted-foreground">{t.footer.rights}</p>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm md:justify-end md:gap-y-3">
           {install && <button type="button" onClick={install} className="font-medium text-primary hover:underline">{t.install}</button>}
+          {t.footer.letters && <Link to={t.footer.letters.path} className={LINK}>{t.footer.letters.label}</Link>}
           <Link to={rulePath()} className={LINK}>{t.footer.rules}</Link>
           <Link to="/contact" className={LINK}>{t.footer.contact}</Link>
           <Link to="/terms" className={LINK}>{terms.label}</Link>

@@ -22,6 +22,7 @@ import { savePdf, saveTxt } from "@/lib/files";
 import { saveToHistory } from "@/lib/history";
 import { isKept, keepWord, readKeptWords } from "@/lib/keptWords";
 import { PRO_FILES_AT_ONCE, REQUEST_CHARS } from "@/lib/plans";
+import { readDraft, saveDraft } from "@/lib/draft";
 import { composeText, diffTexts, type Change } from "@/lib/textDiff";
 import { useChecks } from "@/lib/usage";
 import { cn } from "@/lib/utils";
@@ -29,7 +30,6 @@ import { cn } from "@/lib/utils";
 const DocumentWorkspace = lazy(() => import("@/components/document/DocumentWorkspace"));
 const BatchWorkspace = lazy(() => import("@/components/document/BatchWorkspace"));
 
-const DRAFT_KEY = "grammabg-draft";
 const MODE_KEY = "grammabg-mode";
 
 type Mode = "text" | "document";
@@ -49,10 +49,8 @@ interface Opened {
   sample?: string[];
 }
 
-const readDraft = () => {
-  const shared = new URLSearchParams(window.location.search).get("text");
-  return shared ?? sessionStorage.getItem(DRAFT_KEY) ?? "";
-};
+/** A text that another app shared comes first. */
+const readFirstText = () => new URLSearchParams(window.location.search).get("text") ?? readDraft();
 
 const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 
@@ -71,7 +69,7 @@ const Editor = () => {
   const e = t.editor;
   const { checks, update: updateChecks } = useChecks();
 
-  const [input, setInput] = useState(readDraft);
+  const [input, setInput] = useState(readFirstText);
   // Whoever chose a tab finds it again. The others start with what most people come for in their language.
   const [chosenMode, setMode] = useState(() => (input ? "text" : localStorage.getItem(MODE_KEY)) as Mode | null);
   const mode = chosenMode ?? (language === "bg" ? "document" : "text");
@@ -115,7 +113,7 @@ const Editor = () => {
     return result.isExample && t.example.readBack ? { language, text: t.example.readBack } : ownReadBack;
   })();
 
-  useEffect(() => { sessionStorage.setItem(DRAFT_KEY, input); }, [input]);
+  useEffect(() => { saveDraft(input); }, [input]);
   useEffect(() => { if (chosenMode) localStorage.setItem(MODE_KEY, chosenMode); }, [chosenMode]);
 
   // Text or a file can be pasted anywhere on the page while nothing is open.

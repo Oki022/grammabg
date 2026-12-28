@@ -107,6 +107,8 @@ export const bg = {
   footer: {
     rights: "© 2026 GrammaBG. Всички права запазени.",
     rules: "Правила за писане",
+    /** The ready Bulgarian letters. Only in the languages that have them. */
+    letters: undefined as { label: string; path: string } | undefined,
     contact: "Контакти",
     lastUpdated: "Последна актуализация: Януари 2026",
     legal: {

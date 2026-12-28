@@ -114,6 +114,7 @@ export const ru: Texts = {
   footer: {
     rights: "© 2026 GrammaBG. Все права защищены.",
     rules: "Правила болгарского",
+    letters: { label: "Образцы писем на болгарском", path: "/ru/pisma-na-bolgarskom" },
     contact: "Контакты",
     lastUpdated: "Обновлено: январь 2026",
     legal: {

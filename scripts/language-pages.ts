@@ -1,7 +1,7 @@
 import type { Plugin } from "vite";
 import { homePath, LANGUAGE_CODES, LANGUAGES, type Language } from "../src/i18n/languages";
 import { ar } from "../src/i18n/texts/ar";
-import { bg } from "../src/i18n/texts/bg";
+import { bg, type Texts } from "../src/i18n/texts/bg";
 import { de } from "../src/i18n/texts/de";
 import { en } from "../src/i18n/texts/en";
 import { ru } from "../src/i18n/texts/ru";
@@ -10,40 +10,101 @@ import { uk } from "../src/i18n/texts/uk";
 import { zh } from "../src/i18n/texts/zh";
 
 const SITE = "https://grammabg.com";
-const TEXTS = { ar, bg, de, en, ru, tr, uk, zh };
+const TEXTS: Record<Language, Texts> = { ar, bg, de, en, ru, tr, uk, zh };
+/** Pages with one address for all languages. Search engines get them in Bulgarian. */
+const SINGLE_PAGES = {
+  pricing: bg.meta.pricing,
+  terms: { title: bg.meta.terms, description: undefined },
+  privacy: { title: bg.meta.privacy, description: undefined },
+};
 
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-/** The home page as a search engine or a chat preview reads it, before any script runs. */
-const translatePage = (html: string, language: Language) => {
+const replace = (page: string, pattern: RegExp, text: string) => {
+  if (!pattern.test(page)) throw new Error(`index.html has no ${pattern}`);
+  return page.replace(pattern, () => text);
+};
+
+const setMeta = (page: string, names: string[], text: string) =>
+  names.reduce((out, name) => replace(out, new RegExp(`<meta ${name} content=".*?" />`), `<meta ${name} content="${escape(text)}" />`), page);
+
+const setTitle = (page: string, title: string, headTags: string) =>
+  setMeta(
+    replace(page, /<title>.*?<\/title>/, `<title>${escape(title)}</title>\n    ${headTags}`),
+    ['property="og:title"', 'name="twitter:title"'], title,
+  );
+
+const setDescription = (page: string, description: string) =>
+  setMeta(page, ['name="description"', 'property="og:description"', 'name="twitter:description"'], description);
+
+const setAddress = (page: string, title: string, address: string) =>
+  setMeta(setTitle(page, title, `<link rel="canonical" href="${address}" />`), ['property="og:url"'], address);
+
+/**
+ * The words of the home page, there before any script runs. Search engines, assistants and slow phones read them at once,
+ * then the page itself takes their place. The first lines stand exactly where the page puts them.
+ */
+const firstView = (language: Language) => {
+  const t = TEXTS[language];
+  const h2 = (text: string) => `<h2 class="font-display text-3xl font-bold tracking-tight">${escape(text)}</h2>`;
+  const item = (title: string, text: string) =>
+    `<h3 class="mt-6 text-lg font-semibold">${escape(title)}</h3><p class="mt-1 text-muted-foreground">${escape(text)}</p>`;
+  const { free, pro } = t.pricing.plans;
+  const links = [
+    ...LANGUAGE_CODES.map((code) => [homePath(code), LANGUAGES[code].name]),
+    ["/pricing", t.nav.pricing], ["/terms", t.footer.legal.terms.label], ["/privacy", t.footer.legal.privacy.label],
+  ];
+  const section = (content: string) => `<section class="page-width py-16">${content}</section>`;
+  return `<div class="page-glow min-h-screen"><main>
+<div class="page-width pb-8 pt-24 text-center md:pb-10 md:pt-28">
+<h1 class="text-balance font-display text-[1.75rem] font-bold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">${escape(t.hero.h1)}${language === "zh" ? "" : " "}<span class="inline-block max-w-full text-balance text-primary">${escape(t.hero.h1Accent)}</span></h1>
+<p class="mx-auto mt-4 max-w-2xl text-balance text-base leading-relaxed text-muted-foreground md:text-lg">${escape(t.hero.subtitle)}</p>
+</div>
+<div class="page-width"><div class="rounded-2xl border border-border bg-card" style="height:480px"></div></div>
+${section(h2(t.document.title) + t.document.facts.map((fact) => item(fact.title, fact.text)).join(""))}
+${section(h2(t.pricing.title) + [free, pro].map((plan) => item(plan.name, plan.features.join(". "))).join(""))}
+${section(h2(`${t.faq.title} ${t.faq.titleAccent}`) + t.faq.items.map(({ q, a }) => item(q, a)).join(""))}
+${section(links.map(([path, name]) => `<a class="me-4" href="${path}">${escape(name)}</a>`).join(" "))}
+</main></div>`;
+};
+
+/** Takes the prepared words away when this visitor will get another language or another page. The rules are those of src/i18n/load.ts. */
+const keepOnlyWhenRight = (language: Language) => `<script>
+      (function () {
+        var saved = null, wished = (navigator.languages || []).map(function (code) { return code.slice(0, 2).toLowerCase(); });
+        try { saved = localStorage.getItem("gramma_lang"); } catch (e) {}
+        var right = ${language === "bg" ? 'saved ? saved === "bg" : wished.indexOf("bg") >= 0 || wished[0] === "en"' : "true"};
+        if (!right || location.pathname.replace(/(.)\\/$/, "$1") !== "${homePath(language)}") document.getElementById("root").textContent = "";
+      })();
+    </script>`;
+
+const EMPTY_ROOT = /<div id="root"><\/div>/;
+
+/** The home page as a search engine or a chat preview reads it. */
+const homePage = (html: string, language: Language) => {
   const { title, description } = TEXTS[language].meta;
-  const address = SITE + homePath(language);
-  const replace = (page: string, pattern: RegExp, text: string) => {
-    if (!pattern.test(page)) throw new Error(`index.html has no ${pattern}`);
-    return page.replace(pattern, () => text);
-  };
   let page = replace(html, /<html lang="bg">/, `<html lang="${language}" dir="${LANGUAGES[language].dir}">`);
-  page = replace(page, /<title>.*?<\/title>/, `<title>${escape(title)}</title>\n    <link rel="canonical" href="${address}" />`);
-  page = replace(page, /<meta property="og:url" content=".*?" \/>/, `<meta property="og:url" content="${address}" />`);
-  page = replace(page, /\s*<meta name="keywords" content=".*?" \/>/, "");
-  for (const name of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
-    page = replace(page, new RegExp(`<meta ${name} content=".*?" />`), `<meta ${name} content="${escape(description)}" />`);
-  }
-  for (const name of ['property="og:title"', 'name="twitter:title"']) {
-    page = replace(page, new RegExp(`<meta ${name} content=".*?" />`), `<meta ${name} content="${escape(title)}" />`);
-  }
-  return page;
+  page = setDescription(setAddress(page, title, SITE + homePath(language)), description);
+  page = setMeta(page, ['property="og:image"', 'name="twitter:image"'], `${SITE}/share/${language}.png`);
+  return replace(page, EMPTY_ROOT, `<div id="root">${firstView(language)}</div>\n    ${keepOnlyWhenRight(language)}`);
 };
 
 /** Every address names all the others, so that a search engine shows each reader the page in their language. */
 const sitemap = () => {
   const links = [...LANGUAGE_CODES.map((code) => [code, homePath(code)]), ["x-default", homePath("en")]]
     .map(([code, path]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${path}" />`).join("\n");
-  const urls = LANGUAGE_CODES.map((code) => `  <url>\n    <loc>${SITE}${homePath(code)}</loc>\n${links}\n  </url>`).join("\n");
+  const urls = [
+    ...LANGUAGE_CODES.map((code) => `  <url>\n    <loc>${SITE}${homePath(code)}</loc>\n${links}\n  </url>`),
+    ...Object.keys(SINGLE_PAGES).map((name) => `  <url>\n    <loc>${SITE}/${name}</loc>\n  </url>`),
+  ].join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 };
 
-/** Writes the home page of every language (tr/index.html and so on) and the sitemap that connects them. */
+/**
+ * Writes one file for every address that a search engine may show, and the sitemap that connects them.
+ * app.html opens the pages that belong to one person (sign-in, profile). 404.html is what the server answers
+ * for an address that does not exist. Neither is meant for search engines.
+ */
 export const languagePages = (): Plugin => ({
   name: "language-pages",
   apply: "build",
@@ -51,9 +112,18 @@ export const languagePages = (): Plugin => ({
   generateBundle(_, bundle) {
     const index = bundle["index.html"];
     if (index?.type !== "asset") throw new Error("index.html is missing in the build.");
+    const html = String(index.source);
+    const emit = (fileName: string, source: string) => this.emitFile({ type: "asset", fileName, source });
+
     for (const code of LANGUAGE_CODES) {
-      if (code !== "bg") this.emitFile({ type: "asset", fileName: `${code}/index.html`, source: translatePage(String(index.source), code) });
+      if (code !== "bg") emit(`${code}/index.html`, homePage(html, code));
     }
-    this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap() });
+    for (const [name, { title, description }] of Object.entries(SINGLE_PAGES)) {
+      const page = setAddress(html, title, `${SITE}/${name}`);
+      emit(`${name}.html`, description ? setDescription(page, description) : replace(page, /\s*<meta name="description" content=".*?" \/>/, ""));
+    }
+    for (const name of ["app", "404"]) emit(`${name}.html`, setTitle(html, "GrammaBG", '<meta name="robots" content="noindex" />'));
+    index.source = homePage(html, "bg");
+    emit("sitemap.xml", sitemap());
   },
 });

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLanguage } from "@/i18n/LanguageContext";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
@@ -13,10 +14,7 @@ const Index = () => {
   const { refreshUser } = useAuth();
   const { t } = useLanguage();
 
-  useEffect(() => {
-    document.title = t.meta.title;
-    document.querySelector("meta[name=description]")?.setAttribute("content", t.meta.description);
-  }, [t]);
+  usePageTitle(t.meta.title, t.meta.description);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

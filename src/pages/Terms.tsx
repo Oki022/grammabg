@@ -1,8 +1,8 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type Section = { h: string; p: string[] };
 
@@ -245,12 +245,7 @@ const Terms = () => {
   const shown = language === "bg" ? "bg" : "en";
   const c = content[shown];
 
-  useEffect(() => {
-    document.title =
-      language === "bg"
-        ? "Условия за ползване | GRAMMABG.COM"
-        : "Terms of Service | GRAMMABG.COM";
-  }, [language]);
+  usePageTitle(t.meta.terms);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">

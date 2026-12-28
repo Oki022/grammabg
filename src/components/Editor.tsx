@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ClipboardPaste, Copy, Download, FileText, History, Loader2, Type, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -64,6 +65,8 @@ const protectData = (source: string, output: string) => {
 
 const Editor = () => {
   const { user, isPro } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const { t, language, count } = useLanguage();
   const e = t.editor;
   const { checks, update: updateChecks } = useChecks();
@@ -134,6 +137,13 @@ const Editor = () => {
     if (new URLSearchParams(window.location.search).has("text")) {
       window.history.replaceState({}, "", window.location.pathname + window.location.hash);
     }
+    // The profile sends an earlier text here.
+    const earlier = (location.state as { earlier?: { original: string; corrected: string } } | null)?.earlier;
+    if (earlier) {
+      openEarlier(earlier);
+      navigate(location.pathname, { replace: true, state: null });
+      sourceField.current?.scrollIntoView({ block: "center" });
+    }
     // The sections further down open the sample from here.
     const openFromPage = () => openSample();
     window.addEventListener("grammabg:sample", openFromPage);
@@ -152,6 +162,12 @@ const Editor = () => {
     shown.current = next;
     setResult(next);
     setRun((n) => n + 1);
+  };
+
+  const openEarlier = ({ original, corrected }: { original: string; corrected: string }) => {
+    setMode("text");
+    setInput(original);
+    show({ source: original, output: corrected });
   };
 
   const editInput = (text: string) => {
@@ -509,11 +525,7 @@ const Editor = () => {
       <HistoryDrawer
         open={historyOpen}
         onOpenChange={setHistoryOpen}
-        onSelect={(item) => {
-          setMode("text");
-          setInput(item.original);
-          show({ source: item.original, output: item.corrected });
-        }}
+        onSelect={openEarlier}
       />
     </section>
   );

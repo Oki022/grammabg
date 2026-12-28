@@ -18,7 +18,7 @@ const Contact = () => {
   const { t } = useLanguage();
 
   useEffect(() => {
-    document.title = `${t.nav.contact} | GRAMMABG.COM`;
+    document.title = `${t.nav.contact} | GrammaBG`;
     const metaRobots = document.createElement('meta');
     metaRobots.name = "robots";
     metaRobots.content = "noindex, nofollow";

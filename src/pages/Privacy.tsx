@@ -1,8 +1,8 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type Section = { h: string; p: string[] };
 
@@ -237,12 +237,7 @@ const Privacy = () => {
   const shown = language === "bg" ? "bg" : "en";
   const c = content[shown];
 
-  useEffect(() => {
-    document.title =
-      language === "bg"
-        ? "Политика за поверителност | GRAMMABG.COM"
-        : "Privacy Policy | GRAMMABG.COM";
-  }, [language]);
+  usePageTitle(t.meta.privacy);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">

@@ -19,3 +19,10 @@ export const keepWord = (word: string): ReadonlySet<string> => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify([...words]));
   return words;
 };
+
+export const releaseWord = (word: string): ReadonlySet<string> => {
+  const words = new Set(readKeptWords());
+  words.delete(word);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...words]));
+  return words;
+};

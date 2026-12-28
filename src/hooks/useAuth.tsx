@@ -35,6 +35,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
+  // The stored sign-in knows the plan of an hour ago. A subscription can end or begin outside this tab,
+  // so the account is asked when the page opens and when somebody comes back to it.
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    let asked = 0;
+    const check = async () => {
+      if (document.visibilityState !== "visible" || Date.now() - asked < 60_000) return;
+      asked = Date.now();
+      const [{ data: now }, { data: stored }] = await Promise.all([supabase.auth.getUser(), supabase.auth.getSession()]);
+      const planOf = (someone?: User | null) => `${someone?.app_metadata?.plan} ${someone?.app_metadata?.canceling} ${someone?.app_metadata?.stripe_period_end}`;
+      // A new sign-in token brings the change to every tab.
+      if (now.user && stored.session && planOf(now.user) !== planOf(stored.session.user)) await supabase.auth.refreshSession();
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, [userId]);
+
 const signOut = async () => {
     await supabase.auth.signOut();
   };

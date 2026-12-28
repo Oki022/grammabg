@@ -14,7 +14,7 @@
       "destination": "/pravila/index.html"
     },
     {
-      "source": "/pravila/:rule(ne-znam|palen-chlen|po-dobre)",
+      "source": "/pravila/:rule(ne-znam|palen-chlen|po-dobre|zapetaya-che|zapetaya-i|broyna-forma|vsashtnost|vav-i-sas|i-s-udarenie|glavna-bukva-vie|vie-ste-kazali|predvid|mesetsi)",
       "destination": "/pravila/:rule.html"
     },
     {

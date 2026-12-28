@@ -1,5 +1,5 @@
 import type { Plugin } from "vite";
-import { RULES, RULES_TEXT, rulePath, type Rule } from "../src/content/rules";
+import { relatedTo, RULES, RULES_TEXT, rulePath, type Rule } from "../src/content/rules";
 import { homePath, LANGUAGE_CODES, LANGUAGES, type Language } from "../src/i18n/languages";
 import { ar } from "../src/i18n/texts/ar";
 import { bg, type Texts } from "../src/i18n/texts/bg";
@@ -97,7 +97,7 @@ const ruleView = (rule?: Rule) => {
   const p = (text: string) => `<p class="mt-3 text-lg">${escape(text)}</p>`;
   const h2 = (text: string) => `<h2 class="mt-10 text-2xl font-bold tracking-tight">${escape(text)}</h2>`;
   const h1 = (text: string) => `<h1 class="mt-3 text-balance font-display text-[1.75rem] font-bold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">${escape(text)}</h1>`;
-  const links = RULES.filter((other) => other !== rule).map(({ slug, question }) => `<p class="mt-3 text-lg"><a href="${rulePath(slug)}">${escape(question)}</a></p>`).join("");
+  const linksTo = (rules: Rule[]) => rules.map(({ slug, question }) => `<p class="mt-3 text-lg"><a href="${rulePath(slug)}">${escape(question)}</a></p>`).join("");
   const T = RULES_TEXT;
   const content = rule
     ? [
@@ -106,9 +106,9 @@ const ruleView = (rule?: Rule) => {
         h2(T.check), p(rule.check.text), ...rule.check.examples.map(p),
         h2(T.examples), ...rule.examples.map(({ original, corrected }) => p(`${T.wrong}: ${original} ${T.right}: ${corrected}`)),
         h2(T.exceptions), ...rule.exceptions.map(({ text, example }) => p(`${text} ${example}`)),
-        p(`${T.source}: ${rule.source.text}`), h2(T.more), links,
+        p(`${T.source}: ${rule.source.text}`), h2(T.more), linksTo(relatedTo(rule)),
       ].join("\n")
-    : [h1(T.heading), p(T.intro), links].join("\n");
+    : [h1(T.heading), p(T.intro), ...T.groups.flatMap(({ id, title, text }) => [h2(title), p(text), linksTo(RULES.filter(({ group }) => group === id))])].join("\n");
   return `<div class="page-glow min-h-screen"><main class="page-width pb-20 pt-24 md:pt-28 lg:pt-32">\n${content}\n<p class="mt-10"><a href="/">${T.tryButton}</a></p>\n</main></div>`;
 };
 

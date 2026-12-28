@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import JSZip from "https://esm.sh/jszip"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { explainIn as explainInLanguage, explainPrompt, letterToExplain } from './explain.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -349,7 +350,9 @@ serve(async (req: Request) => {
     if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set');
     const supabaseAdmin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SERVICE_ROLE_KEY')!);
 
-    const { text, fileBase64, fingerprint, readBackIn, withProgress } = await req.json();
+    const { text, fileBase64, fingerprint, readBackIn, withProgress, explainIn } = await req.json();
+    const explainLanguage = explainIn === 'bg' ? 'Bulgarian, in simple everyday words without official language' : READER_LANGUAGES.get(explainIn);
+    if (explainIn && !explainLanguage) throw new RequestError(400, 'Unknown language');
 
     // Who is asking. Visitors are counted per browser and per address, accounts per account.
     let subject: string;
@@ -412,6 +415,12 @@ serve(async (req: Request) => {
     }
 
     try {
+      if (explainLanguage && !zip) {
+        const today = new Date().toISOString().slice(0, 10);
+        const explanation = await explainInLanguage(explainIn, () =>
+          askModel(explainPrompt(explainLanguage, today), letterToExplain(explainLanguage, source), OPENAI_API_KEY));
+        return answer({ explanation, remaining });
+      }
       if (!zip) {
         const body = { result: await correctText(source, OPENAI_API_KEY), remaining };
         const language = READER_LANGUAGES.get(readBackIn);

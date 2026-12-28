@@ -1,6 +1,7 @@
 import type { Language } from "@/i18n/languages";
 import { supabase } from "@/integrations/supabase/client";
 import { REQUEST_CHARS } from "@/lib/plans";
+import type { Explanation } from "@/lib/received";
 import { getFingerprint, type Remaining } from "@/lib/usage";
 
 const FIX_TEXT_URL = "https://qpfrckcumebcvwljdxfw.supabase.co/functions/v1/fix-text";
@@ -28,6 +29,7 @@ interface Answer {
   progress?: number;
   result?: string;
   fileResult?: string;
+  explanation?: Explanation;
   error?: string;
   limitReason?: string;
   remaining?: Remaining;
@@ -104,6 +106,13 @@ export const correctText = async (text: string, readBackIn?: Language) => {
   const { result, remaining, readBack } = await ask({ text, readBackIn });
   if (typeof result !== "string") throw new Error("Empty answer");
   return { text: result.replace(/\r\n/g, "\n").trim(), remaining, readBack };
+};
+
+/** What a Bulgarian letter wants from the person who received it. */
+export const explainLetter = async (text: string, explainIn: Language) => {
+  const { explanation, remaining } = await ask({ text, explainIn });
+  if (!explanation) throw new Error("Empty answer");
+  return { explanation, remaining };
 };
 
 const hasWords = (text: string) => /\p{L}{2}/u.test(text);

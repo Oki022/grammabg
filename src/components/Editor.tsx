@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Check, ClipboardPaste, Copy, Download, FileText, History, Loader2, Type, X } from "lucide-react";
+import { Check, ClipboardPaste, Copy, Download, FileText, History, Loader2, MailOpen, Type, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import HistoryDrawer from "@/components/HistoryDrawer";
@@ -30,9 +30,11 @@ import { cn } from "@/lib/utils";
 const DocumentWorkspace = lazy(() => import("@/components/document/DocumentWorkspace"));
 const BatchWorkspace = lazy(() => import("@/components/document/BatchWorkspace"));
 
+const LetterReader = lazy(() => import("@/components/received/LetterReader"));
+
 const MODE_KEY = "grammabg-mode";
 
-type Mode = "text" | "document";
+type Mode = "text" | "document" | "letter";
 
 interface Result {
   /** The text that was sent. The marks on the left are shown only while it is unchanged. */
@@ -67,12 +69,16 @@ const Editor = () => {
   const navigate = useNavigate();
   const { t, language, count } = useLanguage();
   const e = t.editor;
-  const { checks, update: updateChecks } = useChecks();
+  const { checks, update: updateChecks, usedUp } = useChecks();
 
   const [input, setInput] = useState(readFirstText);
   // Whoever chose a tab finds it again. The others start with what most people come for in their language.
   const [chosenMode, setMode] = useState(() => (input ? "text" : localStorage.getItem(MODE_KEY)) as Mode | null);
   const mode = chosenMode ?? (language === "bg" ? "document" : "text");
+  /** The letter stays open while the visitor looks at another tab. */
+  const [letterSeen, setLetterSeen] = useState(false);
+  const [dropped, setDropped] = useState<File[]>([]);
+  useEffect(() => { if (mode === "letter") setLetterSeen(true); }, [mode]);
   const [ownResult, setResult] = useState<Result | null>(null);
   const result = useMemo<Result>(() => ownResult ?? { ...t.example, isExample: true }, [ownResult, t]);
   const [reverted, setReverted] = useState<ReadonlySet<number>>(new Set());
@@ -179,6 +185,13 @@ const Editor = () => {
     sourceField.current?.focus();
   };
 
+  const writeReply = (draft: string) => {
+    setMode("text");
+    setInput(draft);
+    show(null);
+    requestAnimationFrame(() => sourceField.current?.focus());
+  };
+
   const tryExample = () => {
     setInput(t.example.source);
     show(null);
@@ -250,7 +263,10 @@ const Editor = () => {
 
   const showLimit = (reason: string) => {
     if (reason === "long" || reason === "batch" || reason === "monthly") setLimit(reason);
-    else setLimit("daily");
+    else {
+      setLimit("daily");
+      usedUp();
+    }
   };
 
   const fix = async () => {
@@ -335,21 +351,21 @@ const Editor = () => {
   return (
     <section id="editor" aria-label={t.nav.editor} className="page-width scroll-mt-20 lg:scroll-mt-24 pb-20 md:pb-24">
       <div
-        className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-card-premium"
+        className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-card-premium [overflow:clip]"
         onDragOver={(ev) => { if (ev.dataTransfer.types.includes("Files")) { ev.preventDefault(); setDragging(true); } }}
         onDragLeave={(ev) => { if (!ev.currentTarget.contains(ev.relatedTarget as Node)) setDragging(false); }}
-        onDrop={(ev) => { if (ev.dataTransfer.files.length) { ev.preventDefault(); setDragging(false); openFiles(ev.dataTransfer.files); } }}
+        onDrop={(ev) => { if (ev.dataTransfer.files.length) { ev.preventDefault(); setDragging(false); if (mode === "letter") setDropped(Array.from(ev.dataTransfer.files)); else openFiles(ev.dataTransfer.files); } }}
       >
         <div className="flex items-center gap-2 border-b border-border px-2 py-2 sm:px-3">
           <div role="group" aria-label={e.whatToFix} className="inline-flex rounded-lg bg-foreground/[0.07] p-1">
-            {([["document", FileText, e.tabDocument], ["text", Type, e.tabText]] as const).map(([value, Icon, label]) => (
+            {([["document", FileText, e.tabDocument], ["text", Type, e.tabText], ["letter", MailOpen, t.received.tab]] as const).map(([value, Icon, label]) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={mode === value}
                 onClick={() => setMode(value)}
                 className={cn(
-                  "inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4",
+                  "inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:px-2.5 sm:px-4",
                   mode === value ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -388,6 +404,14 @@ const Editor = () => {
                 />
               ) : <DropZone isOpening={opening} reading={reading} onChoose={() => fileInput.current?.click()} onSample={openSample} />}
           </Suspense>
+        )}
+
+        {letterSeen && (
+          <div className={cn(mode !== "letter" && "hidden")}>
+            <Suspense fallback={<div className="grid min-h-[340px] place-items-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}>
+              <LetterReader key={language} dropped={dropped} onLimit={showLimit} onRemaining={updateChecks} onReply={writeReply} />
+            </Suspense>
+          </div>
         )}
 
         <div className={cn("grid md:grid-cols-2", mode !== "text" && "hidden")}>

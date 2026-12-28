@@ -236,10 +236,10 @@ export const tr: Texts = {
     },
   },
   received: {
-    tab: "Gelen mektup",
-    title: "Size gelen Bulgarca mektup ne istiyor?",
-    intro: "Mektubun fotoğrafını çekin ya da metnini yapıştırın. Kimden geldiğini, sizden ne istediğini ve son günü Türkçe yazarız.",
-    placeholder: "Mektubun metnini buraya yapıştırın…",
+    tab: "Mektup",
+    title: "Size gelen mektup ya da e-posta ne istiyor?",
+    intro: "Mektubun fotoğrafını çekin ya da e-postayı yapıştırın. Kimden geldiğini, ne istediğini ve son günü Türkçe yazarız. Sahte görünüyorsa uyarırız.",
+    placeholder: "Mektubun ya da e-postanın metnini yapıştırın…",
     choose: "Fotoğraf veya dosya seç",
     explain: "Mektubu açıkla",
     explaining: "Mektup okunuyor…",
@@ -264,6 +264,20 @@ export const tr: Texts = {
     note: "Bu bir açıklamadır, hukuki danışmanlık değildir. Mahkeme ya da yüksek bir tutar söz konusuysa bir avukata danışın.",
     reply: "Bulgarca cevap yaz",
     another: "Başka mektup",
+    /** When the message looks like a fraud. */
+    scam: {
+      title: "Bu mesaj sahte olabilir",
+      advice: "Bağlantıyı açmayın; para, şifre ya da kart bilgisi göndermeyin. Kurumu mesajdaki numaradan değil, kendi sitesindeki numaradan arayın.",
+      wants: "Mesajın istediği",
+      none: "Sahtecilik işareti bulmadık, ama bu, mesajın gerçek olduğunu kanıtlamaz.",
+      signs: {
+        hidden: "Bağlantıda {shown} yazıyor, ama {host} açılıyor.",
+        imitates: "{host} adresi kurumun değil. Gerçek adres: {official}.",
+        disguised: "{host} adresi yanıltmak için böyle yazılmış.",
+        freeMail: "Kurumlar {address} gibi ücretsiz bir adresten yazmaz.",
+        short: "{host} bağlantısı hangi sitenin açılacağını gizliyor.",
+      },
+    },
     example: {
       from: { text: "„ВиК Пример“ ООД (su şirketi)", quote: "" },
       about: "Ödenmemiş su faturalarınız var, toplam 86,40 euro. Şirket ayrıca su sayacınızı kontrol etmek istiyor.",

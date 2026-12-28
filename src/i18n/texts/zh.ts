@@ -237,9 +237,9 @@ export const zh: Texts = {
   },
   received: {
     tab: "收到的信",
-    title: "这封保加利亚语信要您做什么？",
-    intro: "拍下信件或粘贴文字。我们用中文告诉您是谁寄来的、您要做什么、最晚哪一天。",
-    placeholder: "在此粘贴信件内容…",
+    title: "这封信或邮件要您做什么？",
+    intro: "拍下信件或粘贴邮件。我们用中文告诉您是谁寄来的、您要做什么、最晚哪一天。如果像是假的，我们会提醒您。",
+    placeholder: "在此粘贴信件或邮件内容…",
     choose: "选择照片或文件",
     explain: "解释这封信",
     explaining: "正在读信…",
@@ -264,6 +264,20 @@ export const zh: Texts = {
     note: "这是说明，不是法律意见。如果涉及法院或大额款项，请咨询律师。",
     reply: "用保加利亚语写回信",
     another: "换一封信",
+    /** When the message looks like a fraud. */
+    scam: {
+      title: "这条消息可能是假的",
+      advice: "不要打开链接，不要发送钱款、密码或银行卡信息。请拨打该机构官网上的电话，不要拨打消息里的号码。",
+      wants: "这条消息要您做什么",
+      none: "我们没有发现诈骗迹象，但这不能证明消息是真的。",
+      signs: {
+        hidden: "链接上写的是 {shown}，打开的却是 {host}。",
+        imitates: "{host} 不是该机构的网址。真正的网址是 {official}。",
+        disguised: "网址 {host} 的写法是为了误导您。",
+        freeMail: "机构不会用 {address} 这样的免费邮箱写信。",
+        short: "链接 {host} 隐藏了它会打开的网站。",
+      },
+    },
     example: {
       from: { text: "„ВиК Пример“ ООД（自来水公司）", quote: "" },
       about: "您有 86.40 欧元的水费没有付。公司还要检查您的水表。",

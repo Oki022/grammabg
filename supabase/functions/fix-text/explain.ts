@@ -1,7 +1,7 @@
 // Explains a Bulgarian letter to the person who received it, in their own language.
 // Every statement comes with the sentence it is taken from, so that the site can check it against the letter.
 
-export const explainPrompt = (language: string, today: string) => `A person living in Bulgaria received the Bulgarian letter below and cannot read it. Explain it to them in ${language}. Today is ${today}.
+export const explainPrompt = (language: string, today: string) => `A person living in Bulgaria received the letter, e-mail or text message below and does not understand it. Explain it to them in ${language}. Today is ${today}.
 
 RULES:
 - Say only what the letter says. Never guess, never add laws, deadlines, amounts or advice that are not in it.
@@ -26,11 +26,13 @@ Return ONLY valid JSON:
     }
   ],
   "missing": ["what the reader needs to know but the letter does not say or cannot be read, in ${language}"],
+  "warnings": [{"text": "one sign that this is a fraud, one sentence in ${language}", "quote": "..."}],
   "reply": "a short polite answer to the sender in ${language}, which the reader will change and have translated, with [square brackets] for what only they know; null when no answer is needed"
 }
 
 "steps": the most important first, at most 8, each thing only once. "missing": at most 3, usually empty.
-If the text is not a letter or notice to somebody, return {"from": null, "about": "say so in one sentence in ${language}", "steps": [], "missing": [], "reply": null}.`;
+"warnings": at most 4, and only for these signs: it asks for card details, passwords or codes; it promises money, a refund or a prize that has to be confirmed; it wants a payment within hours or to a private person, in gift cards or in cryptocurrency; it wants the reader to open an attachment or install a program; the sender is not who the message claims to be. An ordinary bill, a deadline, a fine, a bank account to pay to and the consequences of not paying are NOT signs. When unsure, leave it out. Never write that a message is real or safe.
+If the text is not a letter or notice to somebody, return {"from": null, "about": "say so in one sentence in ${language}", "steps": [], "missing": [], "warnings": [], "reply": null}.`;
 
 const KINDS = ['must', 'may', 'know'];
 const textOf = (value: unknown, max = 1500) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : null);
@@ -57,6 +59,10 @@ export function readExplanation(answer: any) {
       }];
     }),
     missing: listOf(answer.missing).flatMap((item) => textOf(item) ?? []).slice(0, 3),
+    warnings: listOf(answer.warnings).slice(0, 4).flatMap((item) => {
+      const [text, quote] = [textOf(item?.text), textOf(item?.quote)];
+      return text && quote ? [{ text, quote }] : [];
+    }),
     reply: textOf(answer.reply, 4000),
   };
 }

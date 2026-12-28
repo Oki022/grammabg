@@ -236,10 +236,10 @@ export const en: Texts = {
     },
   },
   received: {
-    tab: "Letter you got",
-    title: "What does the Bulgarian letter want from you?",
-    intro: "Take a photo of the letter or paste its text. We tell you in English who sent it, what you have to do and by when.",
-    placeholder: "Paste the text of the letter here…",
+    tab: "Letter",
+    title: "What does the letter or e-mail want from you?",
+    intro: "Take a photo of the letter or paste the e-mail. We tell you in English who sent it, what you have to do and by when. If it looks fake, we warn you.",
+    placeholder: "Paste the text of the letter or e-mail here…",
     choose: "Choose a photo or file",
     explain: "Explain the letter",
     explaining: "Reading the letter…",
@@ -264,6 +264,20 @@ export const en: Texts = {
     note: "This is an explanation, not legal advice. If a court or a large amount is involved, ask a lawyer.",
     reply: "Write the answer in Bulgarian",
     another: "Another letter",
+    /** When the message looks like a fraud. */
+    scam: {
+      title: "This message may be fake",
+      advice: "Do not open the link, and do not send money, passwords or card details. Call the institution on the number from its own website, not the one in the message.",
+      wants: "What the message wants",
+      none: "We found no signs of fraud, but that does not prove the message is real.",
+      signs: {
+        hidden: "The link says {shown}, but it opens {host}.",
+        imitates: "The address {host} does not belong to the institution. The real one is {official}.",
+        disguised: "The address {host} is written to mislead you.",
+        freeMail: "Institutions do not write from a free address like {address}.",
+        short: "The link {host} hides which site it opens.",
+      },
+    },
     example: {
       from: { text: "„ВиК Пример“ ООД (water company)", quote: "" },
       about: "You have unpaid water bills of 86.40 euros. The company also wants to check your water meter.",

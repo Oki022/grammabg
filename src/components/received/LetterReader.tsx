@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarPlus, Loader2, Upload } from "lucide-react";
+import { CalendarPlus, Loader2, TriangleAlert, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { LANGUAGES } from "@/i18n/languages";
-import type { ReceivedTexts } from "@/i18n/texts/bg";
 import { explainLetter, LimitError, NetworkError, SignedOutError, SlowError } from "@/lib/corrector";
 import { isPicture, kindOf, openDocument, type OpenDocument } from "@/lib/document/open";
 import { saveBlob } from "@/lib/files";
@@ -13,11 +12,11 @@ import {
   calendarFile, checkExplanation, dayOf, daysUntil, exampleLetter, hidePersonalNumbers, isoDate,
   type CheckedExplanation, type CheckedStep, type Place, type StepKind,
 } from "@/lib/received";
+import { findScamSigns, linksIn, type Link, type ScamSign } from "@/lib/scam";
 import type { Remaining } from "@/lib/usage";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  texts: ReceivedTexts;
   /** Files that were dropped on the editor. */
   dropped: File[];
   onLimit: (reason: string) => void;
@@ -30,6 +29,7 @@ interface Result {
   letter: string;
   explanation: CheckedExplanation;
   isScan: boolean;
+  signs: ScamSign[];
 }
 
 const KINDS: StepKind[] = ["must", "may", "know"];
@@ -46,9 +46,12 @@ const unclearIn = (doc: OpenDocument) => (place: Place) => {
 };
 
 /** A Bulgarian letter on one side, on the other what it wants from the reader, in their language. */
-const LetterReader = ({ texts: r, dropped, onLimit, onRemaining, onReply }: Props) => {
+const LetterReader = ({ dropped, onLimit, onRemaining, onReply }: Props) => {
   const { t, language, count } = useLanguage();
+  const r = t.received;
   const [input, setInput] = useState("");
+  /** Where the links of a pasted e-mail lead. */
+  const [links, setLinks] = useState<Link[]>([]);
   const [result, setResult] = useState<Result | null>(null);
   const [received, setReceived] = useState("");
   const [active, setActive] = useState<number | null>(null);
@@ -66,7 +69,7 @@ const LetterReader = ({ texts: r, dropped, onLimit, onRemaining, onReply }: Prop
     if (window.innerWidth < 768) requestAnimationFrame(() => resultPane.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
-  const explain = async (letter: string, doc?: OpenDocument) => {
+  const explain = async (letter: string, doc?: OpenDocument, links: Link[] = []) => {
     if (!letter.trim()) return;
     if (letter.length > REQUEST_CHARS) { toast.error(r.tooLong); return; }
     setBusy("explaining");
@@ -76,6 +79,7 @@ const LetterReader = ({ texts: r, dropped, onLimit, onRemaining, onReply }: Prop
       show({
         letter,
         explanation: checkExplanation(hidePersonalNumbers(letter), explanation, doc && unclearIn(doc)),
+        signs: findScamSigns(letter, links),
         isScan: doc?.kind === "pdf" && doc.file.scannedPages.size > 0,
       });
     } catch (error) {
@@ -116,7 +120,7 @@ const LetterReader = ({ texts: r, dropped, onLimit, onRemaining, onReply }: Prop
     const { text, steps } = exampleLetter();
     const { steps: said, ...rest } = r.example;
     setInput(text);
-    show({ letter: text, explanation: checkExplanation(text, { ...rest, missing: [], steps: steps.map((step, i) => ({ ...step, text: said[i] })) }), isScan: false });
+    show({ letter: text, explanation: checkExplanation(text, { ...rest, missing: [], warnings: [], steps: steps.map((step, i) => ({ ...step, text: said[i] })) }), signs: [], isScan: false });
   };
 
   const showInLetter = (index: number) => {
@@ -141,7 +145,8 @@ const LetterReader = ({ texts: r, dropped, onLimit, onRemaining, onReply }: Prop
           value={input}
           readOnly={!!busy}
           placeholder={r.placeholder}
-          onChange={(ev) => setInput(ev.target.value)}
+          onChange={(ev) => { setInput(ev.target.value); if (!ev.target.value.trim()) setLinks([]); }}
+          onPaste={(ev) => { const found = linksIn(ev.clipboardData.getData("text/html")); setLinks((known) => (input.trim() ? [...known, ...found] : found)); }}
           className="mt-4 h-[clamp(132px,22vh,240px)] w-full resize-none bg-transparent px-4 text-base leading-7 placeholder:text-muted-foreground/70 focus:outline-none sm:px-6"
         />
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -151,7 +156,7 @@ const LetterReader = ({ texts: r, dropped, onLimit, onRemaining, onReply }: Prop
             </Button>
             {!input && <Button variant="ghost" size="lg" className="px-3 text-primary" onClick={showExample}>{t.editor.tryExample}</Button>}
           </div>
-          <Button variant="emerald" size="lg" className="px-6 text-[15px] max-sm:w-full" disabled={!!busy || !input.trim()} onClick={() => explain(input)}>
+          <Button variant="emerald" size="lg" className="px-6 text-[15px] max-sm:w-full" disabled={!!busy || !input.trim()} onClick={() => explain(input, undefined, links)}>
             {busy === "explaining" && <Loader2 className="animate-spin" />} {busy === "explaining" ? r.explaining : r.explain}
           </Button>
           <input
@@ -169,7 +174,9 @@ const LetterReader = ({ texts: r, dropped, onLimit, onRemaining, onReply }: Prop
     );
   }
 
-  const { letter, explanation, isScan } = result;
+  const { letter, explanation, isScan, signs } = result;
+  const { warnings } = explanation;
+  const isSuspicious = signs.length + warnings.length > 0;
   const { steps, reply } = explanation;
   const asDate = (day: string) => new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
   const left = (day: string) => {
@@ -185,7 +192,7 @@ const LetterReader = ({ texts: r, dropped, onLimit, onRemaining, onReply }: Prop
           <span className="block text-pretty text-[1.0625rem] font-medium leading-relaxed">{step.text}</span>
           {step.place && <span lang="bg" dir="ltr" className="mt-1 block text-pretty text-sm leading-relaxed text-muted-foreground">{letter.slice(step.place.start, step.place.end).replace(/\s+/g, " ")}</span>}
         </button>
-        {day ? (
+        {isSuspicious ? null : day ? (
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <p><time dateTime={day} className="font-semibold">{asDate(day)}</time> <span className={cn("text-sm", daysUntil(day) < 4 ? "font-semibold text-destructive" : "text-muted-foreground")}>{left(day)}</span></p>
             {daysUntil(day) >= 0 && (
@@ -195,7 +202,7 @@ const LetterReader = ({ texts: r, dropped, onLimit, onRemaining, onReply }: Prop
             )}
           </div>
         ) : null}
-        {!step.date && step.daysFromReceipt && (
+        {!isSuspicious && !step.date && step.daysFromReceipt && (
           <label className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
             {r.receivedOn}
             <input type="date" max={isoDate(new Date())} value={received} onChange={(ev) => setReceived(ev.target.value)} className="h-9 rounded-md border border-input bg-background px-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:[color-scheme:dark]" />
@@ -209,14 +216,26 @@ const LetterReader = ({ texts: r, dropped, onLimit, onRemaining, onReply }: Prop
   return (
     <div className="grid md:grid-cols-2">
       <div ref={resultPane} className="min-w-0 scroll-mt-20 px-4 py-5 sm:px-6 md:order-2 md:border-s md:border-border">
-        {explanation.from && <p className="text-sm font-semibold text-primary">{r.from.replace("{name}", explanation.from.text)}</p>}
+        {isSuspicious && (
+          <section role="alert" className="mb-6 rounded-xl border-2 border-destructive bg-destructive/5 p-4 sm:p-5">
+            <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-destructive"><TriangleAlert className="h-5 w-5 shrink-0" aria-hidden="true" /> {r.scam.title}</h2>
+            <p className="mt-2 text-pretty font-medium leading-relaxed">{r.scam.advice}</p>
+            <ul className="mt-3 list-disc space-y-2 ps-5 text-pretty leading-relaxed marker:text-destructive">
+              {signs.map((sign) => <li key={JSON.stringify(sign)} className="break-words">{Object.entries(sign).reduce((text, [key, value]) => text.replace(`{${key}}`, () => `\u2068${value}\u2069`), r.scam.signs[sign.kind])}</li>)}
+              {warnings.map(({ text, quote }) => (
+                <li key={text}>{text}<span lang="bg" dir="ltr" className="mt-0.5 block text-sm text-muted-foreground">{quote}</span></li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {explanation.from && !isSuspicious && <p className="text-sm font-semibold text-primary">{r.from.replace("{name}", explanation.from.text)}</p>}
         <p className="mt-1 text-pretty text-lg leading-relaxed">{explanation.about}</p>
         {!explanation.aboutIsSure && <Caution>{r.unsure}</Caution>}
         {KINDS.map((kind) => {
           const own = steps.map((step, i) => ({ step, i })).filter(({ step }) => step.kind === kind);
           return own.length > 0 && (
             <section key={kind} className="mt-6">
-              <h2 className="text-lg font-bold tracking-tight">{r[kind]}</h2>
+              <h2 className="text-lg font-bold tracking-tight">{isSuspicious && kind === "must" ? r.scam.wants : r[kind]}</h2>
               <ul className="-mx-3 mt-1">{own.map(({ step, i }) => stepRow(step, i))}</ul>
             </section>
           );
@@ -228,10 +247,10 @@ const LetterReader = ({ texts: r, dropped, onLimit, onRemaining, onReply }: Prop
           </section>
         )}
         <div className="mt-7 flex flex-wrap items-center gap-2">
-          {reply && <Button variant="emerald" size="lg" className="px-5" onClick={() => onReply(reply)}>{r.reply}</Button>}
-          <Button variant="outline" size="lg" className="px-4" onClick={() => { setResult(null); setInput(""); }}>{r.another}</Button>
+          {reply && !isSuspicious && <Button variant="emerald" size="lg" className="px-5" onClick={() => onReply(reply)}>{r.reply}</Button>}
+          <Button variant="outline" size="lg" className="px-4" onClick={() => { setResult(null); setInput(""); setLinks([]); }}>{r.another}</Button>
         </div>
-        <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">{isScan && `${r.scan} `}{r.note}</p>
+        <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">{isScan && `${r.scan} `}{!isSuspicious && `${r.scam.none} `}{r.note}</p>
       </div>
 
       <div className="min-w-0 border-t border-border bg-secondary/30 md:order-1 md:border-t-0">

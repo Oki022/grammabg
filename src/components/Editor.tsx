@@ -74,9 +74,7 @@ const Editor = () => {
   const [input, setInput] = useState(readFirstText);
   // Whoever chose a tab finds it again. The others start with what most people come for in their language.
   const [chosenMode, setMode] = useState(() => (input ? "text" : localStorage.getItem(MODE_KEY)) as Mode | null);
-  const { received } = t;
-  // Received letters are explained in the languages of those who cannot read Bulgarian.
-  const mode = (chosenMode === "letter" && !received ? null : chosenMode) ?? (language === "bg" ? "document" : "text");
+  const mode = chosenMode ?? (language === "bg" ? "document" : "text");
   /** The letter stays open while the visitor looks at another tab. */
   const [letterSeen, setLetterSeen] = useState(false);
   const [dropped, setDropped] = useState<File[]>([]);
@@ -357,14 +355,14 @@ const Editor = () => {
       >
         <div className="flex items-center gap-2 border-b border-border px-2 py-2 sm:px-3">
           <div role="group" aria-label={e.whatToFix} className="inline-flex rounded-lg bg-foreground/[0.07] p-1">
-            {([["document", FileText, e.tabDocument], ["text", Type, e.tabText], ...(received ? [["letter", MailOpen, received.tab] as const] : [])] as const).map(([value, Icon, label]) => (
+            {([["document", FileText, e.tabDocument], ["text", Type, e.tabText], ["letter", MailOpen, t.received.tab]] as const).map(([value, Icon, label]) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={mode === value}
                 onClick={() => setMode(value)}
                 className={cn(
-                  "inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:px-2.5 sm:px-4",
+                  "inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:px-2.5 sm:px-4",
                   mode === value ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -405,10 +403,10 @@ const Editor = () => {
           </Suspense>
         )}
 
-        {received && letterSeen && (
+        {letterSeen && (
           <div className={cn(mode !== "letter" && "hidden")}>
             <Suspense fallback={<div className="grid min-h-[340px] place-items-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}>
-              <LetterReader key={language} texts={received} dropped={dropped} onLimit={showLimit} onRemaining={updateChecks} onReply={writeReply} />
+              <LetterReader key={language} dropped={dropped} onLimit={showLimit} onRemaining={updateChecks} onReply={writeReply} />
             </Suspense>
           </div>
         )}

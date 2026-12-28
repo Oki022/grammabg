@@ -1,38 +1,6 @@
 import type { Plural } from "../languages";
 
 /** The Bulgarian texts. They also say which texts every other language needs. */
-/** Explains a Bulgarian letter to the person who received it. The words of the example are written by hand. */
-export interface ReceivedTexts {
-  tab: string;
-  title: string;
-  intro: string;
-  placeholder: string;
-  choose: string;
-  explain: string;
-  explaining: string;
-  private: string;
-  tooLong: string;
-  fileType: string;
-  failed: string;
-  from: string;
-  must: string;
-  may: string;
-  know: string;
-  missing: string;
-  letter: string;
-  today: string;
-  passed: string;
-  calendar: string;
-  receivedOn: string;
-  unsure: string;
-  notFound: string;
-  scan: string;
-  note: string;
-  reply: string;
-  another: string;
-  daysLeft: Plural;
-  example: { from: { text: string; quote: string }; about: string; steps: string[]; reply: string };
-}
 
 export const bg = {
   /** The title and the summary that search engines show. */
@@ -262,8 +230,62 @@ export const bg = {
       monthly: { title: "Страниците за месеца свършиха", desc: "Pro включва 1000 страници на месец. Новите идват на първо число." },
     },
   },
-  /** Only in the other languages: who reads Bulgarian needs no explanation in Bulgarian. */
-  received: undefined as ReceivedTexts | undefined,
+  /** Explains a letter or an e-mail that somebody received. The words of the example are written by hand. */
+  received: {
+    tab: "Писмо",
+    title: "Какво иска от Вас полученото писмо?",
+    intro: "Снимайте писмото или поставете текста на имейла. С прости думи казваме от кого е, какво трябва да направите и до кога. Ако изглежда фалшиво, Ви предупреждаваме.",
+    placeholder: "Поставете текста на писмото или имейла тук…",
+    choose: "Изберете снимка или файл",
+    explain: "Обясни писмото",
+    explaining: "Четем писмото…",
+    private: "Снимката остава на Вашето устройство, изпраща се само текстът. Личните номера (ЕГН, ЛНЧ), които разпознаем, се скриват преди това. Писмото не се записва в историята Ви.",
+    tooLong: "Текстът е по-дълъг от 10 страници. Поставете само самото писмо.",
+    fileType: "Изберете един PDF, един Word файл или снимки.",
+    failed: "Не успяхме да обясним писмото. Моля, опитайте отново.",
+    from: "От: {name}",
+    must: "Какво трябва да направите",
+    may: "Какво можете да направите",
+    know: "Какво е добре да знаете",
+    missing: "Какво липсва в писмото",
+    letter: "Писмото",
+    daysLeft: { one: "остава {n} ден", other: "остават {n} дни" } as Plural,
+    today: "днес",
+    passed: "датата е минала",
+    calendar: "Добави в календара",
+    receivedOn: "Кога получихте писмото?",
+    unsure: "Тук не сме сигурни. Покажете изречението на някого или попитайте подателя.",
+    notFound: "Не намерихме това в писмото. Не разчитайте на него, попитайте подателя.",
+    scan: "Текстът е прочетен от снимка, затова сравнете датите и сумите с листа.",
+    note: "Това е обяснение, а не правен съвет. Ако става дума за съд или голяма сума, попитайте адвокат.",
+    reply: "Напиши отговор",
+    another: "Друго писмо",
+    /** When the message looks like a fraud. */
+    scam: {
+      title: "Това съобщение може да е фалшиво",
+      advice: "Не отваряйте връзката и не изпращайте пари, пароли или данни от карта. Обадете се на институцията на номера от нейния сайт, а не на този от съобщението.",
+      wants: "Какво иска съобщението",
+      none: "Не открихме признаци на измама, но това не доказва, че съобщението е истинско.",
+      signs: {
+        hidden: "Във връзката пише {shown}, но тя отваря {host}.",
+        imitates: "Адресът {host} не е на институцията. Истинският е {official}.",
+        disguised: "Адресът {host} е написан така, че да заблуди.",
+        freeMail: "Институциите не пишат от безплатен адрес като {address}.",
+        short: "Връзката {host} скрива кой сайт се отваря.",
+      },
+    },
+    example: {
+      from: { text: "„ВиК Пример“ ООД (водоснабдяване)", quote: "" },
+      about: "Имате неплатени сметки за вода за 86,40 евро. Фирмата иска и да провери водомера Ви.",
+      steps: [
+        "Платете 86,40 евро по банков път или на касата на фирмата.",
+        "Между 9:00 и 12:00 часа някой трябва да е вкъщи. Служител ще дойде да провери водомера.",
+        "Ако не платите навреме, ще спрат водата.",
+        "Можете да възразите писмено до 14 дни, след като получите писмото.",
+      ],
+      reply: "Здравейте,\n\nПолучих Вашето писмо № 1482. Платих 86,40 евро на [дата]. За проверката на водомера ще бъда вкъщи.\n\nС уважение,\n[име и фамилия]",
+    },
+  },
   history: {
     title: "История",
     inAccount: "Пази се в акаунта Ви.",

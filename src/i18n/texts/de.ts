@@ -236,10 +236,10 @@ export const de: Texts = {
     },
   },
   received: {
-    tab: "Brief erhalten",
-    title: "Was will der bulgarische Brief von Ihnen?",
-    intro: "Fotografieren Sie den Brief oder fügen Sie den Text ein. Wir schreiben Ihnen auf Deutsch, von wem er ist, was Sie tun müssen und bis wann.",
-    placeholder: "Text des Briefes hier einfügen…",
+    tab: "Brief",
+    title: "Was will der Brief oder die E-Mail von Ihnen?",
+    intro: "Fotografieren Sie den Brief oder fügen Sie die E-Mail ein. Wir schreiben Ihnen auf Deutsch, von wem sie kommt, was Sie tun müssen und bis wann. Wirkt sie gefälscht, warnen wir Sie.",
+    placeholder: "Text des Briefes oder der E-Mail hier einfügen…",
     choose: "Foto oder Datei wählen",
     explain: "Brief erklären",
     explaining: "Der Brief wird gelesen…",
@@ -264,6 +264,20 @@ export const de: Texts = {
     note: "Das ist eine Erklärung, keine Rechtsberatung. Geht es um ein Gericht oder viel Geld, fragen Sie einen Anwalt.",
     reply: "Antwort auf Bulgarisch schreiben",
     another: "Anderer Brief",
+    /** When the message looks like a fraud. */
+    scam: {
+      title: "Diese Nachricht könnte gefälscht sein",
+      advice: "Öffnen Sie den Link nicht und senden Sie kein Geld, keine Passwörter und keine Kartendaten. Rufen Sie die Behörde unter der Nummer auf ihrer eigenen Website an, nicht unter der aus der Nachricht.",
+      wants: "Was die Nachricht will",
+      none: "Wir haben keine Anzeichen für Betrug gefunden, aber das beweist nicht, dass die Nachricht echt ist.",
+      signs: {
+        hidden: "Im Link steht {shown}, aber er öffnet {host}.",
+        imitates: "Die Adresse {host} gehört nicht der Behörde oder Firma. Die echte ist {official}.",
+        disguised: "Die Adresse {host} ist so geschrieben, dass sie täuscht.",
+        freeMail: "Behörden schreiben nicht von einer kostenlosen Adresse wie {address}.",
+        short: "Der Link {host} verbirgt, welche Seite er öffnet.",
+      },
+    },
     example: {
       from: { text: "„ВиК Пример“ ООД (Wasserversorger)", quote: "" },
       about: "Sie haben offene Wasserrechnungen über 86,40 Euro. Die Firma will außerdem Ihren Wasserzähler prüfen.",

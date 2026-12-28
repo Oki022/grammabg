@@ -20,6 +20,8 @@ export interface Explanation {
   about: string;
   steps: Step[];
   missing: string[];
+  /** Signs of a fraud in the words of the message. */
+  warnings: { text: string; quote: string }[];
   /** A draft of the answer, in the reader's language. */
   reply: string | null;
 }
@@ -80,6 +82,8 @@ const dateStandsIn = (date: string, quote: string) => {
 /** Compares the explanation with the letter. What cannot be found there is marked as unsure. */
 export const checkExplanation = (letter: string, explanation: Explanation, isUnclear: (place: Place) => boolean = () => false): CheckedExplanation => ({
   ...explanation,
+  // A false alarm is harmful too, so a warning needs its sentence in the letter.
+  warnings: explanation.warnings.filter(({ quote }) => findQuote(letter, quote)),
   aboutIsSure: numbersStandIn(explanation.about, letter),
   steps: explanation.steps.map((step) => {
     const place = findQuote(letter, step.quote);

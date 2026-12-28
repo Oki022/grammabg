@@ -351,7 +351,7 @@ serve(async (req: Request) => {
     const supabaseAdmin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SERVICE_ROLE_KEY')!);
 
     const { text, fileBase64, fingerprint, readBackIn, withProgress, explainIn } = await req.json();
-    const explainLanguage = READER_LANGUAGES.get(explainIn);
+    const explainLanguage = explainIn === 'bg' ? 'Bulgarian, in simple everyday words without official language' : READER_LANGUAGES.get(explainIn);
     if (explainIn && !explainLanguage) throw new RequestError(400, 'Unknown language');
 
     // Who is asking. Visitors are counted per browser and per address, accounts per account.

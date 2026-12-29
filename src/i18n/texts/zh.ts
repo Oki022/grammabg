@@ -163,6 +163,7 @@ export const zh: Texts = {
     emailPlaceholder: "您的电子邮箱",
     messagePlaceholder: "您想对我们说什么？",
     successMessage: "谢谢！我们会尽快回复您。",
+    tooMany: "今天我们收到的消息过多，请明天再试。",
     replyTime: "我们通常在 1–2 个工作日内回复。",
   },
   pricing: {

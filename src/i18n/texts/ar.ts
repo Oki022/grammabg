@@ -163,6 +163,7 @@ export const ar: Texts = {
     emailPlaceholder: "بريدك الإلكتروني",
     messagePlaceholder: "ماذا تود أن تقول لنا؟",
     successMessage: "شكراً! سنرد عليك قريباً.",
+    tooMany: "وصلتنا اليوم رسائل كثيرة جدًا. حاول مرة أخرى غدًا.",
     replyTime: "نرد عادة خلال يوم أو يومي عمل.",
   },
   pricing: {

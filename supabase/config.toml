@@ -44,6 +44,13 @@ verify_jwt = false
 import_map = "./functions/delete-account/deno.json"
 entrypoint = "./functions/delete-account/index.ts"
 
+[functions.contact]
+enabled = true
+# Visitors without an account write too. The function limits the messages per address.
+verify_jwt = false
+import_map = "./functions/contact/deno.json"
+entrypoint = "./functions/contact/index.ts"
+
 [functions.cancel-subscription]
 enabled = true
 verify_jwt = true

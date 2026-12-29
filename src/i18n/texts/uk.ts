@@ -163,6 +163,7 @@ export const uk: Texts = {
     emailPlaceholder: "Ваша ел. пошта",
     messagePlaceholder: "Що ви хочете нам сказати?",
     successMessage: "Дякуємо! Ми скоро відповімо.",
+    tooMany: "Сьогодні ми отримали забагато повідомлень. Спробуйте завтра.",
     replyTime: "Зазвичай ми відповідаємо за 1–2 робочі дні.",
   },
   pricing: {

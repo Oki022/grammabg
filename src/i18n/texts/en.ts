@@ -163,6 +163,7 @@ export const en: Texts = {
     emailPlaceholder: "Your email",
     messagePlaceholder: "Tell us what's on your mind...",
     successMessage: "Thanks! We'll get back to you soon.",
+    tooMany: "We received too many messages today. Please try again tomorrow.",
     replyTime: "We usually reply within 1–2 business days.",
   },
   pricing: {

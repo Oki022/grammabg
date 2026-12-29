@@ -163,6 +163,7 @@ export const ru: Texts = {
     emailPlaceholder: "Ваша эл. почта",
     messagePlaceholder: "Что вы хотите нам сказать?",
     successMessage: "Спасибо! Мы скоро ответим.",
+    tooMany: "Сегодня мы получили слишком много сообщений. Попробуйте завтра.",
     replyTime: "Обычно мы отвечаем за 1–2 рабочих дня.",
   },
   pricing: {

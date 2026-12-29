@@ -163,6 +163,7 @@ export const de: Texts = {
     emailPlaceholder: "Ihre E-Mail-Adresse",
     messagePlaceholder: "Was möchten Sie uns sagen?",
     successMessage: "Danke! Wir melden uns bald.",
+    tooMany: "Wir haben heute zu viele Nachrichten erhalten. Bitte versuchen Sie es morgen wieder.",
     replyTime: "Wir antworten meistens innerhalb von 1–2 Werktagen.",
   },
   pricing: {

@@ -60,6 +60,7 @@ const content: Record<"bg" | "en", {
         p: [
           "Supabase — хостинг на базата данни и услуга за автентикация. Съхранява акаунта, абонаментния статус и данните за употреба.",
           "Stripe — обработка на плащания и управление на абонаменти. Stripe обработва данните на картата ви съгласно своята политика за поверителност.",
+          "Resend — изпраща имейлите за смяна на парола и ни доставя съобщенията от формата за контакт. Получава имейл адреса и съдържанието на съобщението.",
           "Vercel — хостинг на уебсайта и обслужване на съдържанието.",
           "Доставчик на езикови модели — получава текста ви единствено за целите на корекцията, в рамките на конкретната заявка.",
           "Google Analytics — анонимна статистика за посещаемост.",
@@ -71,7 +72,7 @@ const content: Record<"bg" | "en", {
         h: "5. Срок на съхранение",
         p: [
           "Данните на акаунта се съхраняват, докато акаунтът ви е активен. Можете да го изтриете от страницата „Профил“, заедно с историята и данните за употреба.",
-          "Данните за употреба без акаунт и всички IP адреси, по които броим проверките и новите акаунти, се изтриват, след като денят изтече. Данните за употреба на акаунтите се пазят, докато акаунтът е активен.",
+          "Данните за употреба без акаунт и всички IP адреси, по които броим проверките, новите акаунти и съобщенията, се изтриват, след като денят изтече. Данните за употреба на акаунтите се пазят, докато акаунтът е активен.",
           "Историята на поправките в акаунта ви се съхранява, докато не я изтриете или не закриете акаунта си.",
           "Съобщенията от формата за контакт се съхраняват до 12 месеца.",
           "Данните за фактуриране се съхраняват от Stripe съгласно приложимото счетоводно законодателство.",
@@ -169,6 +170,7 @@ const content: Record<"bg" | "en", {
         p: [
           "Supabase — database hosting and authentication. Stores your account, subscription status and usage data.",
           "Stripe — payment processing and subscription management. Stripe handles your card details under its own privacy policy.",
+          "Resend — sends the password emails and delivers the messages from the contact form to us. It receives the email address and the content of the message.",
           "Vercel — website hosting and content delivery.",
           "Language model provider — receives your text solely for the purpose of the correction, within the scope of that single request.",
           "Google Analytics — anonymous traffic statistics.",
@@ -180,7 +182,7 @@ const content: Record<"bg" | "en", {
         h: "5. Retention period",
         p: [
           "Account data is kept for as long as your account is active. You can delete the account on the “Profile” page, together with its history and usage data.",
-          "Usage data of visitors without an account and all IP addresses, by which we count checks and new accounts, are deleted after the day has passed. Usage data of accounts is kept while the account is active.",
+          "Usage data of visitors without an account and all IP addresses, by which we count checks, new accounts and messages, are deleted after the day has passed. Usage data of accounts is kept while the account is active.",
           "The history in your account is kept until you delete it or close your account.",
           "Contact form messages are kept for up to 12 months.",
           "Billing records are retained by Stripe in accordance with applicable accounting law.",

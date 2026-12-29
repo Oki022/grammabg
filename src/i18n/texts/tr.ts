@@ -163,6 +163,7 @@ export const tr: Texts = {
     emailPlaceholder: "E-posta adresiniz",
     messagePlaceholder: "Ne söylemek istersiniz?",
     successMessage: "Teşekkürler! Yakında size döneriz.",
+    tooMany: "Bugün çok fazla mesaj aldık. Lütfen yarın tekrar deneyin.",
     replyTime: "Genellikle 1–2 iş günü içinde cevap veririz.",
   },
   pricing: {

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import JSZip from "https://esm.sh/jszip"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { explainIn as explainInLanguage, explainPrompt, letterToExplain } from './explain.ts'
+import { addressOf } from '../_shared/address.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -341,10 +342,6 @@ const answerWithReadBack = (body: { result: string }, language: string, apiKey: 
 
 const answer = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-
-// The first one is written by Cloudflare. A visitor can write anything into the others.
-const addressOf = (req: Request) =>
-  req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';
 
 serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });

@@ -14,7 +14,7 @@ IF INPUT IS IN ANOTHER LANGUAGE:
 IF INPUT IS ALREADY BULGARIAN:
 - Fix ONLY real errors: spelling mistakes, grammar errors, wrong punctuation, missing spaces.
 - DO NOT change correct text. DO NOT rephrase. DO NOT rewrite sentences that are already correct.
-- DO NOT change capitalization unless it is genuinely wrong.
+- DO NOT change capitalization unless it is genuinely wrong. A sentence that starts with a lowercase letter is genuinely wrong, also at the very beginning of the text. So is EVERY name of a person, city or country in lowercase: "живея в българия." → "Живея в България."
 - Preserve the EXACT structure, line breaks, and formatting of the original text.
 - If text has no errors, return it exactly as-is with corrections as [].
 
@@ -28,7 +28,7 @@ CRITICAL — BULGARIAN GENDER AGREEMENT:
 - NEVER change adjective gender unless it is genuinely wrong.
 
 CRITICAL RULES:
-- Do NOT change proper nouns, person names, city names, numbers, dates, reference codes.
+- Do NOT change proper nouns, person names, city names (except for a missing capital letter), numbers, dates, reference codes.
 - Do NOT add or remove sentences.
 - Do NOT replace a punctuation mark that is already correct with a different one (do not change a comma to "!" or ".", or a period to "!").
 - A salutation or greeting that stands on its own, with no sentence following it, ends with a comma. Never end it with a period or an exclamation mark.

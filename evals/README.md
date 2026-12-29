@@ -14,7 +14,7 @@ run and gated in CI.
 ## What is tested
 
 Both live correction prompts, the one for plain text and the one for Word and PDF
-files, are run against a fixed dataset of **49 Bulgarian test cases**, each a
+files, are run against a fixed dataset of **50 Bulgarian test cases**, each a
 sentence paired with the exact text the model is expected to return.
 
 The prompts are not copied. `prompts/production.mjs` imports the same file as the
@@ -28,7 +28,7 @@ tested without any extra step.
 | Punctuation | 6 | Missing commas: salutation, vocative, `че`, relative clauses |
 | Definite article | 5 | `пълен` vs `кратък член` — `Договорът е…` vs `Подписахме договора` |
 | Agreement | 5 | Gender and number: `Фактурата е издадена`, `Данните попадат` |
-| Capitalization | 3 | Sentence start, city and country names |
+| Capitalization | 4 | Sentence start, names of people, cities and countries |
 | Word split / join | 3 | `докумен ти` → `документи` (typical of text extracted from `.docx`) |
 | **No-op** | 11 | Already correct text that **must come back unchanged** |
 | Multi-error | 3 | Several errors in one sentence, graded by a second model |
@@ -54,7 +54,7 @@ corrected text: …`), and any response whose length differs from the input by m
 than 40% — a reliable signal that the model rewrote the text instead of
 correcting it.
 
-**2. Exact match** (JavaScript assertion, 46 cases)
+**2. Exact match** (JavaScript assertion, 47 cases)
 The corrected text must equal the expected string character for character.
 Deliberately strict: for single, unambiguous fixes there is exactly one right
 answer, and a fuzzy check would hide drift.
@@ -93,7 +93,7 @@ npx --yes promptfoo@latest view
 The key is never committed; see `.env.example`. In CI it is a secret pipeline
 variable.
 
-**Cost:** 98 completions plus 6 judge calls per run on `gpt-6-luna`, a few cents.
+**Cost:** 100 completions plus 6 judge calls per run on `gpt-6-luna`, a few cents.
 Local runs are cached by promptfoo, so re-running an unchanged suite is
 free. CI runs with `--no-cache`, because the point of a nightly run is to detect
 drift in the model's behaviour.
@@ -154,6 +154,9 @@ The eval step itself is marked `continueOnError`, because `promptfoo` exits
 non-zero on the first failing assertion. The threshold script is the actual gate,
 so one flaky case does not turn the pipeline red while a real regression does.
 
+A single run says little about a rare mistake. After a prompt change, start the
+pipeline by hand with `repeat` set to 3: every case then runs three times.
+
 Set the threshold from a measured baseline, not from a guess: run the suite, note
 the pass rate, then set the threshold a few points below it.
 
@@ -169,7 +172,7 @@ text back into the Word file, and the daily limits.
 evals/
   promptfooconfig.yaml      provider, shared assertions, dataset reference
   prompts/production.mjs    the live prompts, imported from the server code
-  tests/cases.yaml          49 test cases
+  tests/cases.yaml          50 test cases
   scripts/check-prompts.mjs     damaged letters, no model needed
   scripts/read-answer.mjs       takes the corrected text out of the JSON answer
   scripts/check-threshold.mjs   CI quality gate

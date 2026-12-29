@@ -9,6 +9,13 @@
 trigger: none          # not run on every push — the dataset and prompt change rarely
 pr: none
 
+parameters:
+  - name: repeat
+    displayName: "How often each case runs (3 after a prompt change)"
+    type: number
+    default: 1
+    values: [1, 3, 5]
+
 schedules:
   - cron: "0 4 * * *"  # 04:00 UTC daily
     displayName: Nightly LLM eval
@@ -35,7 +42,7 @@ steps:
     workingDirectory: evals
 
   - script: |
-      npx --yes promptfoo@latest eval -c promptfooconfig.yaml -o results.json -o results.html --no-cache
+      npx --yes promptfoo@latest eval -c promptfooconfig.yaml -o results.json -o results.html --no-cache --repeat ${{ parameters.repeat }}
     displayName: "Run LLM evals"
     workingDirectory: evals
     continueOnError: true   # promptfoo exits non-zero on the first failing case; the gate below decides

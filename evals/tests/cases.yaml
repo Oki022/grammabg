@@ -180,6 +180,11 @@
     input: "работим с фирми от българия и гърция."
     expected: "Работим с фирми от България и Гърция."
 
+- description: "capitalization — person and city name"
+  vars:
+    input: "вчера мария пристигна от пловдив."
+    expected: "Вчера Мария пристигна от Пловдив."
+
 - description: "capitalization — sentence start only"
   vars:
     input: "моля, изпратете фактурата."

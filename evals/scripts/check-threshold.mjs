@@ -45,7 +45,11 @@ for (const [name, { passed, total, failed }] of prompts) {
   const rate = passed / total;
   if (rate < threshold) below.push(name);
   console.log(`\n${rate < threshold ? "FAIL" : "ok  "}  ${name}: ${passed}/${total} (${percent(rate)})`);
-  for (const description of failed) console.log(`        - ${description}`);
+  // With --repeat the same case can fail more than once.
+  for (const description of new Set(failed)) {
+    const times = failed.filter((other) => other === description).length;
+    console.log(`        - ${description}${times > 1 ? ` (${times} times)` : ""}`);
+  }
 }
 console.log("");
 

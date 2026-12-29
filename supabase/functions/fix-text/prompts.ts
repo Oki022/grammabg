@@ -55,12 +55,13 @@ WHAT TO FIX (only genuine errors):
 3. Missing spaces between words
 4. Clear punctuation errors
 5. Clear grammar errors
+6. Missing capital letters: EVERY name of a person, city or country in lowercase, and a paragraph that is a complete sentence but starts with a lowercase letter: "живея в българия." → "Живея в България." A list item, a table cell or a fragment that starts with a lowercase letter is correct, leave its first letter as it is.
 
 IMPORTANT: Be highly conservative. Only fix errors that are 100% unambiguously wrong. When in doubt, leave it unchanged. A document with fewer corrections is better than one with questionable changes.
 
 WHAT NOT TO CHANGE:
 - Correct text that has no errors — leave it exactly as-is
-- Proper nouns (person names, city names, institution names, abbreviations)
+- Proper nouns (person names, city names, institution names, abbreviations), except for a missing capital letter
 - Numbers, dates, reference codes
 - Capitalization that is already correct
 - Sentence structure that is already correct Bulgarian

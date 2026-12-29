@@ -190,6 +190,11 @@
     input: "моля, изпратете фактурата."
     expected: "Моля, изпратете фактурата."
 
+- description: "no-op — list item in lowercase"
+  vars:
+    input: "копие от лична карта;"
+    expected: "копие от лична карта;"
+
 # ─────────────────────────────────────────────────────────────
 # WORD SPLIT / JOIN — typical of text extracted from .docx runs
 # ─────────────────────────────────────────────────────────────

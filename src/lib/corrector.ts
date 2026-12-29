@@ -167,18 +167,23 @@ export interface BlocksResult {
  * Corrects the paragraphs of a document. Only their text is sent, packed as a plain file without formatting;
  * the user's own file, with its pictures and signatures, stays in the browser.
  */
-export const correctBlocks = async (
-  blocks: string[],
-  { maxChars = Infinity, onProgress }: { maxChars?: number; onProgress?: OnProgress } = {},
-): Promise<BlocksResult> => {
+/** The paragraphs that are sent when only so many letters are allowed. */
+export const piecesWithin = (blocks: string[], maxChars: number) => {
   let budget = maxChars;
-  const pieces = blocks.map((text, block) => ({ text, block })).filter(({ text }) => {
+  return blocks.map((text, block) => ({ text, block })).filter(({ text }) => {
     // What does not fit ends the checked part, so that no gaps are left in the middle.
     if (budget < text.length) budget = 0;
     if (!hasWords(text) || !budget || text.length > REQUEST_CHARS) return false;
     budget -= text.length;
     return true;
   });
+};
+
+export const correctBlocks = async (
+  blocks: string[],
+  { maxChars = Infinity, onProgress }: { maxChars?: number; onProgress?: OnProgress } = {},
+): Promise<BlocksResult> => {
+  const pieces = piecesWithin(blocks, maxChars);
 
   const corrected: (string | undefined)[] = blocks.map(() => undefined);
   const requests = splitIntoRequests(pieces);

@@ -1,11 +1,15 @@
+import type { PDFDocument } from "@cantoo/pdf-lib";
+import regularFontUrl from "@/assets/fonts/NotoSans-Cyrillic.ttf?url";
 import fontUrl from "@/assets/fonts/NotoSans-SemiBold-Cyrillic.ttf?url";
-import { replacementOf, type DocumentChange } from "./changes";
+import { applyChanges, replacementOf, type DocumentChange } from "./changes";
 import type { TableCell } from "./checks";
+import type { SpareFont, TextEdit } from "./pdfText";
 import type { ScannedWord } from "./scan";
 
 /**
- * Reads a PDF and writes the corrections on its own pages, the way a teacher marks a paper:
- * the wrong word is underlined and the right one stands above it.
+ * Reads a PDF and gives it back corrected. Either the words are changed in the text itself (see pdfText.ts), or the
+ * corrections are written on the pages, the way a teacher marks a paper: the wrong word is underlined and the
+ * right one stands above it.
  */
 
 type PdfSource = Awaited<ReturnType<typeof import("pdfjs-dist")["getDocument"]>["promise"]>;
@@ -119,17 +123,9 @@ export class PdfFile {
       const { width, height } = proxy.getViewport({ scale: 1 });
       pageSizes.push({ width, height });
       const content = await proxy.getTextContent();
-      const own: Item[] = [];
+      const own = readItems(content, page);
       found.push(own);
       if (proxy.rotate && !content.items.some((raw) => "str" in raw && raw.str.trim())) hasTurnedScan = true;
-      for (const raw of content.items) {
-        // Spaces are read from the distances: between two table cells there is often one very wide space.
-        if (!("str" in raw) || !raw.str.trim()) continue;
-        const [a, b, , d, x, y] = raw.transform as number[];
-        // Text that is turned sideways is left alone.
-        if (Math.abs(b) > Math.abs(a) * 0.05) continue;
-        own.push({ page, text: raw.str, x, y, width: raw.width, size: Math.abs(d) || raw.height, family: content.styles[raw.fontName]?.fontFamily ?? "sans-serif" });
-      }
     }
 
     const pictures = found.flatMap((own, i) => (own.length ? [] : [i + 1]));
@@ -151,40 +147,7 @@ export class PdfFile {
 
     const items: Item[] = [];
     const segments: Segment[] = [];
-    for (const [i, own] of found.entries()) {
-      const page = i + 1;
-      let current: Segment | null = null;
-      for (const raw of own) {
-        const { x, y, size, width } = raw;
-        // The small numbers of footnotes would stick to the words beside them.
-        const isDigits = /^\d+$/.test(raw.text.trim());
-        if (isDigits && current && current.page === page && size < current.size * 0.75) continue;
-        if (current && /^\d+$/.test(current.text.trim()) && current.size < size * 0.75) {
-          segments.pop();
-          current = null;
-        }
-        const gap: number = current ? x - current.right : 0;
-        const sameLine = current !== null && current.page === page && Math.abs(current.y - y) < size * 0.4 && gap > -size && gap < size * 2.2;
-        if (!sameLine) {
-          current = { text: "", places: [], page, x, right: x, y, size };
-          segments.push(current);
-        } else if (gap > size * 0.15 && !/\s$/.test(current!.text) && !/^\s/.test(raw.text)) {
-          current!.text += " ";
-          current!.places.push(null);
-        }
-        const item = items.length;
-        items.push(raw);
-        current!.text += raw.text;
-        for (let at = 0; at < raw.text.length; at++) current!.places.push({ item, at });
-        current!.right = x + width;
-        current!.size = Math.max(current!.size, size);
-      }
-    }
-
-    for (let i = 1; i < segments.length; i++) {
-      const [a, b] = [segments[i - 1], segments[i]];
-      if (a.page === b.page && Math.abs(a.y - b.y) < Math.min(a.size, b.size) * 0.4) a.cell = b.cell = true;
-    }
+    for (const own of found) segments.push(...toSegments(own, items));
 
     const letters = segments.map((s) => s.text).join("").replace(/\s/g, "");
     if (letters.length < 3 || !/\p{L}/u.test(letters)) throw new UnreadableError();
@@ -297,13 +260,82 @@ export class PdfFile {
 
   /** The user's own PDF with the corrections written on it. `explain` is the note that opens on a click. */
   async build(changes: DocumentChange[], explain: (c: DocumentChange) => string): Promise<Blob> {
-    const [{ PDFDocument, PDFName, PDFHexString, rgb }, fontkit, fontFile] = await Promise.all([
-      import("@cantoo/pdf-lib"), import("@pdf-lib/fontkit"), fetch(fontUrl),
-    ]);
-    if (!fontFile.ok) throw new Error("Font could not be loaded.");
+    const { PDFDocument } = await import("@cantoo/pdf-lib");
     const pdf = await PDFDocument.load(this.data);
-    pdf.registerFontkit(fontkit.default);
-    const font = await pdf.embedFont(await fontFile.arrayBuffer(), { subset: false });
+    await this.mark(pdf, changes, explain);
+    return toBlob(await pdf.save());
+  }
+
+  /** Whether the words can be changed in the text itself. On a picture they can only be marked. */
+  get hasText() {
+    return this.scannedPages.size < this.pageCount;
+  }
+
+  /**
+   * The user's own PDF with the right words in the text. What cannot be changed there is marked, as in `build`,
+   * and `marked` says how many places that are.
+   */
+  async buildClean(changes: DocumentChange[], explain: (c: DocumentChange) => string): Promise<{ blob: Blob; marked: number }> {
+    const [lib, { PdfText }] = await Promise.all([import("@cantoo/pdf-lib"), import("./pdfText")]);
+    const left = new Set(changes.filter((change) => this.isScanned(change.block)).map((change) => change.id));
+    // Every changed page is read again before it is given out. A page that does not say what it should is only marked.
+    for (;;) {
+      const pdf = await lib.PDFDocument.load(this.data);
+      const edits = this.textEdits(changes.filter((change) => !left.has(change.id)));
+      let failed = new Set<number>();
+      if (edits.length) {
+        const text = new PdfText(lib, pdf);
+        const spare = text.needsSpare(edits) ? { regular: await embedSpare(pdf, regularFontUrl), bold: await embedSpare(pdf, fontUrl) } : null;
+        failed = text.write(edits, spare);
+      }
+      const written = changes.filter((change) => !left.has(change.id) && !failed.has(change.id));
+      const wrong = written.length ? await this.wrongPages(await pdf.save(), written) : new Set<number>();
+      if (wrong.size) {
+        written.filter((change) => wrong.has(this.pageOf(change.block))).forEach((change) => left.add(change.id));
+        continue;
+      }
+      const marked = changes.filter((change) => left.has(change.id) || failed.has(change.id));
+      if (marked.length) await this.mark(pdf, marked, explain);
+      return { blob: toBlob(await pdf.save()), marked: marked.length };
+    }
+  }
+
+  /** The page a paragraph starts on. */
+  pageOf(block: number): number {
+    return this.items[this.places[block].find(Boolean)!.item].page;
+  }
+
+  private textEdits(changes: DocumentChange[]): TextEdit[] {
+    const byBlock = new Map<number, DocumentChange[]>();
+    for (const change of changes) byBlock.set(change.block, [...(byBlock.get(change.block) ?? []), change]);
+    return [...byBlock].map(([block, own]) => ({
+      text: this.blocks[block],
+      places: this.places[block].map((place) => place && { page: this.items[place.item].page, item: this.items[place.item], at: place.at }),
+      changes: own.map((change) => ({ id: change.id, start: change.start, end: change.end, replacement: replacementOf(change) })),
+    }));
+  }
+
+  /** Reads the changed pages of the new file and compares them with the corrected text. */
+  private async wrongPages(data: Uint8Array, changes: DocumentChange[]): Promise<Set<number>> {
+    const { getDocument } = await import("pdfjs-dist");
+    const source = await getDocument({ data, isEvalSupported: false }).promise;
+    const plain = (texts: string[]) => texts.join("").replace(/[\s-]/g, "");
+    const corrected = applyChanges(this.blocks, changes);
+    const wrong = new Set<number>();
+    try {
+      for (const page of new Set(changes.map((change) => this.pageOf(change.block)))) {
+        const items = readItems(await (await source.getPage(page)).getTextContent(), page);
+        const expected = corrected.filter((_, block) => this.places[block].some(Boolean) && this.pageOf(block) === page);
+        if (plain(joinLines(toSegments(items, [])).map((segment) => segment.text)) !== plain(expected)) wrong.add(page);
+      }
+    } finally {
+      source.loadingTask.destroy();
+    }
+    return wrong;
+  }
+
+  private async mark(pdf: PDFDocument, changes: DocumentChange[], explain: (c: DocumentChange) => string) {
+    const [{ PDFName, PDFHexString, rgb }, font] = await Promise.all([import("@cantoo/pdf-lib"), embedFont(pdf, fontUrl)]);
     const pages = pdf.getPages();
 
     const byId = new Map(changes.map((change) => [change.id, change]));
@@ -335,13 +367,32 @@ export class PdfFile {
       note.set(PDFName.of("Contents"), PDFHexString.fromText(explain(change)));
       target.node.addAnnot(pdf.context.register(note));
     }
-    return new Blob([(await pdf.save()) as BlobPart], { type: "application/pdf" });
   }
 
   close() {
     this.source.loadingTask.destroy();
   }
 }
+
+const toBlob = (bytes: Uint8Array) => new Blob([bytes as BlobPart], { type: "application/pdf" });
+
+const embedFont = async (pdf: PDFDocument, url: string) => {
+  const [fontkit, file] = await Promise.all([import("@pdf-lib/fontkit"), fetch(url)]);
+  if (!file.ok) throw new Error("Font could not be loaded.");
+  pdf.registerFontkit(fontkit.default);
+  return pdf.embedFont(await file.arrayBuffer(), { subset: false });
+};
+
+const embedSpare = async (pdf: PDFDocument, url: string): Promise<SpareFont> => {
+  const font = await embedFont(pdf, url);
+  const letters = new Set(font.getCharacterSet());
+  return {
+    has: (letter) => letters.has(letter.codePointAt(0)!),
+    encode: (letter) => font.encodeText(letter).toString(),
+    width: (letter, size) => font.widthOfTextAtSize(letter, size),
+    addTo: (page) => page.node.newFontDictionary("GrammaBG", font.ref).asString().slice(1),
+  };
+};
 
 type PdfPage = Awaited<ReturnType<PdfSource["getPage"]>>;
 
@@ -367,6 +418,55 @@ const placeOnPage = async (page: PdfPage, words: ScannedWord[], number: number):
     const [left, base] = viewport.convertToPdfPoint(x, y) as [number, number];
     return { page: number, text, x: left, y: base, width: width / scale, size: size / scale, family: "sans-serif", confidence };
   });
+};
+
+type TextContent = Awaited<ReturnType<PdfPage["getTextContent"]>>;
+
+const readItems = (content: TextContent, page: number): Item[] =>
+  content.items.flatMap((raw) => {
+    // Spaces are read from the distances: between two table cells there is often one very wide space.
+    if (!("str" in raw) || !raw.str.trim()) return [];
+    const [a, b, , d, x, y] = raw.transform as number[];
+    // Text that is turned sideways is left alone.
+    if (Math.abs(b) > Math.abs(a) * 0.05) return [];
+    return [{ page, text: raw.str, x, y, width: raw.width, size: Math.abs(d) || raw.height, family: content.styles[raw.fontName]?.fontFamily ?? "sans-serif" }];
+  });
+
+/** Puts the pieces of one page together to lines and cells. The pieces that are used are added to `items`. */
+const toSegments = (own: Item[], items: Item[]): Segment[] => {
+  const segments: Segment[] = [];
+  let current: Segment | null = null;
+  for (const raw of own) {
+    const { x, y, size, width } = raw;
+    // The small numbers of footnotes would stick to the words beside them.
+    const isDigits = /^\d+$/.test(raw.text.trim());
+    if (isDigits && current && size < current.size * 0.75) continue;
+    if (current && /^\d+$/.test(current.text.trim()) && current.size < size * 0.75) {
+      segments.pop();
+      current = null;
+    }
+    const gap: number = current ? x - current.right : 0;
+    const sameLine = current !== null && Math.abs(current.y - y) < size * 0.4 && gap > -size && gap < size * 2.2;
+    if (!sameLine) {
+      current = { text: "", places: [], page: raw.page, x, right: x, y, size };
+      segments.push(current);
+    } else if (gap > size * 0.15 && !/\s$/.test(current!.text) && !/^\s/.test(raw.text)) {
+      current!.text += " ";
+      current!.places.push(null);
+    }
+    const item = items.length;
+    items.push(raw);
+    current!.text += raw.text;
+    for (let at = 0; at < raw.text.length; at++) current!.places.push({ item, at });
+    current!.right = x + width;
+    current!.size = Math.max(current!.size, size);
+  }
+
+  for (let i = 1; i < segments.length; i++) {
+    const [a, b] = [segments[i - 1], segments[i]];
+    if (a.page === b.page && Math.abs(a.y - b.y) < Math.min(a.size, b.size) * 0.4) a.cell = b.cell = true;
+  }
+  return segments;
 };
 
 const findTables = (segments: Segment[]): TableCell[][][] => {

@@ -1,13 +1,19 @@
 description: GrammaBG — Bulgarian correction quality evals
 
+# The live prompts, imported from the server code. Every case runs against both.
 prompts:
-  - file://prompts/correct-bg.txt
+  - id: file://prompts/production.mjs:text
+    label: text
+  - id: file://prompts/production.mjs:documents
+    label: documents
 
 providers:
   - id: openai:chat:gpt-6-luna
+    # Like the server: JSON answers and the default temperature. The limit only stops a runaway answer.
     config:
-      temperature: 0
-      max_tokens: 600
+      response_format:
+        type: json_object
+      max_tokens: 4000
 
 # Assertions below run on EVERY test case, in addition to each case's own asserts.
 defaultTest:
@@ -16,6 +22,7 @@ defaultTest:
   # criteria silently change whenever the tool is updated.
   options:
     provider: openai:chat:gpt-6-luna
+    transform: file://scripts/read-answer.mjs
   assert:
     # 1) Output sanity: the model must return plain corrected text, nothing else.
     - type: javascript

@@ -23,6 +23,8 @@ export interface HistoryItem {
   title?: string;
   original: string;
   corrected: string;
+  /** Stored in the account, not in this browser. */
+  inAccount?: boolean;
   /** Received letters stay in this browser, also for signed-in users. */
   letter?: SavedLetter;
   /** Who saved a letter while signed in. Nobody else sees it on a shared computer. */
@@ -31,7 +33,7 @@ export interface HistoryItem {
 
 const STORAGE_KEY = "grammabg-history";
 const OFF_KEY = "grammabg-history-off";
-const MAX_ITEMS = 30;
+export const MAX_ITEMS = 30;
 const MAX_CHARS = 60_000;
 
 export const isHistoryOn = () => localStorage.getItem(OFF_KEY) === null;
@@ -94,15 +96,27 @@ export const saveLetter = (saved: SavedLetter, userId?: string) => {
   saveOnDevice({ ...newItem(), kind: "letter", title: from?.text ?? about, original: saved.letter, corrected: saved.letter, letter: saved, owner: userId });
 };
 
-export const loadHistory = async (userId?: string): Promise<HistoryItem[]> => {
+export const loadHistory = async (userId?: string, limit = MAX_ITEMS): Promise<HistoryItem[]> => {
   const device = readDevice().filter((item) => isOwn(item, userId));
   if (!userId) return device;
-  const { data } = await table().select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(MAX_ITEMS);
+  const { data } = await table().select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(limit);
   const account = ((data ?? []) as Record<string, string | null>[]).map((row): HistoryItem => ({
     id: String(row.id), createdAt: row.created_at!, original: row.original_text!, corrected: row.fixed_text!,
-    kind: row.kind === "document" ? "document" : "text", title: row.title ?? undefined,
+    kind: row.kind === "document" ? "document" : "text", title: row.title ?? undefined, inAccount: true,
   }));
-  return [...account, ...device].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, MAX_ITEMS);
+  return [...account, ...device].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+};
+
+export const deleteFromHistory = async (item: HistoryItem, userId?: string) => {
+  if (item.inAccount) {
+    // A refused deletion is no error for the database, it only deletes nothing.
+    const { data, error } = await table().delete().eq("id", item.id).eq("user_id", userId).select("id");
+    if (error || !data?.length) throw error ?? new Error("Nothing was deleted");
+    return;
+  }
+  const rest = readDevice().filter(({ id }) => id !== item.id);
+  if (rest.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(rest));
+  else localStorage.removeItem(STORAGE_KEY);
 };
 
 export const clearHistory = async (userId?: string) => {

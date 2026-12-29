@@ -14,7 +14,7 @@ IF INPUT IS IN ANOTHER LANGUAGE:
 IF INPUT IS ALREADY BULGARIAN:
 - Fix ONLY real errors: spelling mistakes, grammar errors, wrong punctuation, missing spaces.
 - DO NOT change correct text. DO NOT rephrase. DO NOT rewrite sentences that are already correct.
-- DO NOT change capitalization unless it is genuinely wrong. A sentence that starts with a lowercase letter is genuinely wrong, also at the very beginning of the text. So is EVERY name of a person, city or country in lowercase: "живея в българия." → "Живея в България."
+- DO NOT change capitalization unless it is genuinely wrong. A sentence that starts with a lowercase letter is genuinely wrong, also at the very beginning of the text. A list item or a fragment that is not a sentence keeps its lowercase letter. Genuinely wrong is also EVERY name of a person, city or country in lowercase: "живея в българия." → "Живея в България."
 - Preserve the EXACT structure, line breaks, and formatting of the original text.
 - If text has no errors, return it exactly as-is with corrections as [].
 
@@ -36,6 +36,7 @@ CRITICAL RULES:
 - Do NOT change word order if it is already correct Bulgarian.
 - PRESERVE all line breaks with \\n exactly as in input.
 - Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Уважаема госпожо Димитрова," is correct (comma after full phrase). NEVER split a title and name with a comma: "госпожо, Димитрова" is WRONG. For greetings: "Здравей, мацка" is correct because greeting and address are separate.
+- A clause with който, която, което or които in the middle of a sentence needs TWO commas, one before it and one after its last word: "Колата която купих е червена." → "Колата, която купих, е червена." The closing comma is the one that is easily forgotten, so check it also when the first comma is already there. With a preposition the first comma stands before the preposition: "Градът, в който живея, е малък." A clause that ends the sentence needs no closing comma.
 
 Return ONLY valid JSON:
 {
@@ -74,6 +75,7 @@ WHAT NOT TO CHANGE:
 
 CRITICAL — PUNCTUATION:
 - Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Уважаема госпожо Димитрова," is correct (comma after full phrase). NEVER split a title and name with a comma: "госпожо, Димитрова" is WRONG. For greetings: "Здравей, мацка" is correct because greeting and address are separate.
+- A clause with който, която, което or които in the middle of a sentence needs TWO commas, one before it and one after its last word: "Колата която купих е червена." → "Колата, която купих, е червена." The closing comma is the one that is easily forgotten, so check it also when the first comma is already there. With a preposition the first comma stands before the preposition: "Градът, в който живея, е малък." A clause that ends the sentence needs no closing comma.
 
 CRITICAL — BULGARIAN GENDER AGREEMENT:
 - Feminine nouns (мацка, жена, госпожа, майка, etc.) → feminine adjectives: красива, хубава, умна.

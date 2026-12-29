@@ -101,6 +101,31 @@
     input: "Документите които изпратихте са получени."
     expected: "Документите, които изпратихте, са получени."
 
+- description: "punctuation — both commas around a който clause"
+  vars:
+    input: "Договорът който подписахме е валиден до края на годината."
+    expected: "Договорът, който подписахме, е валиден до края на годината."
+
+- description: "punctuation — only the closing comma is missing"
+  vars:
+    input: "Поръчката, която направихте е изпратена."
+    expected: "Поръчката, която направихте, е изпратена."
+
+- description: "punctuation — relative clause with a preposition"
+  vars:
+    input: "Фирмата с която работим е от Пловдив."
+    expected: "Фирмата, с която работим, е от Пловдив."
+
+- description: "no-op — relative clause with both commas"
+  vars:
+    input: "Офертата, която получихме, е изгодна."
+    expected: "Офертата, която получихме, е изгодна."
+
+- description: "no-op — relative clause at the end of the sentence"
+  vars:
+    input: "Получихме документите, които изпратихте вчера."
+    expected: "Получихме документите, които изпратихте вчера."
+
 - description: "punctuation — missing comma after conditional clause"
   vars:
     input: "Ако имате въпроси не се колебайте да ни пишете."

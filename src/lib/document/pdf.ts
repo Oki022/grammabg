@@ -300,7 +300,8 @@ export class PdfFile {
     }
   }
 
-  private pageOf(block: number): number {
+  /** The page a paragraph starts on. */
+  pageOf(block: number): number {
     return this.items[this.places[block].find(Boolean)!.item].page;
   }
 

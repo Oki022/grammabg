@@ -344,6 +344,9 @@ export const tr: Texts = {
     scanLimit: "Yalnızca ilk {n} taranmış sayfayı okuduk.",
     unclear: "Net okunmadığı için düzeltmediğimiz kelime: {n}.",
     onlyFirst: "1800 karakterlik ilk {n} sayfa kontrol edildi. Kalanı değişmedi.",
+    /** Said after the sentence about the first pages: where that is in this file. */
+    reachPdf: "Bu dosyada {all} sayfanın {n}. sayfasına kadar.",
+    reachWord: "Bu, dosyanın %{n} kadarı.",
     batchPartial: "Bir kısmı kontrol edildi",
     incomplete: "Belgenin bir kısmı kontrol edilemedi. Biraz sonra tekrar deneyin.",
     checkedIbans: "IBAN",
@@ -364,7 +367,7 @@ export const tr: Texts = {
     suffixMarked: "düzeltmeli",
     suffixClean: "düzeltilmiş",
     batchTitle: "{n} dosya",
-    batchHint: "Word dosyaları izlenen değişikliklerle, PDF dosyaları sayfaların üstünde düzeltmelerle gelir.",
+    batchHint: "Dosyalar düzeltilmiş gelir. Bir düzeltme PDF'nin metnine yazılamazsa sayfada işaretlenir.",
     batchFailed: "Olmadı",
     batchMax: "Aynı anda en fazla {n} dosya açabilirsiniz.",
     fixBatch: "Hepsini düzelt",

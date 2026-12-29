@@ -344,6 +344,9 @@ export const uk: Texts = {
     scanLimit: "Ми прочитали лише перші сторінки скану: {n}.",
     unclear: "Нерозбірливі слова, яких ми не виправляли: {n}.",
     onlyFirst: "Перевірено перші {n} сторінок по 1800 знаків. Решта не змінилася.",
+    /** Said after the sentence about the first pages: where that is in this file. */
+    reachPdf: "У цьому файлі це до сторінки {n} з {all}.",
+    reachWord: "Це {n}% цього файлу.",
     batchPartial: "Перевірено не повністю",
     incomplete: "Частину документа не перевірено. Спробуйте ще раз трохи згодом.",
     checkedIbans: "IBAN",
@@ -364,7 +367,7 @@ export const uk: Texts = {
     suffixMarked: "з виправленнями",
     suffixClean: "виправлено",
     batchTitle: "Файлів: {n}",
-    batchHint: "У файлах Word виправлення стоять у режимі рецензування, у файлах PDF їх написано на сторінках.",
+    batchHint: "Файли надходять виправленими. Якщо виправлення не можна внести в текст PDF, його позначено на сторінці.",
     batchFailed: "Не вдалося",
     batchMax: "За один раз можна відкрити до {n} файлів.",
     fixBatch: "Виправити всі",

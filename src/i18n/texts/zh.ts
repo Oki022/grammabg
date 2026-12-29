@@ -344,6 +344,9 @@ export const zh: Texts = {
     scanLimit: "我们只识别了前 {n} 页扫描件。",
     unclear: "看不清、没有校对的词：{n}。",
     onlyFirst: "已校对前 {n} 页（每页 1800 个字符），其余部分未改动。",
+    /** Said after the sentence about the first pages: where that is in this file. */
+    reachPdf: "在这个文件里，也就是到第 {n} 页（共 {all} 页）。",
+    reachWord: "也就是这个文件的 {n}%。",
     batchPartial: "只校对了一部分",
     incomplete: "文档有一部分没有校对。请稍后再试。",
     checkedIbans: "IBAN",
@@ -364,7 +367,7 @@ export const zh: Texts = {
     suffixMarked: "带修改",
     suffixClean: "已校对",
     batchTitle: "{n} 个文件",
-    batchHint: "Word 文件带修订，PDF 文件的修改写在页面上。",
+    batchHint: "文件下载后已是校对好的版本。如果某处修改无法写进 PDF 正文，会在页面上标出。",
     batchFailed: "失败",
     batchMax: "一次最多可以打开 {n} 个文件。",
     fixBatch: "全部校对",

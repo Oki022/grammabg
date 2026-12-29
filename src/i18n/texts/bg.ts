@@ -342,6 +342,9 @@ export const bg = {
     scanLimit: "Прочетохме само първите {n} сканирани страници.",
     unclear: "Неясни думи, които не сме поправяли: {n}.",
     onlyFirst: "Проверени са първите {n} страници по 1800 знака. Останалото е без промяна.",
+    /** Said after the sentence about the first pages: where that is in this file. */
+    reachPdf: "В този файл това е до страница {n} от {all}.",
+    reachWord: "Това са {n}% от този файл.",
     batchPartial: "Проверен е само отчасти",
     incomplete: "Част от документа не беше проверена. Опитайте отново след малко.",
     checkedIbans: "IBAN",
@@ -362,7 +365,7 @@ export const bg = {
     suffixMarked: "с поправки",
     suffixClean: "поправен",
     batchTitle: "{n} файла",
-    batchHint: "Word файловете идват с проследени промени, а PDF файловете с поправки върху страниците.",
+    batchHint: "Файловете идват поправени. Ако поправка не може да влезе в текста на PDF, тя е отбелязана на страницата.",
     batchFailed: "Не успяхме",
     batchMax: "Наведнъж можете да отворите до {n} файла.",
     fixBatch: "Поправи всички",

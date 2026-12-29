@@ -344,6 +344,9 @@ export const ar: Texts = {
     scanLimit: "قرأنا أول الصفحات الممسوحة فقط: {n}.",
     unclear: "كلمات غير واضحة لم نصححها: {n}.",
     onlyFirst: "تم التحقق من أول {n} صفحة من 1800 حرف. لم يتغير الباقي.",
+    /** Said after the sentence about the first pages: where that is in this file. */
+    reachPdf: "في هذا الملف يصل ذلك إلى الصفحة {n} من {all}.",
+    reachWord: "هذا يعادل {n}% من هذا الملف.",
     batchPartial: "تم التحقق من جزء فقط",
     incomplete: "لم يتم التحقق من جزء من المستند. حاول مرة أخرى بعد قليل.",
     checkedIbans: "أرقام IBAN",
@@ -364,7 +367,7 @@ export const ar: Texts = {
     suffixMarked: "مع التصحيحات",
     suffixClean: "مصحح",
     batchTitle: "الملفات: {n}",
-    batchHint: "تأتي ملفات Word مع تغييرات متعقَّبة، وملفات PDF مع تصحيحات على الصفحات.",
+    batchHint: "تأتي الملفات مصححة. وإذا تعذّر إدخال تصحيح في نص ملف PDF فإنه يُميَّز على الصفحة.",
     batchFailed: "تعذر",
     batchMax: "أقصى عدد من الملفات في المرة الواحدة: {n}.",
     fixBatch: "صحح الكل",

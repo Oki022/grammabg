@@ -344,6 +344,9 @@ export const ru: Texts = {
     scanLimit: "Мы прочитали только первые страницы скана: {n}.",
     unclear: "Неразборчивые слова, которые мы не исправляли: {n}.",
     onlyFirst: "Проверены первые {n} страниц по 1800 знаков. Остальное не изменилось.",
+    /** Said after the sentence about the first pages: where that is in this file. */
+    reachPdf: "В этом файле это до страницы {n} из {all}.",
+    reachWord: "Это {n}% этого файла.",
     batchPartial: "Проверено не полностью",
     incomplete: "Часть документа не проверена. Попробуйте ещё раз чуть позже.",
     checkedIbans: "IBAN",
@@ -364,7 +367,7 @@ export const ru: Texts = {
     suffixMarked: "с исправлениями",
     suffixClean: "исправлено",
     batchTitle: "Файлов: {n}",
-    batchHint: "В файлах Word исправления стоят в режиме рецензирования, в файлах PDF написаны на страницах.",
+    batchHint: "Файлы приходят исправленными. Если исправление нельзя внести в текст PDF, оно отмечено на странице.",
     batchFailed: "Не удалось",
     batchMax: "За один раз можно открыть до {n} файлов.",
     fixBatch: "Исправить все",

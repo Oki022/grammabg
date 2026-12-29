@@ -344,6 +344,9 @@ export const de: Texts = {
     scanLimit: "Wir haben nur die ersten {n} gescannten Seiten gelesen.",
     unclear: "Undeutliche Wörter, die wir nicht korrigiert haben: {n}.",
     onlyFirst: "Die ersten {n} Seiten mit je 1800 Zeichen sind geprüft. Der Rest ist unverändert.",
+    /** Said after the sentence about the first pages: where that is in this file. */
+    reachPdf: "In dieser Datei ist das bis Seite {n} von {all}.",
+    reachWord: "Das sind {n} % dieser Datei.",
     batchPartial: "Nur teilweise geprüft",
     incomplete: "Ein Teil des Dokuments wurde nicht geprüft. Versuchen Sie es gleich noch einmal.",
     checkedIbans: "IBANs",
@@ -364,7 +367,7 @@ export const de: Texts = {
     suffixMarked: "mit Korrekturen",
     suffixClean: "korrigiert",
     batchTitle: "{n} Dateien",
-    batchHint: "Word-Dateien kommen mit nachverfolgten Änderungen, PDF-Dateien mit Korrekturen auf den Seiten.",
+    batchHint: "Die Dateien kommen korrigiert. Lässt sich eine Korrektur nicht in den Text einer PDF-Datei schreiben, ist sie auf der Seite markiert.",
     batchFailed: "Fehlgeschlagen",
     batchMax: "Sie können bis zu {n} Dateien auf einmal öffnen.",
     fixBatch: "Alle korrigieren",

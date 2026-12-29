@@ -53,7 +53,10 @@ const BatchWorkspace = ({ files, onClose, onLimit }: Props) => {
         const { corrected, complete, failure } = await correctBlocks(blocks, { maxChars: PRO_PAGES * PAGE_CHARS });
         const changes = findChanges(doc, corrected).changes.filter((change) => !isKept(kept, change.original));
         const isWord = doc.kind === "docx";
-        const blob = doc.kind === "docx" ? await doc.file.build(changes, "tracked", { explain }) : await doc.file.build(changes, explain);
+        const { blob, marked } = doc.kind === "docx"
+          ? { blob: await doc.file.build(changes, "clean", { explain }), marked: 0 }
+          : await doc.file.buildClean(changes, explain);
+        const suffix = marked && marked === changes.length ? d.suffixMarked : d.suffixClean;
         const findings = checkOpenDocument(doc).findings.length;
         if (doc.kind === "pdf") doc.file.close();
         update(index, {
@@ -61,7 +64,7 @@ const BatchWorkspace = ({ files, onClose, onLimit }: Props) => {
           partial: !complete || countPages(blocks) > PRO_PAGES,
           fixes: changes.length,
           findings,
-          result: { name: `${baseName(file.name)} (${d.suffixMarked}).${isWord ? "docx" : "pdf"}`, blob },
+          result: { name: `${baseName(file.name)} (${suffix}).${isWord ? "docx" : "pdf"}`, blob },
         });
         const text = (parts: string[]) => parts.filter((part) => part.trim()).join("\n");
         saveToHistory({ kind: "document", title: file.name, original: text(blocks), corrected: text(applyChanges(blocks, changes)) }, user?.id);

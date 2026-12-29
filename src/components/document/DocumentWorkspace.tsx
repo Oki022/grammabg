@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Download, FileText, Loader2, Undo2, X } from "lucide-react";
+import { Check, Download, FileText, Loader2, TriangleAlert, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
 import ChangeCard from "@/components/editor/ChangeCard";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { FixingProgress } from "@/components/FixingProgress";
-import { correctBlocks, LimitError, NetworkError, SignedOutError, SlowError, type BlocksResult } from "@/lib/corrector";
+import { correctBlocks, piecesWithin, LimitError, NetworkError, SignedOutError, SlowError, type BlocksResult } from "@/lib/corrector";
 import { applyChanges, type DocumentChange } from "@/lib/document/changes";
 import { isEdit, overlaps, placeOf, withEdits, writeAt, type Place } from "@/lib/document/edits";
 import { baseName, checkOpenDocument, countPages, findChanges, type OpenDocument, type OpenDocumentDiff } from "@/lib/document/open";
@@ -64,7 +64,18 @@ const DocumentWorkspace = ({ document: doc, name, sample, earlier, onClose, onLi
   const shown = useMemo(() => withEdits(changes, edits), [changes, edits]);
   const rightEdits = edits.filter((edit) => !report.findings.some((finding) => overlaps(finding, edit)));
   const applied = useMemo(() => changes.filter((change) => !reverted.has(change.id)), [changes, reverted]);
-  const isTooLong = pageCount > (isPro ? PRO_PAGES : FREE_PAGES);
+  const maxPages = isPro ? PRO_PAGES : FREE_PAGES;
+  const isTooLong = pageCount > maxPages;
+  const maxChars = REQUEST_CHARS * (maxPages / FREE_PAGES);
+  /** Where the checked part of a long document ends. Its own pages rarely hold exactly 1800 letters. */
+  const reach = useMemo(() => {
+    if (!isTooLong) return "";
+    const pieces = piecesWithin(blocks, maxChars);
+    if (!pieces.length) return "";
+    if (doc.kind === "pdf") return d.reachPdf.replace("{n}", String(doc.file.pageOf(pieces[pieces.length - 1].block))).replace("{all}", String(doc.file.pageCount));
+    const length = (texts: string[]) => texts.reduce((sum, text) => sum + text.length, 0);
+    return d.reachWord.replace("{n}", String(Math.max(1, Math.floor((length(pieces.map((piece) => piece.text)) / length(blocks)) * 100))));
+  }, [isTooLong, blocks, maxChars, doc, d]);
   const isFixing = progress !== null;
   // On a picture of a page the words cannot be changed, only marked.
   const isPicture = doc.kind === "pdf" && !doc.file.hasText;
@@ -85,7 +96,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, earlier, onClose, onLi
         answer = { corrected: sample, complete: true };
       } else {
         answer = await correctBlocks(blocks, {
-          maxChars: isPro ? REQUEST_CHARS * (PRO_PAGES / FREE_PAGES) : REQUEST_CHARS,
+          maxChars,
           onProgress: setProgress,
         });
       }
@@ -227,7 +238,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, earlier, onClose, onLi
             {!result && (
               <div>
                 <h2 className="text-lg font-semibold">{isFixing ? t.editor.fixing : d.readyTitle}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{isTooLong ? d.tooLong.replace("{n}", String(isPro ? PRO_PAGES : FREE_PAGES)) : sample ? d.sampleDesc : d.readyDesc}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{isTooLong ? `${d.tooLong.replace("{n}", String(maxPages))} ${reach}` : sample ? d.sampleDesc : d.readyDesc}</p>
                 {isFixing && <FixingProgress progress={progress} />}
               </div>
             )}
@@ -270,9 +281,6 @@ const DocumentWorkspace = ({ document: doc, name, sample, earlier, onClose, onLi
             )}
 
             {doc.kind === "pdf" && doc.file.scannedPages.size > 0 && <p className="text-sm text-muted-foreground">{d.scanNote}{doc.file.unreadPages > 0 && ` ${d.scanLimit.replace("{n}", String(doc.file.scannedPages.size))}`}{!!result?.unclear && ` ${d.unclear.replace("{n}", String(result.unclear))}`}</p>}
-            {result && isTooLong && (
-              <p className="text-sm font-medium">{d.onlyFirst.replace("{n}", String(isPro ? PRO_PAGES : FREE_PAGES))}</p>
-            )}
             {!!result?.skipped && <p className="text-sm text-muted-foreground">{d.skipped.replace("{n}", String(result.skipped))}</p>}
             {changes.length > 0 && (!hasBoth || list === "changes") && (
               <ul className="-mx-2">
@@ -309,10 +317,16 @@ const DocumentWorkspace = ({ document: doc, name, sample, earlier, onClose, onLi
           </div>
 
           <div className="space-y-2 border-t border-border bg-card p-4 max-lg:sticky max-lg:bottom-0">
+            {result && isTooLong && (
+              <p data-testid="only-first" className="flex gap-2 rounded-lg border border-[#e3b75a]/60 bg-[#fff6df] px-3 py-2 text-sm font-medium text-[#2b2412] dark:border-[#7a5c1c] dark:bg-[#2d2410] dark:text-[#f6ecd4]">
+                <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{d.onlyFirst.replace("{n}", String(maxPages))} {reach}</span>
+              </p>
+            )}
             {!result ? (
               <Button variant="emerald" size="lg" className="w-full text-[15px]" onClick={fix} disabled={isFixing}>
                 {isFixing && <Loader2 className="animate-spin" />}
-                {isFixing ? `${t.editor.fixing}${progress ? ` ${Math.round(progress * 100)}%` : ""}` : isTooLong ? d.fixFirst.replace("{n}", String(isPro ? PRO_PAGES : FREE_PAGES)) : d.fix}
+                {isFixing ? `${t.editor.fixing}${progress ? ` ${Math.round(progress * 100)}%` : ""}` : isTooLong ? d.fixFirst.replace("{n}", String(maxPages)) : d.fix}
               </Button>
             ) : shown.length > 0 && (
               <>

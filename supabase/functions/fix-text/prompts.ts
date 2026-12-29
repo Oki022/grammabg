@@ -32,7 +32,7 @@ CRITICAL RULES:
 - Do NOT add or remove sentences.
 - Do NOT replace a punctuation mark that is already correct with a different one (do not change a comma to "!" or ".", or a period to "!").
 - A salutation or greeting that stands on its own, with no sentence following it, ends with a comma. Never end it with a period or an exclamation mark.
-- PRESERVE any leading spaces or indentation at the start of lines — do NOT remove them.
+- PRESERVE any leading spaces or indentation at the start of lines — do NOT remove them. Long gaps made of many spaces, like in "Изготвил:          Одобрил:", are layout too: keep every space.
 - Do NOT change word order if it is already correct Bulgarian.
 - PRESERVE all line breaks with \\n exactly as in input.
 - Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Уважаема госпожо Димитрова," is correct (comma after full phrase). NEVER split a title and name with a comma: "госпожо, Димитрова" is WRONG. For greetings: "Здравей, мацка" is correct because greeting and address are separate.
@@ -53,7 +53,7 @@ const PARAGRAPHS_PROMPT = `You are an expert Bulgarian language editor. You rece
 WHAT TO FIX (only genuine errors):
 1. Spelling errors — genuinely misspelled words
 2. Words accidentally split across runs (missing spaces between words)
-3. Missing spaces between words
+3. Missing spaces between words, and a doubled space between the words of a sentence: "Изпратих  писмото." → "Изпратих писмото."
 4. Clear punctuation errors
 5. Clear grammar errors
 6. Missing capital letters: EVERY name of a person, city or country in lowercase, and a paragraph that is a complete sentence but starts with a lowercase letter: "живея в българия." → "Живея в България." A list item, a table cell or a fragment that starts with a lowercase letter is correct, leave its first letter as it is.
@@ -68,6 +68,7 @@ WHAT NOT TO CHANGE:
 - Sentence structure that is already correct Bulgarian
 - Word order that is already natural Bulgarian
 - Leading spaces or indentation at the start of a paragraph — preserve exactly as-is, do NOT remove them
+- Long gaps made of many spaces, like in "Изготвил:          Одобрил:", are layout: keep every space
 - Subject-verb agreement that could be intentionally written in a different register
 - Prepositional phrases that are acceptable in formal Bulgarian
 - Punctuation marks that are already correct. Never replace one mark with another (do not change a comma to "!" or ".", or a period to "!"). Never split one sentence into two, and never merge two sentences into one.

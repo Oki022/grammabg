@@ -73,6 +73,11 @@
     input: "Моля,  изпратете  документите."
     expected: "Моля, изпратете документите."
 
+- description: "no-op — long gap between date and signature"
+  vars:
+    input: "Дата: 12.05.2026 г.          Подпис:"
+    expected: "Дата: 12.05.2026 г.          Подпис:"
+
 - description: "spacing — missing space before ч."
   vars:
     input: "Срещата започва в 10ч."

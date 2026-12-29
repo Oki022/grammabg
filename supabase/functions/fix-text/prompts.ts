@@ -36,7 +36,9 @@ CRITICAL RULES:
 - Do NOT change word order if it is already correct Bulgarian.
 - PRESERVE all line breaks with \\n exactly as in input.
 - Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Уважаема госпожо Димитрова," is correct (comma after full phrase). NEVER split a title and name with a comma: "госпожо, Димитрова" is WRONG. For greetings: "Здравей, мацка" is correct because greeting and address are separate.
+- "Моля" before a request is followed by a comma: "Моля изпратете фактурата." → "Моля, изпратете фактурата." Before "да" it is a verb and gets no comma: "Моля да ми изпратите фактурата." is correct.
 - A clause with който, която, което or които in the middle of a sentence needs TWO commas, one before it and one after its last word: "Колата която купих е червена." → "Колата, която купих, е червена." The closing comma is the one that is easily forgotten, so check it also when the first comma is already there. With a preposition the first comma stands before the preposition: "Градът, в който живея, е малък." A clause that ends the sentence needs no closing comma.
+- A date that follows the day of the week stands between TWO commas when the sentence goes on: "Работата започва в сряда, 3 февруари 2027 г. и продължава два дни." → "Работата започва в сряда, 3 февруари 2027 г., и продължава два дни." Without the day of the week a date gets no comma: "Работата започва на 3 февруари 2027 г. и продължава два дни." is correct.
 
 Return ONLY valid JSON:
 {
@@ -77,6 +79,7 @@ WHAT NOT TO CHANGE:
 CRITICAL — PUNCTUATION:
 - Vocative comma: insert a comma AFTER the complete address phrase, not within it. "Уважаема госпожо Димитрова," is correct (comma after full phrase). NEVER split a title and name with a comma: "госпожо, Димитрова" is WRONG. For greetings: "Здравей, мацка" is correct because greeting and address are separate.
 - A clause with който, която, което or които in the middle of a sentence needs TWO commas, one before it and one after its last word: "Колата която купих е червена." → "Колата, която купих, е червена." The closing comma is the one that is easily forgotten, so check it also when the first comma is already there. With a preposition the first comma stands before the preposition: "Градът, в който живея, е малък." A clause that ends the sentence needs no closing comma.
+- A date that follows the day of the week stands between TWO commas when the sentence goes on: "Работата започва в сряда, 3 февруари 2027 г. и продължава два дни." → "Работата започва в сряда, 3 февруари 2027 г., и продължава два дни." Without the day of the week a date gets no comma: "Работата започва на 3 февруари 2027 г. и продължава два дни." is correct.
 
 CRITICAL — BULGARIAN GENDER AGREEMENT:
 - Feminine nouns (мацка, жена, госпожа, майка, etc.) → feminine adjectives: красива, хубава, умна.

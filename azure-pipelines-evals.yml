@@ -1,7 +1,7 @@
 # Nightly LLM quality evaluation for GrammaBG.
 #
-# Runs the Bulgarian correction prompt against a fixed dataset and fails the
-# build when the pass rate drops below the threshold.
+# Runs both live correction prompts against a fixed dataset and fails the build
+# when the pass rate of one of them drops below the threshold.
 #
 # Requires a SECRET pipeline variable named OPENAI_API_KEY
 # (Pipelines -> Edit -> Variables -> New variable -> tick "Keep this value secret").
@@ -28,6 +28,11 @@ steps:
       node --version
       npm --version
     displayName: "Show Node version"
+
+  - script: |
+      node scripts/check-prompts.mjs
+    displayName: "Check that the Cyrillic letters are intact"
+    workingDirectory: evals
 
   - script: |
       npx --yes promptfoo@latest eval -c promptfooconfig.yaml -o results.json -o results.html --no-cache

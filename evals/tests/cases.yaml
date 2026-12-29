@@ -345,3 +345,18 @@
         (2) "договора" is corrected to "договорът", because it is the subject of the second clause;
         (3) the date "30 юни" and the phrase "следващата седмица" are unchanged;
         (4) nothing is added, removed or rephrased, and the output contains only the corrected text.
+
+- description: "punctuation — closing comma after a date that follows the day of the week"
+  vars:
+    input: "Срещата ще се проведе в петък, 14 май 2027 г. и ще продължи два часа."
+    expected: "Срещата ще се проведе в петък, 14 май 2027 г., и ще продължи два часа."
+
+- description: "no-op — a date without the day of the week gets no comma"
+  vars:
+    input: "Срещата ще се проведе на 14 май 2027 г. и ще продължи два часа."
+    expected: "Срещата ще се проведе на 14 май 2027 г. и ще продължи два часа."
+
+- description: "no-op — both commas around the date are already there"
+  vars:
+    input: "Монтажът започва в понеделник, 8 март 2027 г., и се извършва от трима души."
+    expected: "Монтажът започва в понеделник, 8 март 2027 г., и се извършва от трима души."

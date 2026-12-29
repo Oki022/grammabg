@@ -66,6 +66,10 @@ const DocumentWorkspace = ({ document: doc, name, sample, earlier, onClose, onLi
   const applied = useMemo(() => changes.filter((change) => !reverted.has(change.id)), [changes, reverted]);
   const isTooLong = pageCount > (isPro ? PRO_PAGES : FREE_PAGES);
   const isFixing = progress !== null;
+  // On a picture of a page the words cannot be changed, only marked.
+  const isPicture = doc.kind === "pdf" && !doc.file.hasText;
+  const main = isPicture ? "marked" : "clean";
+  const saveMain = doc.kind === "docx" ? d.saveWord : isPicture ? d.saveMarkedPdf : d.savePdf;
   // A Word file has no fixed pages before it is printed.
   const sheets = doc.kind === "pdf" ? doc.file.pageSizes.length : 0;
 
@@ -134,6 +138,10 @@ const DocumentWorkspace = ({ document: doc, name, sample, earlier, onClose, onLi
         saveBlob(await doc.file.build(written, mode, { explain }), `${file}.docx`);
       } else if (kind === "marked") {
         saveBlob(await doc.file.build(written, explain), `${file}.pdf`);
+      } else if (kind === "clean") {
+        const { blob, marked } = await doc.file.buildClean(written, explain);
+        saveBlob(blob, `${file}.pdf`);
+        if (marked) toast.info(d.someMarked, { duration: 10_000 });
       } else {
         const { createDocx, DOCX_MIME } = await import("@/lib/document/docx");
         saveBlob(new Blob([(await createDocx(applyChanges(blocks, written))) as BlobPart], { type: DOCX_MIME }), `${file}.docx`);
@@ -308,18 +316,25 @@ const DocumentWorkspace = ({ document: doc, name, sample, earlier, onClose, onLi
               </Button>
             ) : shown.length > 0 && (
               <>
-                <Button variant="emerald" size="lg" className="w-full text-[15px]" disabled={saving} onClick={() => save(doc.kind === "docx" ? "clean" : "marked")}>
-                  <Download /> {doc.kind === "docx" ? d.saveWord : d.savePdf}
+                <Button variant="emerald" size="lg" className="w-full text-[15px]" disabled={saving} onClick={() => save(main)}>
+                  <Download /> {saveMain}
                 </Button>
-                <Button variant="outline" size="lg" className="w-full text-[15px]" disabled={saving} onClick={() => save(doc.kind === "docx" ? "tracked" : "text")}>
-                  {doc.kind === "docx" ? d.saveTracked : d.saveText}
-                </Button>
-                <p className="text-xs text-muted-foreground">{doc.kind === "docx" ? d.trackedHint : d.pdfHint}</p>
+                {!isPicture && (
+                  <Button variant="outline" size="lg" className="w-full text-[15px]" disabled={saving} onClick={() => save(doc.kind === "docx" ? "tracked" : "marked")}>
+                    {doc.kind === "docx" ? d.saveTracked : d.saveMarkedPdf}
+                  </Button>
+                )}
+                {doc.kind === "pdf" && (
+                  <Button variant={isPicture ? "outline" : "ghost"} size={isPicture ? "lg" : "sm"} className="w-full text-[15px]" disabled={saving} onClick={() => save("text")}>
+                    {d.saveText}
+                  </Button>
+                )}
+                <p className="text-xs text-muted-foreground">{doc.kind === "docx" ? d.trackedHint : isPicture ? d.scanHint : d.pdfHint}</p>
               </>
             )}
             {!result && edits.length > 0 && !isFixing && (
-              <Button variant="outline" size="lg" className="w-full text-[15px]" disabled={saving} onClick={() => save(doc.kind === "docx" ? "clean" : "marked")}>
-                <Download /> {doc.kind === "docx" ? d.saveWord : d.savePdf}
+              <Button variant="outline" size="lg" className="w-full text-[15px]" disabled={saving} onClick={() => save(main)}>
+                <Download /> {saveMain}
               </Button>
             )}
             {!result && isTooLong && !isPro && (

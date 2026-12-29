@@ -23,7 +23,7 @@ const content: Record<"bg" | "en", {
       {
         h: "1. Описание на услугата",
         p: [
-          "GrammaBG е онлайн инструмент за езикова корекция на български текстове и документи. Услугата коригира правопис, граматика и пунктуация. В Word (.docx) файловете оформлението се запазва. В PDF файловете поправките се изписват върху страниците.",
+          "GrammaBG е онлайн инструмент за езикова корекция на български текстове и документи. Услугата коригира правопис, граматика и пунктуация. В Word (.docx) файловете оформлението се запазва. В PDF файловете думите се сменят в самия текст или поправките се отбелязват върху страниците.",
           "Корекцията се извършва автоматично чрез езикови модели. Резултатът е помощно средство и не замества професионална редакторска или юридическа проверка, когато такава е необходима.",
         ],
       },
@@ -135,7 +135,7 @@ const content: Record<"bg" | "en", {
       {
         h: "1. Description of the service",
         p: [
-          "GrammaBG is an online tool for correcting Bulgarian text and documents. The service corrects spelling, grammar and punctuation. Word (.docx) files keep their layout. In PDF files the corrections are written on the pages.",
+          "GrammaBG is an online tool for correcting Bulgarian text and documents. The service corrects spelling, grammar and punctuation. Word (.docx) files keep their layout. In PDF files the words are changed in the text itself or the corrections are marked on the pages.",
           "Corrections are produced automatically by language models. The result is an aid and does not replace professional editorial or legal review where such review is required.",
         ],
       },

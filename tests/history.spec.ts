@@ -29,9 +29,9 @@ test('a document from the profile opens as a document', async ({ page }) => {
     return url.includes('/rest/v1/history') ? { body: rows } : undefined;
   });
   await page.goto('/profile');
-  const item = page.getByRole('button', { name: /Договор\.docx/ });
+  const item = page.getByRole('button', { name: /^Договор\.docx/ });
   await expect(item).toContainText('Word');
-  await expect(page.getByRole('button', { name: /Не знам кога/ })).toContainText('Текст');
+  await expect(page.getByRole('button', { name: /^Не знам кога/ })).toContainText('Текст');
 
   await item.click();
   const workspace = page.getByTestId('workspace');
@@ -51,7 +51,7 @@ test('a text from the profile still opens as a text', async ({ page }) => {
   await signIn(page);
   await fakeServer(page, (url) => (url.includes('/rest/v1/history') ? { body: rows } : undefined));
   await page.goto('/profile');
-  await page.getByRole('button', { name: /Не знам кога/ }).click();
+  await page.getByRole('button', { name: /^Не знам кога/ }).click();
   await expect(page.locator('#source')).toHaveValue('Незнам кога.');
   await editorIsOnTop(page);
 });
@@ -97,7 +97,7 @@ test('a letter is kept in this browser and opens again without a new request', a
   await editorIsOnTop(page);
 
   await page.goto('/profile');
-  const item = page.getByRole('button', { name: /Örnek Belediyesi/ });
+  const item = page.getByRole('button', { name: /^Örnek Belediyesi/ });
   // Doğrudan açılan profil Bulgarca başlar
   await expect(item).toContainText('Писмо');
   await item.click();

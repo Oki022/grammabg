@@ -6,6 +6,7 @@ import { useInstallPrompt } from "@/hooks/useInstallPrompt";
 import { rulePath } from "@/content/rules";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { askConsentAgain } from "@/lib/consent";
+import { PROFILES } from "@/lib/social";
 import Logo from "./Logo";
 
 const LINK = "rounded-sm py-2 md:py-0 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -22,6 +23,9 @@ const Footer = () => {
         <div className="flex shrink-0 flex-col items-center gap-2 md:items-start">
           <Logo />
           <p className="text-sm text-muted-foreground">{t.footer.rights}</p>
+          <div className="flex gap-x-4 text-sm">
+            {PROFILES.map(({ name, url }) => <a key={name} href={url} target="_blank" rel="me noopener" className={LINK}>{name}</a>)}
+          </div>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm md:justify-end md:gap-y-3">
           {install && <button type="button" onClick={install} className="font-medium text-primary hover:underline">{t.install}</button>}

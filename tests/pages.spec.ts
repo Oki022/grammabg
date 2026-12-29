@@ -51,3 +51,24 @@ for (const address of ['/', '/tr', '/ar', '/pricing', '/pravila', '/tr/bulgarca-
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+test('search engines read the profiles and the place of a page', async ({ request }) => {
+  const read = async (path: string) => {
+    const html = await (await request.get(path)).text();
+    return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((found) => JSON.parse(found[1]));
+  };
+  const [site] = await read('/');
+  const owner = site['@graph'].find((part: { '@type': string }) => part['@type'] === 'Organization');
+  expect(owner.sameAs).toEqual(['https://www.instagram.com/grammabg.app/', 'https://www.facebook.com/people/Grammabg/61590201665732/']);
+
+  for (const path of ['/pravila/ne-znam', '/tr/bulgarca-dilekce-ornegi']) {
+    const trail = (await read(path)).find((part) => part['@type'] === 'BreadcrumbList');
+    expect(trail.itemListElement, path).toHaveLength(3);
+    expect(trail.itemListElement[2].item).toBe(`https://grammabg.com${path}`);
+  }
+});
+
+test('the footer links to the profiles', async ({ page }) => {
+  await page.goto('/');
+  for (const name of ['Instagram', 'Facebook']) await expect(page.locator('footer').getByRole('link', { name })).toHaveAttribute('href', /^https:/);
+});

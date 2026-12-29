@@ -87,3 +87,16 @@ test('a site that is used too much says so instead of offering Pro', async ({ pa
   await expect(page.getByText('Днес сайтът е използван необичайно много.', { exact: false })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('checks used on another device show when somebody comes back to the page', async ({ page }) => {
+  let checks = 10;
+  await signIn(page);
+  await fakeServer(page, (url) => (url.includes('/rpc/get_my_usage') ? { body: { checks, pages: 0, resetAt: '2099-01-01T00:00:00Z' } } : undefined));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Текст', exact: true }).click();
+  const editor = page.locator('#editor');
+  await expect(editor.getByText(/10 .*проверки/).first()).toBeVisible();
+  checks = 8;
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(editor.getByText(/8 .*проверки/).first()).toBeVisible();
+});

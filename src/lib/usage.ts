@@ -35,15 +35,21 @@ export const useChecks = () => {
   const { user, isPro } = useAuth();
   const [checks, setChecks] = useState(readSaved);
 
+  const userId = user?.id;
   useEffect(() => {
+    if (!userId) { setChecks(readSaved()); return; }
+    if (isPro) return;
     let stale = false;
-    if (!user) setChecks(readSaved());
-    else if (!isPro) {
-      setChecks(FREE_CHECKS_PER_DAY);
+    // The same account can be used on another device meanwhile, so whoever comes back sees the current number.
+    const load = () => {
+      if (document.visibilityState !== "visible") return;
       loadMyUsage().then((usage) => { if (!stale && usage) setChecks(usage.checks); });
-    }
-    return () => { stale = true; };
-  }, [user, isPro]);
+    };
+    setChecks(FREE_CHECKS_PER_DAY);
+    load();
+    document.addEventListener("visibilitychange", load);
+    return () => { stale = true; document.removeEventListener("visibilitychange", load); };
+  }, [userId, isPro]);
 
   const update = useCallback((remaining: Remaining | undefined) => {
     if (!remaining) return;

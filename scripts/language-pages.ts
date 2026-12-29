@@ -11,6 +11,7 @@ import { ru } from "../src/i18n/texts/ru";
 import { tr } from "../src/i18n/texts/tr";
 import { uk } from "../src/i18n/texts/uk";
 import { zh } from "../src/i18n/texts/zh";
+import { PROFILES } from "../src/lib/social";
 
 const SITE = "https://grammabg.com";
 const TEXTS: Record<Language, Texts> = { ar, bg, de, en, ru, tr, uk, zh };
@@ -43,6 +44,16 @@ const setDescription = (page: string, description: string) =>
 const setAddress = (page: string, title: string, address: string) =>
   setMeta(setTitle(page, title, `<link rel="canonical" href="${address}" />`), ['property="og:url"'], address);
 
+/** Tells a search engine where the page belongs: GrammaBG, the list, the page itself. */
+const addTrail = (page: string, steps: [name: string, path: string][]) => {
+  const trail = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: steps.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + path })),
+  };
+  return replace(page, /<\/head>/, `<script type="application/ld+json">${JSON.stringify(trail).replace(/</g, "\\u003c")}</script>\n  </head>`);
+};
+
 /**
  * The words of the home page, there before any script runs. Search engines, assistants and slow phones read them at once,
  * then the page itself takes their place. The first lines stand exactly where the page puts them.
@@ -56,6 +67,7 @@ const firstView = (language: Language) => {
   const links = [
     ...LANGUAGE_CODES.map((code) => [homePath(code), LANGUAGES[code].name]),
     ["/pricing", t.nav.pricing], [rulePath(), t.footer.rules], ...(t.footer.letters ? [[t.footer.letters.path, t.footer.letters.label]] : []), ["/terms", t.footer.legal.terms.label], ["/privacy", t.footer.legal.privacy.label],
+    ...PROFILES.map(({ name, url }) => [url, name]),
   ];
   const section = (content: string) => `<section class="page-width py-16">${content}</section>`;
   return `<div class="page-glow min-h-screen"><main>
@@ -117,6 +129,7 @@ const letterPage = (html: string, language: Language, texts: LetterTexts, id?: L
   let page = replace(html, /<html lang="bg">/, `<html lang="${language}" dir="${LANGUAGES[language].dir}">`);
   page = setDescription(setAddress(page, title, SITE + lettersPath(language, id)), description);
   page = setMeta(page, ['property="og:image"', 'name="twitter:image"'], `${SITE}/share/${language}.png`);
+  page = addTrail(page, [["GrammaBG", homePath(language)], [texts.heading, lettersPath(language)!], ...(id ? [[texts.letters[id].heading, lettersPath(language, id)!] as [string, string]] : [])]);
   return replace(page, EMPTY_ROOT, `<div id="root">${letterView(language, texts, id)}</div>`);
 };
 
@@ -144,7 +157,10 @@ const ruleView = (rule?: Rule) => {
 
 const rulePage = (html: string, rule?: Rule) => {
   const { title, description } = rule ?? RULES_TEXT;
-  const page = setDescription(setAddress(html, title, SITE + rulePath(rule?.slug)), description);
+  const page = addTrail(
+    setDescription(setAddress(html, title, SITE + rulePath(rule?.slug)), description),
+    [["GrammaBG", "/"], [RULES_TEXT.heading, rulePath()], ...(rule ? [[rule.question, rulePath(rule.slug)] as [string, string]] : [])],
+  );
   return replace(page, EMPTY_ROOT, `<div id="root">${ruleView(rule)}</div>`);
 };
 

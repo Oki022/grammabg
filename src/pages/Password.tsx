@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -16,11 +16,26 @@ import { supabase } from "@/integrations/supabase/client";
 
 const MIN_PASSWORD = 6;
 
+let opening: Promise<unknown> | undefined;
+/** The link of the mail works once, so it is opened once, however often the page is drawn. */
+const openLink = (tokenHash: string) => (opening ??= supabase.auth.verifyOtp({ type: "recovery", token_hash: tokenHash }).then(({ error }) => error));
+
 /** "forgot" asks for the link. "new" is where the link of the e-mail leads: whoever opens it is signed in and chooses a password. */
 const Password = ({ mode }: { mode: "forgot" | "new" }) => {
   const { t } = useLanguage();
   const { user, loading } = useAuth();
   const a = t.auth;
+  const [tokenHash] = useState(() => (mode === "new" ? new URLSearchParams(window.location.search).get("token_hash") : null));
+  /** With a link in the address, only that link counts, not somebody who is signed in here already. */
+  const [link, setLink] = useState<"opening" | "failed" | "done">(tokenHash ? "opening" : "done");
+
+  useEffect(() => {
+    if (!tokenHash) return;
+    // The link must not stay in the address or in the history of the browser.
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    openLink(tokenHash).then((error) => setLink(error ? "failed" : "done"), () => setLink("failed"));
+  }, [tokenHash]);
+
   usePageTitle(`${mode === "new" ? a.newPassword : a.forgotTitle} | GrammaBG`);
 
   return (
@@ -29,7 +44,7 @@ const Password = ({ mode }: { mode: "forgot" | "new" }) => {
       <LanguageSwitcher className="mb-4" />
       <Card className="w-full max-w-md rounded-2xl border-border/60 bg-card p-8 shadow-card-premium">
         <h1 className="mb-2 text-2xl font-bold tracking-tight">{mode === "new" ? a.newPassword : a.forgotTitle}</h1>
-        {mode === "forgot" ? <AskForLink /> : loading ? <p className="text-muted-foreground">{t.common.loading}</p> : user ? <ChoosePassword email={user.email} /> : (
+        {mode === "forgot" ? <AskForLink /> : loading || link === "opening" ? <p className="text-muted-foreground">{t.common.loading}</p> : user && link === "done" ? <ChoosePassword email={user.email} /> : (
           <>
             <p role="alert" className="mb-6 text-pretty text-muted-foreground">{a.linkExpired}</p>
             <Button asChild variant="emerald" size="lg" className="w-full"><Link to="/forgot-password">{a.newLink}</Link></Button>

@@ -59,6 +59,34 @@ test('the link of the mail leads to a new password', async ({ page }) => {
   expect(signedOut).toContain('scope=others');
 });
 
+test('the link of our own mail is opened once and leads to a new password', async ({ page }) => {
+  const opened: string[] = [];
+  let password = '';
+  await fakeServer(page, (url, method, body) => {
+    if (url.includes('/auth/v1/verify')) { opened.push(body!); return { body: session() }; }
+    if (url.includes('/auth/v1/user') && method === 'PUT') { password = JSON.parse(body!).password; return { body: session().user }; }
+    return undefined;
+  });
+  await page.goto('/new-password?token_hash=test-hash&type=recovery');
+  await expect(page.getByText('test@example.com')).toBeVisible();
+  await expect(page).toHaveURL(/\/new-password$/);
+  expect(opened).toHaveLength(1);
+  expect(JSON.parse(opened[0])).toMatchObject({ type: 'recovery', token_hash: 'test-hash' });
+  await page.locator('#password').fill('test-parola-1');
+  await page.locator('#again').fill('test-parola-1');
+  await page.getByRole('button', { name: 'Запази паролата' }).click();
+  await expect(page.getByText('Паролата е сменена.')).toBeVisible();
+  expect(password).toBe('test-parola-1');
+});
+
+test('a used link does not change the password of whoever is signed in', async ({ page }) => {
+  await signIn(page);
+  await fakeServer(page, (url) => (url.includes('/auth/v1/verify') ? { status: 403, body: { code: 'otp_expired', message: 'Email link is invalid or has expired' } } : undefined));
+  await page.goto('/new-password?token_hash=old&type=recovery');
+  await expect(page.getByRole('alert').filter({ hasText: 'Връзката е невалидна или изтекла' })).toBeVisible();
+  await expect(page.locator('#password')).toHaveCount(0);
+});
+
 test('an expired link offers a new one', async ({ page }) => {
   await page.goto('/new-password#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
   await expect(page.getByRole('alert').filter({ hasText: 'Връзката е невалидна или изтекла' })).toBeVisible();

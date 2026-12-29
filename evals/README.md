@@ -14,7 +14,7 @@ run and gated in CI.
 ## What is tested
 
 Both live correction prompts, the one for plain text and the one for Word and PDF
-files, are run against a fixed dataset of **51 Bulgarian test cases**, each a
+files, are run against a fixed dataset of **57 Bulgarian test cases**, each a
 sentence paired with the exact text the model is expected to return.
 
 The prompts are not copied. `prompts/production.mjs` imports the same file as the
@@ -25,12 +25,12 @@ tested without any extra step.
 |---|---|---|
 | Spelling | 6 | Wrong or missing letters, e.g. `Вьв` → `Във` |
 | Spacing | 7 | Missing space before `г.`, after `гр.`, after a colon or comma |
-| Punctuation | 6 | Missing commas: salutation, vocative, `че`, relative clauses |
+| Punctuation | 9 | Missing commas: salutation, vocative, `че`, relative clauses |
 | Definite article | 5 | `пълен` vs `кратък член` — `Договорът е…` vs `Подписахме договора` |
 | Agreement | 5 | Gender and number: `Фактурата е издадена`, `Данните попадат` |
 | Capitalization | 4 | Sentence start, names of people, cities and countries |
 | Word split / join | 3 | `докумен ти` → `документи` (typical of text extracted from `.docx`) |
-| **No-op** | 12 | Already correct text that **must come back unchanged** |
+| **No-op** | 15 | Already correct text that **must come back unchanged** |
 | Multi-error | 3 | Several errors in one sentence, graded by a second model |
 
 The **no-op** group is the most important one. For this product, over-correction is
@@ -172,7 +172,7 @@ text back into the Word file, and the daily limits.
 evals/
   promptfooconfig.yaml      provider, shared assertions, dataset reference
   prompts/production.mjs    the live prompts, imported from the server code
-  tests/cases.yaml          51 test cases
+  tests/cases.yaml          57 test cases
   scripts/check-prompts.mjs     damaged letters, no model needed
   scripts/read-answer.mjs       takes the corrected text out of the JSON answer
   scripts/check-threshold.mjs   CI quality gate

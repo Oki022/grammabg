@@ -7,6 +7,7 @@ import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Auth from "./pages/Auth.tsx";
 import Profile from "./pages/Profile.tsx";
+import Password from "./pages/Password.tsx";
 import Contact from "./pages/Contact.tsx";
 import { AuthProvider } from "./hooks/useAuth.tsx";
 import { ThemeProvider } from "./hooks/useTheme.tsx";
@@ -76,6 +77,8 @@ const App = ({ first }: { first: LoadedLanguage }) => {
                   <Route path="/auth" element={<Auth mode="signin" />} />
                   <Route path="/login" element={<Auth mode="signin" />} />
                   <Route path="/register" element={<Auth mode="signup" />} />
+                  <Route path="/forgot-password" element={<Password mode="forgot" />} />
+                  <Route path="/new-password" element={<Password mode="new" />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/privacy" element={<Privacy />} />

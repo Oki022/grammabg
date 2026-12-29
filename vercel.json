@@ -22,7 +22,7 @@
       "destination": "/:language/:letter.html"
     },
     {
-      "source": "/:page(auth|login|register|profile|contact)",
+      "source": "/:page(auth|login|register|forgot-password|new-password|profile|contact)",
       "destination": "/app.html"
     }
   ]

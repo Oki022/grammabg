@@ -2,11 +2,13 @@ import { useState } from "react";
 import { Check, Download, FileText, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { correctBlocks, LimitError } from "@/lib/corrector";
-import type { DocumentChange } from "@/lib/document/changes";
+import { applyChanges, type DocumentChange } from "@/lib/document/changes";
 import { baseName, checkOpenDocument, countPages, findChanges, openDocument } from "@/lib/document/open";
 import { saveBlob } from "@/lib/files";
+import { saveToHistory } from "@/lib/history";
 import { isKept, readKeptWords } from "@/lib/keptWords";
 import { PAGE_CHARS, PRO_PAGES } from "@/lib/plans";
 
@@ -28,6 +30,7 @@ interface Props {
 
 /** Several documents one after the other, saved together. Part of Pro. */
 const BatchWorkspace = ({ files, onClose, onLimit }: Props) => {
+  const { user } = useAuth();
   const { t, count } = useLanguage();
   const d = t.doc;
   const [rows, setRows] = useState<Row[]>(() => files.map((file) => ({ file, status: "waiting" })));
@@ -60,6 +63,8 @@ const BatchWorkspace = ({ files, onClose, onLimit }: Props) => {
           findings,
           result: { name: `${baseName(file.name)} (${d.suffixMarked}).${isWord ? "docx" : "pdf"}`, blob },
         });
+        const text = (parts: string[]) => parts.filter((part) => part.trim()).join("\n");
+        saveToHistory({ kind: "document", title: file.name, original: text(blocks), corrected: text(applyChanges(blocks, changes)) }, user?.id);
         if (failure instanceof LimitError) { onLimit(failure.reason); break; }
       } catch (error) {
         update(index, { status: "failed" });

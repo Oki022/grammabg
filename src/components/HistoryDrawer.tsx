@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -7,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
 import { LANGUAGES } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { clearHistory, isHistoryOn, loadHistory, setHistoryOn, type HistoryItem } from "@/lib/history";
+import { clearHistory, describeItem, isHistoryOn, loadHistory, setHistoryOn, type HistoryItem } from "@/lib/history";
 import { diffTexts, type ChangeKind } from "@/lib/textDiff";
 
 interface Props {
@@ -21,7 +20,8 @@ const ENOUGH_MISTAKES = 5;
 
 const countMistakes = (items: HistoryItem[]) => {
   const counts = new Map<ChangeKind, number>();
-  for (const { original, corrected } of items) {
+  for (const { kind, original, corrected } of items) {
+    if (kind === "letter") continue;
     const { changes, rewritten } = diffTexts(original, corrected);
     if (!rewritten) for (const { kind } of changes) counts.set(kind, (counts.get(kind) ?? 0) + 1);
   }
@@ -88,7 +88,9 @@ const HistoryDrawer = ({ open, onOpenChange, onSelect }: Props) => {
             <p className="pt-6 text-center text-sm text-muted-foreground">{h.empty}</p>
           ) : (
             <ul className="space-y-2">
-              {items.map((item) => (
+              {items.map((item) => {
+                const { Icon, label } = describeItem(item, t);
+                return (
                 <li key={item.id}>
                   <button
                     type="button"
@@ -96,13 +98,15 @@ const HistoryDrawer = ({ open, onOpenChange, onSelect }: Props) => {
                     className="w-full rounded-xl border border-border bg-card p-4 text-start text-sm transition-colors hover:border-primary/50 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span className="flex shrink-0 items-center gap-1 font-medium text-foreground"><Icon className="h-3.5 w-3.5" aria-hidden="true" /> {label}</span>
                       {new Date(item.createdAt).toLocaleString(LANGUAGES[language].locale, { dateStyle: "medium", timeStyle: "short" })}
-                      {item.title && <span className="flex min-w-0 items-center gap-1 font-medium text-foreground"><FileText className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{item.title}</span></span>}
                     </span>
+                    {item.title && <span dir="auto" className="mt-1.5 block truncate font-medium">{item.title}</span>}
                     <span lang="bg" dir="ltr" className="mt-1.5 line-clamp-2 leading-relaxed">{item.corrected}</span>
                   </button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </div>

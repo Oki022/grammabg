@@ -18,7 +18,7 @@ export const showNote = (root: HTMLElement, note: string) => root.replaceChildre
 export const showFailure = (root: HTMLElement, failure: Failure, reason: string | undefined, retry: () => void) => {
   if (failure === "limit") {
     const { dialogs } = t.editor;
-    const text = dialogs[reason as "daily" | "long" | "monthly"] ?? dialogs.daily;
+    const text = reason === "busy" ? { title: t.errors.busy, desc: "" } : dialogs[reason as "daily" | "long" | "monthly"] ?? dialogs.daily;
     root.replaceChildren(
       make("div", { className: "note", role: "alert" }, make("strong", {}, text.title), make("p", {}, text.desc)),
       make("div", { className: "actions" }, make("a", { className: "main", href: `${SITE}/pricing`, target: "_blank", rel: "noopener" }, dialogs.seePro)),

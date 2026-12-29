@@ -14,7 +14,7 @@ const MAX_WORDS = window.matchMedia("(min-width: 1024px)").matches ? 32 : 14;
 const Mistakes = ({ items }: { items: HistoryItem[] }) => {
   const { t, count } = useLanguage();
   const m = t.profile.mistakes;
-  const own = useMemo(() => findMistakes(items), [items]);
+  const own = useMemo(() => findMistakes(items.filter(({ kind }) => kind !== "letter")), [items]);
   const isSample = own.length === 0;
   const all = useMemo(() => (isSample ? findMistakes(COMMON_MISTAKES) : own), [own, isSample]);
 

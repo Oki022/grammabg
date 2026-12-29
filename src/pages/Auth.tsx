@@ -79,6 +79,10 @@ const Auth = ({ mode }: Props) => {
           toast.error(t.auth.invalidLogin);
         } else if (msg.toLowerCase().includes("already registered") || msg.toLowerCase().includes("already exists")) {
           toast.error(t.auth.alreadyRegistered);
+        } else if (msg.includes("too_many_accounts")) {
+          toast.error(t.errors.tooManyAccounts);
+        } else if (err.status === 429) {
+          toast.error(t.auth.tooMany);
         } else {
           toast.error(t.errors.generic);
         }
@@ -171,7 +175,10 @@ const Auth = ({ mode }: Props) => {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">{t.labels.password}</Label>
+            <div className="flex items-baseline justify-between gap-3">
+              <Label htmlFor="password">{t.labels.password}</Label>
+              {mode === "signin" && <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">{t.auth.forgot}</Link>}
+            </div>
             <Input
               id="password"
               type="password"

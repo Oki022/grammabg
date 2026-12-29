@@ -342,6 +342,10 @@ const answerWithReadBack = (body: { result: string }, language: string, apiKey: 
 const answer = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
+// The first one is written by Cloudflare. A visitor can write anything into the others.
+const addressOf = (req: Request) =>
+  req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';
+
 serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -354,7 +358,7 @@ serve(async (req: Request) => {
     const explainLanguage = explainIn === 'bg' ? 'Bulgarian, in simple everyday words without official language' : READER_LANGUAGES.get(explainIn);
     if (explainIn && !explainLanguage) throw new RequestError(400, 'Unknown language');
 
-    // Who is asking. Visitors are counted per browser and per address, accounts per account.
+    // Who is asking. Visitors are counted per browser, accounts per account, and everybody without Pro per address too.
     let subject: string;
     let ip: string | null = null;
     let isPro = false;
@@ -366,10 +370,11 @@ serve(async (req: Request) => {
       // editable by the user, so it must never decide what they are entitled to.
       isPro = user.app_metadata?.plan === 'pro' || user.app_metadata?.plan === 'yearly';
       subject = `u:${user.id}`;
+      if (!isPro) ip = addressOf(req);
     } else {
       if (typeof fingerprint !== 'string' || !/^[0-9a-f]{64}$/.test(fingerprint)) throw new RequestError(400, 'Fingerprint required');
       subject = `f:${fingerprint}`;
-      ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';
+      ip = addressOf(req);
     }
 
     // What has to be corrected.

@@ -28,6 +28,8 @@ interface Props {
   name: string;
   /** The ready answer for the sample document, so that trying it costs the visitor nothing. */
   sample?: string[];
+  /** The corrected paragraphs, when the document comes from the history. */
+  earlier?: string[];
   onClose: () => void;
   onLimit: (reason: string) => void;
   onRemaining: (remaining: Remaining | undefined) => void;
@@ -36,12 +38,12 @@ interface Props {
 const NO_CHANGES: DocumentChange[] = [];
 
 /** One open document: its pages on the left, everything that was found on the right. */
-const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRemaining }: Props) => {
+const DocumentWorkspace = ({ document: doc, name, sample, earlier, onClose, onLimit, onRemaining }: Props) => {
   const { user, isPro } = useAuth();
   const { t, language, count } = useLanguage();
   const d = t.doc;
 
-  const [result, setResult] = useState<OpenDocumentDiff | null>(null);
+  const [result, setResult] = useState<OpenDocumentDiff | null>(() => (earlier ? findChanges(doc, earlier) : null));
   const [reverted, setReverted] = useState<ReadonlySet<number>>(new Set());
   const [progress, setProgress] = useState<number | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
@@ -93,7 +95,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
       if (!answer.complete) toast.warning(d.incomplete, { duration: 8000 });
       if (!sample) {
         const text = (parts: string[]) => parts.filter((part) => part.trim()).join("\n");
-        saveToHistory({ title: name, original: text(blocks), corrected: text(applyChanges(blocks, withEdits(diff.changes, edits))) }, user?.id);
+        saveToHistory({ kind: "document", title: name, original: text(blocks), corrected: text(applyChanges(blocks, withEdits(diff.changes, edits))) }, user?.id);
       }
     } catch (error) {
       if (error instanceof LimitError) onLimit(error.reason);
@@ -221,6 +223,7 @@ const DocumentWorkspace = ({ document: doc, name, sample, onClose, onLimit, onRe
                 {isFixing && <FixingProgress progress={progress} />}
               </div>
             )}
+            {earlier && <p className="text-pretty text-sm text-muted-foreground">{d.earlier}</p>}
             {result && !hasBoth && (
               <div aria-live="polite">
                 <h2 className="text-lg font-semibold">

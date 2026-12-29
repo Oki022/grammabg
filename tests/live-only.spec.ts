@@ -8,3 +8,11 @@ test('unknown addresses answer 404', async ({ request }) => {
     expect((await request.get(path)).status(), path).toBe(404);
   }
 });
+
+test('the www address leads to the main address', async ({ request }) => {
+  for (const path of ['/', '/tr', '/pravila/ne-znam']) {
+    const response = await request.get(`https://www.grammabg.com${path}`, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(308);
+    expect(response.headers().location, path).toBe(`https://grammabg.com${path}`);
+  }
+});

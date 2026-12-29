@@ -3,34 +3,34 @@ import { CalendarPlus, Loader2, TriangleAlert, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { LANGUAGES } from "@/i18n/languages";
 import { explainLetter, LimitError, NetworkError, SignedOutError, SlowError } from "@/lib/corrector";
 import { isPicture, kindOf, openDocument, type OpenDocument } from "@/lib/document/open";
 import { saveBlob } from "@/lib/files";
+import { saveLetter, type SavedLetter } from "@/lib/history";
 import { REQUEST_CHARS } from "@/lib/plans";
 import {
   calendarFile, checkExplanation, dayOf, daysUntil, exampleLetter, googleCalendarLink, hidePersonalNumbers, isoDate,
-  type CheckedExplanation, type CheckedStep, type Place, type StepKind,
+  type CheckedStep, type Place, type StepKind,
 } from "@/lib/received";
-import { findScamSigns, linksIn, type Link, type ScamSign } from "@/lib/scam";
+import { findScamSigns, linksIn, type Link } from "@/lib/scam";
 import type { Remaining } from "@/lib/usage";
 import { cn } from "@/lib/utils";
 
 interface Props {
   /** Files that were dropped on the editor. */
   dropped: File[];
+  /** A letter from the history. */
+  earlier: SavedLetter | null;
+  onEarlierShown: () => void;
+  /** The long explanation gives way to the empty field. */
+  onAnother: () => void;
   onLimit: (reason: string) => void;
   onRemaining: (remaining?: Remaining) => void;
   /** Opens the draft of the answer where it becomes Bulgarian. */
   onReply: (draft: string) => void;
-}
-
-interface Result {
-  letter: string;
-  explanation: CheckedExplanation;
-  isScan: boolean;
-  signs: ScamSign[];
 }
 
 const KINDS: StepKind[] = ["must", "may", "know"];
@@ -47,13 +47,14 @@ const unclearIn = (doc: OpenDocument) => (place: Place) => {
 };
 
 /** A Bulgarian letter on one side, on the other what it wants from the reader, in their language. */
-const LetterReader = ({ dropped, onLimit, onRemaining, onReply }: Props) => {
+const LetterReader = ({ dropped, earlier, onEarlierShown, onAnother, onLimit, onRemaining, onReply }: Props) => {
+  const { user } = useAuth();
   const { t, language, count } = useLanguage();
   const r = t.received;
   const [input, setInput] = useState("");
   /** Where the links of a pasted e-mail lead. */
   const [links, setLinks] = useState<Link[]>([]);
-  const [result, setResult] = useState<Result | null>(null);
+  const [result, setResult] = useState<SavedLetter | null>(null);
   const [received, setReceived] = useState("");
   const [active, setActive] = useState<number | null>(null);
   const [busy, setBusy] = useState<"reading" | "explaining" | null>(null);
@@ -63,7 +64,7 @@ const LetterReader = ({ dropped, onLimit, onRemaining, onReply }: Props) => {
   const resultPane = useRef<HTMLDivElement>(null);
   const { locale } = LANGUAGES[language];
 
-  const show = (next: Result) => {
+  const show = (next: SavedLetter) => {
     setResult(next);
     setReceived("");
     setActive(null);
@@ -77,12 +78,14 @@ const LetterReader = ({ dropped, onLimit, onRemaining, onReply }: Props) => {
     try {
       const { explanation, remaining } = await explainLetter(hidePersonalNumbers(letter), language);
       onRemaining(remaining);
-      show({
+      const next = {
         letter,
         explanation: checkExplanation(hidePersonalNumbers(letter), explanation, doc && unclearIn(doc)),
         signs: findScamSigns(letter, links),
         isScan: doc?.kind === "pdf" && doc.file.scannedPages.size > 0,
-      });
+      };
+      show(next);
+      saveLetter({ ...next, letter: hidePersonalNumbers(letter) }, user?.id);
     } catch (error) {
       if (error instanceof LimitError) onLimit(error.reason);
       else toast.error(error instanceof SlowError ? t.errors.slow : error instanceof NetworkError ? t.errors.network : error instanceof SignedOutError ? t.errors.unauthorized : r.failed);
@@ -116,6 +119,23 @@ const LetterReader = ({ dropped, onLimit, onRemaining, onReply }: Props) => {
     // Only a new drop opens something.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dropped]);
+
+  useEffect(() => {
+    if (!earlier) return;
+    setInput(earlier.letter);
+    show(earlier);
+    onEarlierShown();
+    // Only a letter that was just chosen opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [earlier]);
+
+  const startAgain = () => {
+    setResult(null);
+    setInput("");
+    setLinks([]);
+    onAnother();
+    requestAnimationFrame(() => document.getElementById("received")?.focus({ preventScroll: true }));
+  };
 
   const showExample = () => {
     const { text, steps } = exampleLetter();
@@ -259,7 +279,7 @@ const LetterReader = ({ dropped, onLimit, onRemaining, onReply }: Props) => {
         )}
         <div className="mt-7 flex flex-wrap items-center gap-2">
           {reply && !isSuspicious && <Button variant="emerald" size="lg" className="px-5" onClick={() => onReply(reply)}>{r.reply}</Button>}
-          <Button variant="outline" size="lg" className="px-4" onClick={() => { setResult(null); setInput(""); setLinks([]); }}>{r.another}</Button>
+          <Button variant="outline" size="lg" className="px-4" onClick={startAgain}>{r.another}</Button>
         </div>
         <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">{isScan && `${r.scan} `}{!isSuspicious && `${r.scam.none} `}{r.note}</p>
       </div>

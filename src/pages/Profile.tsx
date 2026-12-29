@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileText } from "lucide-react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import HistoryDrawer from "@/components/HistoryDrawer";
@@ -11,7 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { homePath, LANGUAGES } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { loadHistory, type HistoryItem } from "@/lib/history";
+import { describeItem, loadHistory, type HistoryItem } from "@/lib/history";
 
 const RECENT_TEXTS = 3;
 
@@ -40,8 +39,7 @@ const Profile = () => {
 
   const meta = user.user_metadata as { display_name?: string; full_name?: string };
   const name = meta.display_name || meta.full_name || user.email?.split("@")[0] || "";
-  const openText = ({ original, corrected }: HistoryItem) =>
-    navigate(homePath(language), { state: { earlier: { original, corrected } } });
+  const openItem = (item: HistoryItem) => navigate(homePath(language), { state: { earlier: item } });
 
   return (
     <div className="page-glow flex min-h-screen flex-col">
@@ -53,21 +51,25 @@ const Profile = () => {
         {!!items?.length && (
           <Section title={t.profile.recent}>
             <ul className="-mx-3">
-              {items.slice(0, RECENT_TEXTS).map((item) => (
+              {items.slice(0, RECENT_TEXTS).map((item) => {
+                const { Icon, label } = describeItem(item, t);
+                return (
                 <li key={item.id}>
                   <button
                     type="button"
-                    onClick={() => openText(item)}
+                    onClick={() => openItem(item)}
                     className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-start text-lg transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
-                    <span lang="bg" dir="ltr" className="min-w-0 flex-1 truncate">{item.title ?? item.corrected}</span>
+                    <Icon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <span dir="auto" className="min-w-0 flex-1 truncate">{item.title ?? item.corrected}</span>
+                    <span className="shrink-0 text-sm font-medium">{label}</span>
                     <span className="shrink-0 text-sm text-muted-foreground">
                       {new Date(item.createdAt).toLocaleDateString(LANGUAGES[language].locale, { day: "numeric", month: "short" })}
                     </span>
                   </button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
             {items.length > RECENT_TEXTS && <Button variant="outline" className="mt-4" onClick={() => setHistoryOpen(true)}>{t.profile.seeAll}</Button>}
           </Section>
@@ -76,7 +78,7 @@ const Profile = () => {
         <Section title={t.profile.account}><Account name={name} onRemoved={() => { isRemoved.current = true; }} /></Section>
       </main>
       <Footer />
-      <HistoryDrawer open={historyOpen} onOpenChange={setHistoryOpen} onSelect={openText} />
+      <HistoryDrawer open={historyOpen} onOpenChange={setHistoryOpen} onSelect={openItem} />
     </div>
   );
 };

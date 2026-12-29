@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Mail, Send } from "lucide-react";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { toast } from "sonner";
+import { z } from "zod";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -39,23 +41,22 @@ const Contact = () => {
       toast.error(t.errors.required, { position: "top-center" });
       return;
     }
+    if (!z.string().trim().email().safeParse(email).success) {
+      toast.error(t.errors.invalidEmail, { position: "top-center" });
+      return;
+    }
 
     setSending(true);
 
     try {
-      // HATA ÇÖZÜMÜ: 'as any' ekleyerek TypeScript'in tabloyu tanımasını sağlıyoruz.
-      // Bu, yerel tiplerin henüz güncellenmediği durumlarda kullanılan en temiz Senior yöntemidir.
-      const { error } = await supabase
-        .from('contact_messages' as any)
-        .insert([
-          { 
-            name: name.trim(), 
-            email: email.trim().toLowerCase(), 
-            message: message.trim() 
-          }
-        ]);
-
-      if (error) throw error;
+      const { error } = await supabase.functions.invoke("contact", {
+        body: { name: name.trim(), email: email.trim(), message: message.trim() },
+      });
+      if (error) {
+        const isLimit = error instanceof FunctionsHttpError && error.context.status === 429;
+        toast.error(isLimit ? t.contact.tooMany : t.errors.generic, { position: "top-center" });
+        return;
+      }
 
       toast.success(t.contact.successMessage, {
         position: "top-center",
@@ -65,12 +66,8 @@ const Contact = () => {
       setName("");
       setEmail("");
       setMessage("");
-      
-    } catch (error: any) {
-      console.error("Contact Error:", error);
-      toast.error(t.errors.generic, {
-        position: "top-center",
-      });
+    } catch {
+      toast.error(t.errors.generic, { position: "top-center" });
     } finally {
       setSending(false);
     }
@@ -89,6 +86,7 @@ const Contact = () => {
           </div>
 
           <form
+            noValidate
             onSubmit={handleSubmit}
             className="mx-auto max-w-xl rounded-2xl border border-border bg-gradient-card p-6 md:p-8 shadow-card-premium backdrop-blur space-y-5"
           >
@@ -96,6 +94,7 @@ const Contact = () => {
               <Label htmlFor="name" className="text-sm font-medium">{t.labels.name}</Label>
               <Input
                 id="name"
+                maxLength={100}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t.contact.namePlaceholder}
@@ -109,6 +108,7 @@ const Contact = () => {
               <Label htmlFor="email" className="text-sm font-medium">{t.labels.email}</Label>
               <Input
                 id="email"
+                maxLength={255}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -123,6 +123,7 @@ const Contact = () => {
               <Label htmlFor="message" className="text-sm font-medium">{t.labels.reason}</Label>
               <Textarea
                 id="message"
+                maxLength={5000}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder={t.contact.messagePlaceholder}

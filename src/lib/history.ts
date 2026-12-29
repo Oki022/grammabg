@@ -1,13 +1,32 @@
+import { FileText, MailOpen, Type, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Texts } from "@/i18n/texts/bg";
+import type { CheckedExplanation } from "@/lib/received";
+import type { ScamSign } from "@/lib/scam";
+
+export type HistoryKind = "text" | "document" | "letter";
+
+/** An explained letter, as it was shown. */
+export interface SavedLetter {
+  letter: string;
+  explanation: CheckedExplanation;
+  isScan: boolean;
+  signs: ScamSign[];
+}
 
 /** Earlier corrections. They are free for everyone: in the account when there is one, otherwise in this browser. */
 export interface HistoryItem {
   id: string;
   createdAt: string;
-  /** The name of the document. Only its text is kept, never the file. */
+  kind: HistoryKind;
+  /** The name of the document or the sender of the letter. Only the text is kept, never the file. */
   title?: string;
   original: string;
   corrected: string;
+  /** Received letters stay in this browser, also for signed-in users. */
+  letter?: SavedLetter;
+  /** Who saved a letter while signed in. Nobody else sees it on a shared computer. */
+  owner?: string;
 }
 
 const STORAGE_KEY = "grammabg-history";
@@ -21,10 +40,19 @@ export const setHistoryOn = (on: boolean) => {
   else localStorage.setItem(OFF_KEY, "1");
 };
 
+/** How an item is called in the lists. */
+export const describeItem = ({ kind, title }: HistoryItem, t: Texts): { Icon: LucideIcon; label: string } => {
+  if (kind === "letter") return { Icon: MailOpen, label: t.received.tab };
+  if (kind === "text") return { Icon: Type, label: t.editor.tabText };
+  const ending = /\.([a-z]+)$/i.exec(title ?? "")?.[1].toUpperCase();
+  return { Icon: FileText, label: !ending || ending === "DOCX" ? "Word" : ending };
+};
+
 const readDevice = (): HistoryItem[] => {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-    return Array.isArray(saved) ? saved : [];
+    // Items from before the kinds existed: only documents had a title.
+    return Array.isArray(saved) ? saved.map((item) => ({ ...item, kind: item.kind ?? (item.title ? "document" : "text") })) : [];
   } catch {
     return [];
   }
@@ -43,32 +71,44 @@ const saveOnDevice = (item: HistoryItem) => {
   }
 };
 
+const isOwn = (item: HistoryItem, userId?: string) => !item.owner || item.owner === userId;
+const newItem = () => ({ id: crypto.randomUUID(), createdAt: new Date().toISOString() });
+
 // The table is older than the generated types.
 const table = () => supabase.from("history" as never) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-export const saveToHistory = async (entry: Pick<HistoryItem, "title" | "original" | "corrected">, userId?: string) => {
+export const saveToHistory = async (entry: { kind: "text" | "document"; title?: string; original: string; corrected: string }, userId?: string) => {
   if (!isHistoryOn() || entry.original.length > MAX_CHARS) return;
   if (userId) {
     const { error } = await table().insert({
-      user_id: userId, original_text: entry.original, fixed_text: entry.corrected, tone: "Standard",
+      user_id: userId, original_text: entry.original, fixed_text: entry.corrected, tone: "Standard", kind: entry.kind, title: entry.title ?? null,
     });
     if (!error) return;
   }
-  saveOnDevice({ ...entry, id: crypto.randomUUID(), createdAt: new Date().toISOString() });
+  saveOnDevice({ ...entry, ...newItem() });
+};
+
+export const saveLetter = (saved: SavedLetter, userId?: string) => {
+  if (!isHistoryOn() || saved.letter.length > MAX_CHARS) return;
+  const { from, about } = saved.explanation;
+  saveOnDevice({ ...newItem(), kind: "letter", title: from?.text ?? about, original: saved.letter, corrected: saved.letter, letter: saved, owner: userId });
 };
 
 export const loadHistory = async (userId?: string): Promise<HistoryItem[]> => {
-  const device = readDevice();
+  const device = readDevice().filter((item) => isOwn(item, userId));
   if (!userId) return device;
   const { data } = await table().select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(MAX_ITEMS);
-  const account = ((data ?? []) as Record<string, string>[]).map((row) => ({
-    id: String(row.id), createdAt: row.created_at, original: row.original_text, corrected: row.fixed_text,
+  const account = ((data ?? []) as Record<string, string | null>[]).map((row): HistoryItem => ({
+    id: String(row.id), createdAt: row.created_at!, original: row.original_text!, corrected: row.fixed_text!,
+    kind: row.kind === "document" ? "document" : "text", title: row.title ?? undefined,
   }));
   return [...account, ...device].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, MAX_ITEMS);
 };
 
 export const clearHistory = async (userId?: string) => {
-  localStorage.removeItem(STORAGE_KEY);
+  const others = readDevice().filter((item) => !isOwn(item, userId));
+  if (others.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(others));
+  else localStorage.removeItem(STORAGE_KEY);
   if (!userId) return;
   const { error } = await table().delete().eq("user_id", userId);
   if (error) throw error;

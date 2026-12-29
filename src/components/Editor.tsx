@@ -19,7 +19,7 @@ import { touchesData } from "@/lib/document/changes";
 import { checkDocument } from "@/lib/document/checks";
 import { isPicture, kindOf, openDocument, type OpenDocument } from "@/lib/document/open";
 import { savePdf, saveTxt } from "@/lib/files";
-import { saveToHistory } from "@/lib/history";
+import { saveToHistory, type HistoryItem, type SavedLetter } from "@/lib/history";
 import { isKept, keepWord, readKeptWords } from "@/lib/keptWords";
 import { PRO_FILES_AT_ONCE, REQUEST_CHARS } from "@/lib/plans";
 import { readDraft, saveDraft } from "@/lib/draft";
@@ -49,10 +49,15 @@ interface Opened {
   document: OpenDocument;
   name: string;
   sample?: string[];
+  /** The corrected paragraphs of a document from the history. */
+  earlier?: string[];
 }
 
 /** A text that another app shared comes first. */
 const readFirstText = () => new URLSearchParams(window.location.search).get("text") ?? readDraft();
+
+/** Back to the top of the editor, when what stands in it becomes shorter or changes. */
+const scrollToEditor = () => requestAnimationFrame(() => document.getElementById("editor")?.scrollIntoView({ block: "start" }));
 
 const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 
@@ -78,6 +83,7 @@ const Editor = () => {
   /** The letter stays open while the visitor looks at another tab. */
   const [letterSeen, setLetterSeen] = useState(false);
   const [dropped, setDropped] = useState<File[]>([]);
+  const [earlierLetter, setEarlierLetter] = useState<SavedLetter | null>(null);
   useEffect(() => { if (mode === "letter") setLetterSeen(true); }, [mode]);
   const [ownResult, setResult] = useState<Result | null>(null);
   const result = useMemo<Result>(() => ownResult ?? { ...t.example, isExample: true }, [ownResult, t]);
@@ -142,11 +148,10 @@ const Editor = () => {
       window.history.replaceState({}, "", window.location.pathname + window.location.hash);
     }
     // The profile sends an earlier text here.
-    const earlier = (location.state as { earlier?: { original: string; corrected: string } } | null)?.earlier;
+    const earlier = (location.state as { earlier?: HistoryItem } | null)?.earlier;
     if (earlier) {
       openEarlier(earlier);
       navigate(location.pathname, { replace: true, state: null });
-      sourceField.current?.scrollIntoView({ block: "center" });
     }
     // The sections further down open the sample from here.
     const openFromPage = () => openSample();
@@ -168,7 +173,30 @@ const Editor = () => {
     setRun((n) => n + 1);
   };
 
-  const openEarlier = ({ original, corrected }: { original: string; corrected: string }) => {
+  /** Everything from the history opens where it was made. */
+  const openEarlier = async ({ kind, title, original, corrected, letter }: HistoryItem) => {
+    scrollToEditor();
+    if (letter) {
+      setMode("letter");
+      setEarlierLetter(letter);
+      return;
+    }
+    const [before, after] = [original.split("\n"), corrected.split("\n")];
+    if (kind === "document" && before.length === after.length) {
+      setMode("document");
+      setOpening(true);
+      try {
+        const { createDocx } = await import("@/lib/document/docx");
+        const document = await openDocument(new File([(await createDocx(before)) as BlobPart], "history.docx"));
+        setBatch(null);
+        setOpened({ id: ++openedCount.current, document, name: title ?? "GrammaBG.docx", earlier: after });
+      } catch {
+        toast.error(t.errors.generic);
+      } finally {
+        setOpening(false);
+      }
+      return;
+    }
     setMode("text");
     setInput(original);
     show({ source: original, output: corrected });
@@ -189,7 +217,8 @@ const Editor = () => {
     setMode("text");
     setInput(draft);
     show(null);
-    requestAnimationFrame(() => sourceField.current?.focus());
+    scrollToEditor();
+    requestAnimationFrame(() => sourceField.current?.focus({ preventScroll: true }));
   };
 
   const tryExample = () => {
@@ -262,6 +291,7 @@ const Editor = () => {
   };
 
   const showLimit = (reason: string) => {
+    if (reason === "busy") { toast.error(t.errors.busy, { duration: 8000 }); return; }
     if (reason === "long" || reason === "batch" || reason === "monthly") setLimit(reason);
     else {
       setLimit("daily");
@@ -299,7 +329,7 @@ const Editor = () => {
         // It is dropped when another text has taken the place of this one in the meantime.
         coming.then((text) => { if (shown.current === next) setReadBack({ language: reader, text }); });
       }
-      saveToHistory({ original: input, corrected: output }, user?.id);
+      saveToHistory({ kind: "text", original: input, corrected: output }, user?.id);
       if (window.innerWidth < 768) resultPane.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {
       if (error instanceof LimitError) showLimit(error.reason);
@@ -398,6 +428,7 @@ const Editor = () => {
                   document={opened.document}
                   name={opened.name}
                   sample={opened.sample}
+                  earlier={opened.earlier}
                   onClose={() => setOpened(null)}
                   onLimit={showLimit}
                   onRemaining={updateChecks}
@@ -409,7 +440,7 @@ const Editor = () => {
         {letterSeen && (
           <div className={cn(mode !== "letter" && "hidden")}>
             <Suspense fallback={<div className="grid min-h-[340px] place-items-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}>
-              <LetterReader key={language} dropped={dropped} onLimit={showLimit} onRemaining={updateChecks} onReply={writeReply} />
+              <LetterReader key={language} dropped={dropped} earlier={earlierLetter} onEarlierShown={() => setEarlierLetter(null)} onAnother={scrollToEditor} onLimit={showLimit} onRemaining={updateChecks} onReply={writeReply} />
             </Suspense>
           </div>
         )}

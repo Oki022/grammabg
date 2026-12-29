@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -18,6 +19,11 @@ const Index = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    // A sign-up with Google that was refused comes back here with the reason in the address.
+    if (params.has("error")) {
+      toast.error(params.get("error_description")?.includes("too_many_accounts") ? t.errors.tooManyAccounts : t.errors.generic);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
     if (params.get("success") === "true") {
       setTimeout(() => {
         refreshUser();

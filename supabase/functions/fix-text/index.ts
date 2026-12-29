@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import JSZip from "https://esm.sh/jszip"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { explainIn as explainInLanguage, explainPrompt, letterToExplain } from './explain.ts'
+import { addressOf } from '../_shared/address.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -354,7 +355,7 @@ serve(async (req: Request) => {
     const explainLanguage = explainIn === 'bg' ? 'Bulgarian, in simple everyday words without official language' : READER_LANGUAGES.get(explainIn);
     if (explainIn && !explainLanguage) throw new RequestError(400, 'Unknown language');
 
-    // Who is asking. Visitors are counted per browser and per address, accounts per account.
+    // Who is asking. Visitors are counted per browser, accounts per account, and everybody without Pro per address too.
     let subject: string;
     let ip: string | null = null;
     let isPro = false;
@@ -366,10 +367,11 @@ serve(async (req: Request) => {
       // editable by the user, so it must never decide what they are entitled to.
       isPro = user.app_metadata?.plan === 'pro' || user.app_metadata?.plan === 'yearly';
       subject = `u:${user.id}`;
+      if (!isPro) ip = addressOf(req);
     } else {
       if (typeof fingerprint !== 'string' || !/^[0-9a-f]{64}$/.test(fingerprint)) throw new RequestError(400, 'Fingerprint required');
       subject = `f:${fingerprint}`;
-      ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';
+      ip = addressOf(req);
     }
 
     // What has to be corrected.

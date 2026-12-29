@@ -121,7 +121,7 @@ const WordPane = () => {
   };
 
   const dialogs = t.editor.dialogs;
-  const limitText = limit && (dialogs[limit as "daily" | "long" | "monthly"] ?? dialogs.daily);
+  const limitText = limit && (limit === "busy" ? { title: t.errors.busy, desc: "" } : dialogs[limit as "daily" | "long" | "monthly"] ?? dialogs.daily);
 
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">

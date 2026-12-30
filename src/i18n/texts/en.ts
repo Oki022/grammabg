@@ -18,6 +18,7 @@ export const en: Texts = {
     pricing: "Pricing",
     faq: "FAQ",
     contact: "Contact",
+    admin: "Admin",
     profile: "Profile",
     login: "Log in",
     signup: "Sign up",

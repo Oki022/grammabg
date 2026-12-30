@@ -18,6 +18,7 @@ export const ru: Texts = {
     pricing: "Цены",
     faq: "Вопросы",
     contact: "Контакты",
+    admin: "Админ",
     profile: "Профиль",
     login: "Войти",
     signup: "Регистрация",

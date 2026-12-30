@@ -22,6 +22,8 @@ export const bg = {
     pricing: "Цени",
     faq: "Въпроси",
     contact: "Контакти",
+    /** The way to the visits. Only the owner of the site sees it. */
+    admin: "Админ",
     profile: "Профил",
     login: "Вход",
     signup: "Регистрация",

@@ -18,6 +18,7 @@ export const zh: Texts = {
     pricing: "价格",
     faq: "常见问题",
     contact: "联系我们",
+    admin: "管理",
     profile: "个人资料",
     login: "登录",
     signup: "注册",

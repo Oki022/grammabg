@@ -18,6 +18,7 @@ export const uk: Texts = {
     pricing: "Ціни",
     faq: "Запитання",
     contact: "Контакти",
+    admin: "Адмін",
     profile: "Профіль",
     login: "Увійти",
     signup: "Реєстрація",

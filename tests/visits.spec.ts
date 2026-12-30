@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readVisit } from '../supabase/functions/visit/read';
-import { fakeServer, signIn } from './signed-in';
+import { fakeServer, session } from './signed-in';
 
 // Ziyaret kaydı. Sunucu uydurma: gerçek listeye hiçbir şey yazılmaz.
 const collect = async (page: Page) => {
@@ -64,29 +64,70 @@ test('the server keeps only what belongs to a visit', () => {
   }))).toEqual({ id, seconds: 86_400, device: null, language: 'tr', source: null, steps: [{ at: 0, what: '/pricing' }, { at: 3, what: 'text' }] });
 });
 
+const NOW = '2026-12-30T16:00:00Z';
 const report = {
   visits: [
-    { id: '1', started_at: '2026-12-30T12:32:00Z', seconds: 190, device: 'phone', language: 'tr', source: 'facebook.com', steps: [{ at: 0, what: '/tr' }, { at: 60, what: 'document' }, { at: 120, what: 'download' }] },
+    { id: '1', started_at: '2026-12-30T12:32:00Z', seconds: 190, device: 'phone', language: 'tr', source: 'l.facebook.com', steps: [{ at: 0, what: '/tr' }, { at: 60, what: 'document' }, { at: 120, what: 'download' }] },
     { id: '2', started_at: '2026-12-30T10:05:00Z', seconds: 8, device: 'computer', language: 'bg', source: null, steps: [{ at: 0, what: '/' }] },
+    { id: '3', started_at: '2026-12-28T10:05:00Z', seconds: 30, device: 'computer', language: 'bg', source: 'google.com', steps: [{ at: 0, what: '/pricing' }, { at: 20, what: 'failed' }] },
   ],
-  accounts: [{ email: 'someone@example.com', created_at: '2026-12-01T10:00:00Z', last_sign_in_at: null, plan: 'pro', last_check: '2026-12-30', checks: 4 }],
+  accounts: [
+    { email: 'someone@example.com', created_at: '2026-12-01T10:00:00Z', plan: 'pro', last_check: '2026-12-29', checks: 4 },
+    { email: 'quiet@example.com', created_at: '2026-12-01T10:00:00Z', plan: 'free', last_check: null, checks: 0 },
+  ],
+};
+const spent = (day: string, kind: string, checks: number, cost: number) => ({ day, kind, checks, calls: checks, input_tokens: checks * 2000, output_tokens: checks * 1000, cost });
+const calm = { spending: [], spending_since: null, today: { site: 3, address: 2, accounts: 0 } };
+const openVisits = async (page: Page, answer: { status?: number; body: unknown }, isOwner = true) => {
+  await page.clock.setFixedTime(new Date(NOW));
+  const mine = session();
+  if (isOwner) Object.assign(mine.user.app_metadata, { is_owner: true });
+  mine.expires_at = Math.floor(Date.parse(NOW) / 1000) + 3600;
+  await page.addInitScript((value) => localStorage.setItem('sb-qpfrckcumebcvwljdxfw-auth-token', value), JSON.stringify(mine));
+  await fakeServer(page, (url) => (url.includes('owner_report') ? answer : url.includes('/auth/v1/user') ? { body: mine.user } : undefined));
+  await page.goto('/profile');
 };
 
-test('the owner sees who did their work', async ({ page }) => {
-  await signIn(page);
-  await fakeServer(page, (url) => (url.includes('owner_report') ? { body: report } : undefined));
-  await page.goto('/visits');
-  await expect(page.getByText('2 ziyaret. 1 tanesi işini yaptı')).toBeVisible();
-  await expect(page.getByText('Baktı, çıktı')).toBeVisible();
-  await page.getByText('İşini yaptı, sonucu aldı').click();
-  await expect(page.getByText('Dosya indirdi')).toBeVisible();
-  await expect(page.getByText('someone@example.com')).toBeVisible();
+test('the owner opens the visits from the menu and reads who did their work', async ({ page }) => {
+  await openVisits(page, { body: { ...report, ...calm } });
+  await page.getByRole('link', { name: 'Админ' }).click();
+  await expect(page.getByRole('heading', { name: 'Посещения', level: 1 })).toBeVisible();
+  const best = page.getByRole('listitem').filter({ hasText: 'Свърши си работата и взе резултата' });
+  await expect(best).toContainText(/Facebook.*Редактор.*Поправи Word или PDF.*Изтегли файл/s);
+  await expect(page.getByText('Последна проверка: вчера')).toBeVisible();
+  await expect(page.getByText('quiet@example.com')).toBeHidden();
+
+  // Bir sütuna basınca yalnızca o günün ziyaretleri kalır
+  await page.getByRole('button', { name: /^28.*Посещения: 1$/ }).click();
+  await expect(best).toHaveCount(0);
+  await expect(page.getByText('Получи грешка').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Покажи всички' }).click();
+  await expect(best).toHaveCount(1);
 });
 
-test('everybody else sees a page that does not exist', async ({ page }) => {
-  await signIn(page);
-  await fakeServer(page, (url) => (url.includes('owner_report') ? { status: 403, body: { code: '42501', message: 'not allowed' } } : undefined));
+test('the page of the owner speaks the language of the site', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('gramma_lang', 'de'));
+  await openVisits(page, { body: { visits: [], accounts: [], ...calm } });
   await page.goto('/visits');
-  await expect(page.getByRole('heading', { name: 'Няма такава страница' }).or(page.locator('main h1'))).toBeVisible();
-  await expect(page.getByText('Hesabı olanlar')).toHaveCount(0);
+  await expect(page.getByText('In diesem Zeitraum war noch niemand da.')).toBeVisible();
+});
+
+test('the owner sees the cost of the model and an address that uses it up', async ({ page }) => {
+  const spending = [spent('2026-12-30', 'text', 8, 0.006), spent('2026-12-29', 'document', 2, 0.014), spent('2026-12-30', 'refused', 25, 0)];
+  await openVisits(page, { body: { ...report, spending, spending_since: '2026-12-29', today: { site: 60, address: 40, accounts: 1 } } });
+  await page.goto('/visits');
+  // 0.02 долара за 10 проверки
+  await expect(page.getByText(/0,020/)).toBeVisible();
+  await expect(page.getByText(/0,00200.*на проверка/)).toBeVisible();
+  await expect(page.getByText('Необичайно много заявки. Вижте отбелязаното.')).toBeVisible();
+  await expect(page.getByText(/^40 \/ 40$/)).toBeVisible();
+});
+
+test('everybody else sees no button and a page that does not exist', async ({ page }) => {
+  await openVisits(page, { status: 403, body: { code: '42501', message: 'not allowed' } }, false);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Админ' })).toHaveCount(0);
+  await page.goto('/visits');
+  await expect(page.locator('main h1')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Посещения' })).toHaveCount(0);
 });

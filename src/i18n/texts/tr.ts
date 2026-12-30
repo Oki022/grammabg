@@ -18,6 +18,7 @@ export const tr: Texts = {
     pricing: "Fiyatlar",
     faq: "Sorular",
     contact: "İletişim",
+    admin: "Yönetim",
     profile: "Profil",
     login: "Giriş",
     signup: "Kayıt ol",

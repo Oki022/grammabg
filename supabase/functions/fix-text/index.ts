@@ -3,6 +3,7 @@ import JSZip from "https://esm.sh/jszip"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { explainIn as explainInLanguage, explainPrompt, letterToExplain } from './explain.ts'
 import { MODEL, paragraphsRequest, readBackPrompt, readJson, textRequest, type ModelRequest } from './prompts.ts'
+import { spendingOf, type Kind } from './spending.ts'
 import { addressOf } from '../_shared/address.ts'
 
 const corsHeaders = {
@@ -33,7 +34,10 @@ class RequestError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
-async function askModel({ system, content }: ModelRequest, apiKey: string): Promise<any> {
+// Asks the model once and gives back the JSON it answered with.
+type AskModel = (request: ModelRequest, kind?: Kind) => Promise<any>;
+
+async function askModel({ system, content }: ModelRequest, apiKey: string, onUsage: (usage: unknown) => void): Promise<any> {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -44,16 +48,18 @@ async function askModel({ system, content }: ModelRequest, apiKey: string): Prom
     }),
   });
   if (!res.ok) throw new Error(`OpenAI error: ${res.status} — ${await res.text()}`);
-  const raw = (await res.json()).choices?.[0]?.message?.content ?? "";
-  return readJson(raw);
+  const reply = await res.json();
+  // An answer that cannot be read has been paid for too.
+  onUsage(reply.usage);
+  return readJson(reply.choices?.[0]?.message?.content ?? "");
 }
 
 // The answer has to hold exactly one paragraph for each one sent. With one missing, every
 // later paragraph would land in the wrong place, so a wrong answer is asked again in halves.
-async function correctChunk(texts: string[], apiKey: string): Promise<string[]> {
+async function correctChunk(texts: string[], ask: AskModel): Promise<string[]> {
   let answer: unknown;
   try {
-    answer = (await askModel(paragraphsRequest(texts), apiKey)).paragraphs;
+    answer = (await ask(paragraphsRequest(texts))).paragraphs;
   } catch (error) {
     // Only an unreadable answer is worth a second try with less text.
     if (!(error instanceof SyntaxError)) throw error;
@@ -63,13 +69,13 @@ async function correctChunk(texts: string[], apiKey: string): Promise<string[]> 
   }
   if (texts.length === 1) return texts;
   const half = Math.ceil(texts.length / 2);
-  const halves = await Promise.all([correctChunk(texts.slice(0, half), apiKey), correctChunk(texts.slice(half), apiKey)]);
+  const halves = await Promise.all([correctChunk(texts.slice(0, half), ask), correctChunk(texts.slice(half), ask)]);
   return halves.flat();
 }
 
 type OnProgress = (share: number) => void;
 
-async function correctParagraphs(texts: string[], apiKey: string, onProgress?: OnProgress): Promise<string[]> {
+async function correctParagraphs(texts: string[], ask: AskModel, onProgress?: OnProgress): Promise<string[]> {
   const chunks: string[][] = [];
   let chars = Infinity;
   for (const text of texts) {
@@ -86,7 +92,7 @@ async function correctParagraphs(texts: string[], apiKey: string, onProgress?: O
   await Promise.all(Array.from({ length: PARALLEL_CALLS }, async () => {
     while (next < chunks.length) {
       const i = next++;
-      results[i] = await correctChunk(chunks[i], apiKey);
+      results[i] = await correctChunk(chunks[i], ask);
       onProgress?.(++done / chunks.length);
     }
   }));
@@ -98,7 +104,7 @@ interface NodeInfo {
   paraIndex: number; nodeIndex: number;
 }
 
-async function correctDocx(docXml: string, apiKey: string, onProgress?: OnProgress): Promise<string> {
+async function correctDocx(docXml: string, ask: AskModel, onProgress?: OnProgress): Promise<string> {
   const allNodes: NodeInfo[] = [];
   const PARA_REGEX = /<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g;
   let paraIdx = 0;
@@ -127,7 +133,7 @@ async function correctDocx(docXml: string, apiKey: string, onProgress?: OnProgre
 
   // Empty paragraphs are not worth a place in the request.
   const filled = paragraphs.filter((p) => p.paraText.trim());
-  const answers = await correctParagraphs(filled.map((p) => p.paraText), apiKey, onProgress);
+  const answers = await correctParagraphs(filled.map((p) => p.paraText), ask, onProgress);
   const correctedTexts = new Map(filled.map((p, i) => [p, answers[i]]));
 
   const nodeReplacements = new Map<number, string>();
@@ -190,14 +196,14 @@ function extractPreviewText(xml: string): string {
   return lines.join("\n");
 }
 
-async function correctText(text: string, apiKey: string): Promise<string> {
-  const { finalText } = await askModel(textRequest(text), apiKey);
+async function correctText(text: string, ask: AskModel): Promise<string> {
+  const { finalText } = await ask(textRequest(text));
   if (typeof finalText !== "string") throw new Error('Missing finalText');
   return finalText;
 }
 
 // Long texts are translated in parts, always cut between two lines.
-async function readBack(text: string, language: string, apiKey: string): Promise<string> {
+async function readBack(text: string, language: string, ask: AskModel): Promise<string> {
   const parts: string[] = [];
   for (const line of text.split('\n')) {
     const last = parts.length - 1;
@@ -206,7 +212,7 @@ async function readBack(text: string, language: string, apiKey: string): Promise
   }
   const translated = await Promise.all(parts.map(async (part) => {
     if (!part.trim()) return part;
-    const { translation } = await askModel({ system: readBackPrompt(language), content: part }, apiKey);
+    const { translation } = await ask({ system: readBackPrompt(language), content: part }, 'translation');
     if (typeof translation !== 'string') throw new Error('Missing translation');
     return translation;
   }));
@@ -231,11 +237,11 @@ const answerInLines = (write: (send: (line: unknown) => void) => Promise<void>) 
 };
 
 // Two lines: the Bulgarian text as soon as it is ready, then what it says in the reader's language.
-const answerWithReadBack = (body: { result: string }, language: string, apiKey: string) =>
+const answerWithReadBack = (body: { result: string }, language: string, ask: AskModel) =>
   answerInLines(async (send) => {
     send(body);
     send({
-      readBack: await readBack(body.result, language, apiKey).catch((error) => {
+      readBack: await readBack(body.result, language, ask).catch((error) => {
         console.error('fix-text, read back:', error instanceof Error ? error.message : error);
         return null;
       }),
@@ -252,6 +258,15 @@ serve(async (req: Request) => {
     const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
     if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set');
     const supabaseAdmin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SERVICE_ROLE_KEY')!);
+
+    // For the owner's page. The visitor does not wait for it, and a correction never fails because of it.
+    const record = (kind: Kind | 'refused' | 'failed', { checks = 0, calls = 0, input = 0, output = 0, cost = 0 }) => {
+      const saved = supabaseAdmin
+        .rpc('record_spending', { p_kind: kind, p_checks: checks, p_calls: calls, p_input: input, p_output: output, p_cost: cost })
+        .then(({ error }) => { if (error) console.error('fix-text, spending:', error.message); }, () => {});
+      // Supabase keeps the function alive until this is done.
+      (globalThis as any).EdgeRuntime?.waitUntil(saved);
+    };
 
     const { text, fileBase64, fingerprint, readBackIn, withProgress, explainIn } = await req.json();
     const explainLanguage = explainIn === 'bg' ? 'Bulgarian, in simple everyday words without official language' : READER_LANGUAGES.get(explainIn);
@@ -290,17 +305,31 @@ serve(async (req: Request) => {
     const chars = (zip ? extractPreviewText(source) : source).trim().length;
     if (!chars) throw new RequestError(400, 'No text provided');
     // A little more than promised, because the site counts without line breaks.
-    if (chars > MAX_CHARS * 1.1) return answer({ error: 'Text too long', limitReason: 'long' }, 429);
+    if (chars > MAX_CHARS * 1.1) {
+      record('refused', { checks: 1 });
+      return answer({ error: 'Text too long', limitReason: 'long' }, 429);
+    }
 
     const { data: usage, error: usageError } = await supabaseAdmin
       .rpc('use_check', { p_subject: subject, p_ip: ip, p_chars: chars, p_is_pro: isPro });
     if (usageError) throw new Error('Limit check failed: ' + usageError.message);
     const remaining = isPro ? undefined : { checks: usage.checks, resetAt: usage.resetAt };
-    if (!usage.allowed) return answer({ error: 'Limit reached', limitReason: usage.reason, resetAt: usage.resetAt, remaining }, 429);
+    if (!usage.allowed) {
+      record('refused', { checks: 1 });
+      return answer({ error: 'Limit reached', limitReason: usage.reason, resetAt: usage.resetAt, remaining }, 429);
+    }
 
-    const release = () => supabaseAdmin.rpc('release_check', { p_subject: subject, p_ip: ip, p_chars: chars });
+    const kind: Kind = zip ? 'document' : explainLanguage ? 'letter' : 'text';
+    record(kind, { checks: 1 });
+    const ask: AskModel = (request, part = kind) =>
+      askModel(request, OPENAI_API_KEY, (used) => record(part, { calls: 1, ...spendingOf(used) }));
+
+    const release = () => {
+      record('failed', { checks: 1 });
+      return supabaseAdmin.rpc('release_check', { p_subject: subject, p_ip: ip, p_chars: chars });
+    };
     const correctFile = async (onProgress?: OnProgress) => {
-      const corrected = await correctDocx(source, OPENAI_API_KEY, onProgress);
+      const corrected = await correctDocx(source, ask, onProgress);
       zip!.file("word/document.xml", corrected);
       return { result: extractPreviewText(corrected), fileResult: await zip!.generateAsync({ type: "base64" }), remaining };
     };
@@ -322,13 +351,13 @@ serve(async (req: Request) => {
       if (explainLanguage && !zip) {
         const today = new Date().toISOString().slice(0, 10);
         const explanation = await explainInLanguage(explainIn, () =>
-          askModel({ system: explainPrompt(explainLanguage, today), content: letterToExplain(explainLanguage, source) }, OPENAI_API_KEY));
+          ask({ system: explainPrompt(explainLanguage, today), content: letterToExplain(explainLanguage, source) }));
         return answer({ explanation, remaining });
       }
       if (!zip) {
-        const body = { result: await correctText(source, OPENAI_API_KEY), remaining };
+        const body = { result: await correctText(source, ask), remaining };
         const language = READER_LANGUAGES.get(readBackIn);
-        return language && body.result.trim() ? answerWithReadBack(body, language, OPENAI_API_KEY) : answer(body);
+        return language && body.result.trim() ? answerWithReadBack(body, language, ask) : answer(body);
       }
       return answer(await correctFile());
     } catch (error) {

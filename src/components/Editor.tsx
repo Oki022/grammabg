@@ -16,7 +16,6 @@ import { readerLanguage } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { visitAction } from "@/lib/visit";
 import { correctBlocks, correctText, LimitError, NetworkError, SignedOutError, SlowError } from "@/lib/corrector";
-import { touchesData } from "@/lib/document/changes";
 import { checkDocument } from "@/lib/document/checks";
 import { isPicture, kindOf, openDocument, type OpenDocument } from "@/lib/document/open";
 import { savePdf, saveTxt } from "@/lib/files";
@@ -24,6 +23,7 @@ import { saveToHistory, type HistoryItem, type SavedLetter } from "@/lib/history
 import { isKept, keepWord, readKeptWords } from "@/lib/keptWords";
 import { PRO_FILES_AT_ONCE, REQUEST_CHARS } from "@/lib/plans";
 import { readDraft, saveDraft } from "@/lib/draft";
+import { protectData } from "@/lib/protectData";
 import { composeText, diffTexts, type Change } from "@/lib/textDiff";
 import { useChecks } from "@/lib/usage";
 import { cn } from "@/lib/utils";
@@ -61,13 +61,6 @@ const readFirstText = () => new URLSearchParams(window.location.search).get("tex
 const scrollToEditor = () => requestAnimationFrame(() => document.getElementById("editor")?.scrollIntoView({ block: "start" }));
 
 const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
-
-/** Numbers and links come back as the user wrote them, whatever the corrector answered. */
-const protectData = (source: string, output: string) => {
-  const { changes, corrected, rewritten } = diffTexts(source, output);
-  const unsafe = changes.filter(touchesData);
-  return rewritten || !unsafe.length ? output : composeText(corrected, new Set(unsafe.map((change) => change.id)));
-};
 
 const Editor = () => {
   const { user, isPro } = useAuth();

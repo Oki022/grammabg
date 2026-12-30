@@ -1,3 +1,4 @@
+import type { SituationId } from "@/content/situations";
 import { readConsent } from "@/lib/consent";
 
 /** Tells the owner that somebody was here and what they did. No name, no text, nothing kept in the browser. */
@@ -8,7 +9,7 @@ const WAIT_MS = 2000;
 /** A browser that leaves for another site often drops the last message, so the time is also sent on the way: after these seconds, then every minute. */
 const TELL_AFTER = [5, 10, 20, 40, 60];
 
-export type Action = "text" | "document" | "letter" | "copy" | "download" | "limit" | "failed" | "register" | "checkout" | "message";
+export type Action = `ready-${SituationId}` | "text" | "document" | "letter" | "copy" | "download" | "limit" | "failed" | "register" | "checkout" | "message";
 
 const steps: { at: number; what: string }[] = [];
 const began = Date.now();

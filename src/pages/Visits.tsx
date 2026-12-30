@@ -9,7 +9,7 @@ import { isLanguage, LANGUAGES, languageOfHome } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { cn } from "@/lib/utils";
 import {
-  COST_KINDS, columnOf, columnsOf, dayOf, LIMITS, loadReport, lookOf, sourceName, sumOf, TIME_ZONE, tookResult, UNUSUAL, worked,
+  COST_KINDS, columnOf, columnsOf, dayOf, isReady, LIMITS, loadReport, lookOf, readyLetters, sourceName, sumOf, TIME_ZONE, tookResult, UNUSUAL, worked,
   type Account, type Look, type Report, type Today, type Visit,
 } from "@/lib/visitReport";
 import NotFound from "./NotFound";
@@ -100,6 +100,7 @@ const Visits = () => {
           <>
             <Overview visits={report.visits} days={loaded.days} column={column} onColumn={setColumn} />
             <Costs report={report} days={loaded.days} />
+            <ReadyLetters visits={report.visits} />
             {column !== null && (
               <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-2xl font-bold tracking-tight">{loaded.days === 1 ? `${column}:00` : shortDay(column)}</h2>
@@ -328,11 +329,28 @@ const Costs = ({ report, days }: { report: Report; days: number }) => {
   );
 };
 
+/** Which ready letters of the profile people use. This decides whether they stay there. */
+const ReadyLetters = ({ visits }: { visits: Visit[] }) => {
+  const { a } = useAdminTexts();
+  const letters = readyLetters(visits);
+  return (
+    <section className="mt-6 rounded-2xl border border-border bg-card p-5 sm:p-8">
+      <h2 className="text-xl font-bold tracking-tight">{a.ready.title}</h2>
+      {letters.length === 0 ? <p className="mt-3 text-muted-foreground">{a.ready.empty}</p> : (
+        <dl className="mt-4 grid gap-x-10 gap-y-2 sm:grid-cols-2">
+          {letters.map(({ id, count }) => <div key={id} className="flex justify-between gap-4"><dt className="text-muted-foreground">{a.ready[id]}</dt><dd className="font-semibold tabular-nums">{count}</dd></div>)}
+        </dl>
+      )}
+    </section>
+  );
+};
+
 /** One visit, told from left to right: where from, what was opened, what was done. */
 const Story = ({ visit }: { visit: Visit }) => {
   const { a, t, locale, time } = useAdminTexts();
   const look = lookOf(visit);
-  const actions = a.actions as Record<string, string>;
+  // The story does not say which letter it was: that is nobody's business, only the sums count.
+  const actions: Record<string, string> = { ...a.actions, ...Object.fromEntries(visit.steps.filter(({ what }) => isReady(what)).map(({ what }) => [what, a.ready.action])) };
   const pages: Record<string, string> = {
     "/pricing": t.nav.pricing, "/contact": t.nav.contact, "/login": t.nav.login, "/auth": t.nav.login, "/register": t.nav.signup, "/profile": t.nav.profile,
     "/privacy": t.footer.legal.privacy.label, "/terms": t.footer.legal.terms.label,
@@ -348,6 +366,7 @@ const Story = ({ visit }: { visit: Visit }) => {
     isLanguage(visit.language) && LANGUAGES[visit.language].name,
   ].filter(Boolean).join(", ");
   const path = [visit.source ? sourceName(visit.source) : a.direct, ...visit.steps.map(({ what }) => actions[what] ?? pageName(what))];
+  const isRepeated = (i: number) => i > 1 && isReady(visit.steps[i - 1].what) && isReady(visit.steps[i - 2].what);
 
   return (
     <li className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-x-4 py-5 sm:grid-cols-[4rem_minmax(0,1fr)_auto]">
@@ -355,7 +374,7 @@ const Story = ({ visit }: { visit: Visit }) => {
       <div className="min-w-0">
         <p className="flex items-center gap-2.5 text-lg font-semibold leading-snug"><Dot look={look} /> {outcome}</p>
         <ol className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground">
-          {path.map((step, i) => (
+          {path.map((step, i) => !isRepeated(i) && (
             <li key={i} className="flex min-w-0 items-center gap-1.5">
               {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />}
               <bdi className={cn("break-words", i > 0 && actions[visit.steps[i - 1].what] && "font-medium text-foreground")}>{step}</bdi>

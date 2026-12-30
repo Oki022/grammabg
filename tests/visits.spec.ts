@@ -64,6 +64,28 @@ test('the server keeps only what belongs to a visit', () => {
   }))).toEqual({ id, seconds: 86_400, device: null, language: 'tr', source: null, steps: [{ at: 0, what: '/pricing' }, { at: 3, what: 'text' }] });
 });
 
+test('a ready letter is counted without what was written in it', async ({ page }) => {
+  const sent = await collect(page);
+  await page.addInitScript((value) => localStorage.setItem('sb-qpfrckcumebcvwljdxfw-auth-token', value), JSON.stringify(session()));
+  await page.goto('/profile');
+  await page.getByRole('button', { name: 'Оспорвам сметка' }).click();
+  await page.getByLabel('Фирма', { exact: true }).fill('Тайна ЕООД');
+  await expect.poll(() => (sent.length ? last(sent).steps.map(({ what }) => what) : [])).toEqual(['/profile', 'ready-bill']);
+  expect(sent.join()).not.toContain('Тайна');
+});
+
+test('the owner sees which ready letters are used, but not in whose visit', async ({ page }) => {
+  const visit = (id: string, ...what: string[]) => ({ id, started_at: '2026-12-30T12:32:00Z', seconds: 60, device: 'computer', language: 'bg', source: null, steps: what.map((step, at) => ({ at, what: step })) });
+  await openVisits(page, { body: { ...calm, accounts: [], visits: [visit('1', '/profile', 'ready-rent', 'ready-job', 'download'), visit('2', '/profile', 'ready-job')] } });
+  await page.goto('/visits');
+  const letters = page.locator('section', { has: page.getByRole('heading', { name: 'Готови писма' }) });
+  await expect(letters.locator('dl > div')).toHaveText([/Напускане на работа\s*2/, /Напускане на квартира\s*1/]);
+  const stories = page.locator('main li', { has: page.locator('time') });
+  await expect(stories.first()).toContainText('Свърши си работата и взе резултата');
+  await expect(stories.first()).toContainText('Отвори готово писмо');
+  await expect(stories.first()).not.toContainText('квартира');
+});
+
 const NOW = '2026-12-30T16:00:00Z';
 const report = {
   visits: [

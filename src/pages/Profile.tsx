@@ -67,7 +67,7 @@ const Profile = () => {
           </Section>
         )}
 
-        <Section title={t.profile.account} aside={<LetterFrame name={name} email={user.email} />}><Account name={name} onRemoved={() => { isRemoved.current = true; }} /></Section>
+        <Section title={t.profile.account} aside={<LetterFrame name={name} email={user.email} userId={user.id} />}><Account name={name} onRemoved={() => { isRemoved.current = true; }} /></Section>
       </main>
       <Footer />
     </div>

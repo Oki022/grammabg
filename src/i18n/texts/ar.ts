@@ -118,7 +118,7 @@ export const ar: Texts = {
     rules: "قواعد الكتابة البلغارية",
     letters: undefined,
     contact: "اتصل بنا",
-    lastUpdated: "آخر تحديث: يناير 2026",
+    lastUpdated: "آخر تحديث: ديسمبر 2026",
     legal: {
       terms: { label: "الشروط" },
       privacy: { label: "الخصوصية" },

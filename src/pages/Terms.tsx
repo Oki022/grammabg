@@ -16,7 +16,7 @@ const content: Record<"bg" | "en", {
   bg: {
     title: "Условия за",
     titleAccent: "ползване",
-    updated: "Последна актуализация: 26 декември 2026 г.",
+    updated: "Последна актуализация: 30 декември 2026 г.",
     intro:
       "Настоящите условия уреждат използването на услугата GrammaBG, достъпна на адрес grammabg.com. Чрез създаване на акаунт или използване на услугата вие се съгласявате с тях. Ако не приемате тези условия, моля не използвайте услугата.",
     sections: [
@@ -114,7 +114,7 @@ const content: Record<"bg" | "en", {
         h: "12. Приложимо право",
         p: [
           "Тези условия се уреждат от законодателството на Република България. Споровете се решават от компетентния български съд, освен ако императивна норма не предвижда друго.",
-          "Като потребител имате право да се обърнете и към платформата на Европейската комисия за онлайн решаване на спорове.",
+          "Като потребител имате право да се обърнете и към Комисията за защита на потребителите (kzp.bg).",
         ],
       },
       {
@@ -128,7 +128,7 @@ const content: Record<"bg" | "en", {
   en: {
     title: "Terms of",
     titleAccent: "Service",
-    updated: "Last updated: 26 December 2026",
+    updated: "Last updated: 30 December 2026",
     intro:
       "These terms govern your use of the GrammaBG service available at grammabg.com. By creating an account or using the service you agree to them. If you do not accept these terms, please do not use the service.",
     sections: [
@@ -226,7 +226,7 @@ const content: Record<"bg" | "en", {
         h: "12. Governing law",
         p: [
           "These terms are governed by the law of the Republic of Bulgaria. Disputes are resolved by the competent Bulgarian court, unless a mandatory provision requires otherwise.",
-          "As a consumer you may also refer a dispute to the European Commission's online dispute resolution platform.",
+          "As a consumer you may also turn to the Bulgarian Commission for Consumer Protection (kzp.bg).",
         ],
       },
       {

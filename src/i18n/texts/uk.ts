@@ -118,7 +118,7 @@ export const uk: Texts = {
     rules: "Правила болгарської",
     letters: { label: "Зразки листів болгарською", path: "/uk/lysty-bolharskoyu" },
     contact: "Контакти",
-    lastUpdated: "Оновлено: січень 2026",
+    lastUpdated: "Оновлено: грудень 2026",
     legal: {
       terms: { label: "Умови" },
       privacy: { label: "Конфіденційність" },

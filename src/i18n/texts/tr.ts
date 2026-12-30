@@ -118,7 +118,7 @@ export const tr: Texts = {
     rules: "Bulgarca yazım kuralları",
     letters: { label: "Bulgarca mektup örnekleri", path: "/tr/bulgarca-mektup-ornekleri" },
     contact: "İletişim",
-    lastUpdated: "Son güncelleme: Ocak 2026",
+    lastUpdated: "Son güncelleme: Aralık 2026",
     legal: {
       terms: { label: "Koşullar" },
       privacy: { label: "Gizlilik" },

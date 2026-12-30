@@ -118,7 +118,7 @@ export const ru: Texts = {
     rules: "Правила болгарского",
     letters: { label: "Образцы писем на болгарском", path: "/ru/pisma-na-bolgarskom" },
     contact: "Контакты",
-    lastUpdated: "Обновлено: январь 2026",
+    lastUpdated: "Обновлено: декабрь 2026",
     legal: {
       terms: { label: "Условия" },
       privacy: { label: "Конфиденциальность" },

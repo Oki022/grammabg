@@ -113,7 +113,7 @@ export const bg = {
     /** The ready Bulgarian letters. Only in the languages that have them. */
     letters: undefined as { label: string; path: string } | undefined,
     contact: "Контакти",
-    lastUpdated: "Последна актуализация: Януари 2026",
+    lastUpdated: "Последна актуализация: декември 2026 г.",
     legal: {
       terms: { label: "Условия" },
       privacy: { label: "Поверителност" },

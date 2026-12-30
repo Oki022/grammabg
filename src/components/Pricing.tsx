@@ -18,7 +18,8 @@ type Period = keyof typeof PRICES;
 const yearlyPerMonth = PRICES.yearly.amount / 12;
 const savedPercent = Math.floor((1 - yearlyPerMonth / PRICES.monthly.amount) * 100);
 
-const Pricing = () => {
+/** On its own page the title is the main heading, on the home page it is one of several. */
+const Pricing = ({ heading: Heading = "h2" }: { heading?: "h1" | "h2" }) => {
   const { user, isPro } = useAuth();
   const { t, language } = useLanguage();
   const navigate = useNavigate();
@@ -61,7 +62,7 @@ const Pricing = () => {
     <section id="pricing" className="page-width scroll-mt-16 lg:scroll-mt-20 py-16 md:py-24">
       <div className="grid gap-8 md:grid-cols-[4fr_8fr] md:grid-rows-[auto_1fr] md:gap-x-12 md:gap-y-4">
         <div>
-          <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">{p.title}</h2>
+          <Heading className="font-display text-3xl font-bold tracking-tight md:text-4xl">{p.title}</Heading>
           <p className="mt-4 max-w-md text-pretty text-lg leading-relaxed text-muted-foreground">{p.subtitle}</p>
           <div role="group" aria-label={p.title} className="mt-6 inline-flex rounded-lg bg-foreground/[0.07] p-1">
             {(["monthly", "yearly"] as const).map((value) => (

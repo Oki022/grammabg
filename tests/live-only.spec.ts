@@ -16,3 +16,12 @@ test('the www address leads to the main address', async ({ request }) => {
     expect(response.headers().location, path).toBe(`https://grammabg.com${path}`);
   }
 });
+
+test('the pages say how a browser has to treat them', async ({ request }) => {
+  const home = (await request.get('/')).headers();
+  expect(home['x-content-type-options']).toBe('nosniff');
+  expect(home['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  expect(home['content-security-policy']).toBe("frame-ancestors 'self'");
+  // Word opens the pane inside its own window.
+  expect((await request.get('/word.html')).headers()['content-security-policy']).toBeUndefined();
+});

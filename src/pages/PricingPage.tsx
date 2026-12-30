@@ -12,7 +12,7 @@ const PricingPage = () => {
   <div className="flex min-h-screen flex-col">
     <Header />
     <main className="flex-1 pt-16">
-      <Pricing />
+      <Pricing heading="h1" />
     </main>
     <Footer />
   </div>

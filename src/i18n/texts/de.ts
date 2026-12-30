@@ -118,7 +118,7 @@ export const de: Texts = {
     rules: "Bulgarische Regeln",
     letters: undefined,
     contact: "Kontakt",
-    lastUpdated: "Zuletzt aktualisiert: Januar 2026",
+    lastUpdated: "Zuletzt aktualisiert: Dezember 2026",
     legal: {
       terms: { label: "Bedingungen" },
       privacy: { label: "Datenschutz" },

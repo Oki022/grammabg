@@ -118,7 +118,7 @@ export const en: Texts = {
     rules: "Bulgarian spelling rules",
     letters: { label: "Bulgarian letter templates", path: "/en/bulgarian-letter-templates" },
     contact: "Contact",
-    lastUpdated: "Last updated: January 2026",
+    lastUpdated: "Last updated: December 2026",
     legal: {
       terms: { label: "Terms" },
       privacy: { label: "Privacy" },

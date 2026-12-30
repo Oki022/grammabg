@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Menu, X, LogOut, User as UserIcon } from "lucide-react";
+import { ChartNoAxesColumn, Menu, X, LogOut, User as UserIcon } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
@@ -17,6 +17,8 @@ const Header = () => {
   const navigate = useNavigate();
   const { t, language } = useLanguage();
   const home = homePath(language);
+  /** Only shows the way. The database itself decides who may read the visits. */
+  const isOwner = user?.app_metadata?.is_owner === true;
  
   const links = [
     { href: `${home}#editor`, label: t.nav.editor },
@@ -71,6 +73,11 @@ const Header = () => {
           <ThemeToggle />
           {user ? (
             <>
+              {isOwner && (
+                <Button asChild variant="outline" className="me-2 h-11 px-3 text-[15px] xl:text-base">
+                  <Link to="/visits"><ChartNoAxesColumn className="h-4 w-4" /> {t.nav.admin}</Link>
+                </Button>
+              )}
               <Link
                 to="/profile"
                 aria-label={t.nav.profile}
@@ -123,6 +130,12 @@ const Header = () => {
                 {l.label}
               </a>
             ))}
+
+            {isOwner && (
+              <Button asChild variant="outline" size="sm">
+                <Link to="/visits" onClick={() => setOpen(false)}><ChartNoAxesColumn className="h-4 w-4" /> {t.nav.admin}</Link>
+              </Button>
+            )}
 
             <div className="flex gap-2 pt-1">
               {user ? (

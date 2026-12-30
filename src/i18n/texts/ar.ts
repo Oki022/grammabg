@@ -18,6 +18,7 @@ export const ar: Texts = {
     pricing: "الأسعار",
     faq: "الأسئلة",
     contact: "اتصل بنا",
+    admin: "الإدارة",
     profile: "الملف الشخصي",
     login: "تسجيل الدخول",
     signup: "إنشاء حساب",

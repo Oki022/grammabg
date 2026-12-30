@@ -45,7 +45,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (document.visibilityState !== "visible" || Date.now() - asked < 60_000) return;
       asked = Date.now();
       const [{ data: now }, { data: stored }] = await Promise.all([supabase.auth.getUser(), supabase.auth.getSession()]);
-      const planOf = (someone?: User | null) => `${someone?.app_metadata?.plan} ${someone?.app_metadata?.canceling} ${someone?.app_metadata?.stripe_period_end}`;
+      const planOf = (someone?: User | null) => `${someone?.app_metadata?.plan} ${someone?.app_metadata?.canceling} ${someone?.app_metadata?.stripe_period_end} ${someone?.app_metadata?.is_owner}`;
       // A new sign-in token brings the change to every tab.
       if (now.user && stored.session && planOf(now.user) !== planOf(stored.session.user)) await supabase.auth.refreshSession();
     };

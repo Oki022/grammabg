@@ -110,7 +110,7 @@ export const de: Texts = {
       { q: "Kann ich mich bei wichtigen Dokumenten darauf verlassen?", a: "GrammaBG arbeitet mit künstlicher Intelligenz und kann sich irren. Deshalb ist jede Änderung markiert: Sehen Sie sie durch, bevor Sie das Dokument senden." },
       { q: "Wohin geht mein Dokument?", a: "Die Datei wird in Ihrem Browser geöffnet und nirgendwohin hochgeladen. An den Anbieter des Sprachmodells senden wir nur den Text zur Korrektur und bewahren ihn danach nicht auf. Der Verlauf bleibt in diesem Browser oder, wenn Sie ein Konto haben, in Ihrem Konto. Sie können ihn ausschalten oder löschen." },
       { q: "Wie viel kann ich kostenlos korrigieren?", a: "10 Prüfungen am Tag mit je bis zu 10 Seiten, egal ob Text, Word oder PDF. Eine Seite sind 1800 Zeichen." },
-      { q: "Kann ich Pro jederzeit kündigen?", a: "Ja, in Ihrem Profil. Der Tarif bleibt bis zum Ende des bezahlten Zeitraums aktiv." },
+      { q: "Kann ich Pro jederzeit kündigen?", a: "Ja, in Ihrem Profil. Der Tarif bleibt bis zum Ende des bezahlten Zeitraums aktiv. Wenn Sie uns innerhalb von 14 Tagen nach der ersten Zahlung schreiben, erstatten wir den vollen Betrag." },
     ],
   },
   footer: {
@@ -118,7 +118,7 @@ export const de: Texts = {
     rules: "Bulgarische Regeln",
     letters: undefined,
     contact: "Kontakt",
-    lastUpdated: "Zuletzt aktualisiert: Januar 2026",
+    lastUpdated: "Zuletzt aktualisiert: Dezember 2026",
     legal: {
       terms: { label: "Bedingungen" },
       privacy: { label: "Datenschutz" },

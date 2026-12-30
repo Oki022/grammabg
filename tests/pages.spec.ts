@@ -72,3 +72,10 @@ test('the footer links to the profiles', async ({ page }) => {
   await page.goto('/');
   for (const name of ['Instagram', 'Facebook']) await expect(page.locator('footer').getByRole('link', { name })).toHaveAttribute('href', /^https:/);
 });
+
+test('every page has one main heading', async ({ page }) => {
+  for (const path of ['/', '/pricing', '/contact', '/terms', '/privacy', '/pravila']) {
+    await page.goto(path);
+    await expect(page.locator('h1'), path).toHaveCount(1);
+  }
+});

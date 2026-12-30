@@ -110,7 +110,7 @@ export const tr: Texts = {
       { q: "Önemli belgelerde güvenebilir miyim?", a: "GrammaBG yapay zekâ kullanır ve yanılabilir. Bu yüzden her değişiklik işaretlidir: belgeyi göndermeden önce hepsine bakın." },
       { q: "Belgem nereye gidiyor?", a: "Dosya tarayıcınızda açılır, hiçbir yere yüklenmez. Düzeltmesi için dil modeli sağlayıcısına yalnızca metni göndeririz ve sonrasında saklamayız. Geçmiş bu tarayıcıda, hesabınız varsa hesabınızda durur. Kapatabilir ya da silebilirsiniz." },
       { q: "Ücretsiz ne kadar düzeltebilirim?", a: "Günde 10 kontrol, her biri en fazla 10 sayfa: metin, Word ya da PDF fark etmez. Bir sayfa 1800 karakterdir." },
-      { q: "Pro'yu istediğim zaman iptal edebilir miyim?", a: "Evet, profilinizden. Plan, ödediğiniz sürenin sonuna kadar açık kalır." },
+      { q: "Pro'yu istediğim zaman iptal edebilir miyim?", a: "Evet, profilinizden. Plan, ödediğiniz sürenin sonuna kadar açık kalır. İlk ödemeden sonraki 14 gün içinde bize yazarsanız paranın tamamını iade ederiz." },
     ],
   },
   footer: {
@@ -118,7 +118,7 @@ export const tr: Texts = {
     rules: "Bulgarca yazım kuralları",
     letters: { label: "Bulgarca mektup örnekleri", path: "/tr/bulgarca-mektup-ornekleri" },
     contact: "İletişim",
-    lastUpdated: "Son güncelleme: Ocak 2026",
+    lastUpdated: "Son güncelleme: Aralık 2026",
     legal: {
       terms: { label: "Koşullar" },
       privacy: { label: "Gizlilik" },

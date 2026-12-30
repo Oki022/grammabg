@@ -52,7 +52,13 @@ const contextAfter = (text: string) => {
   return sentence.length > MAX_CONTEXT ? `${sentence.slice(0, MAX_CONTEXT).replace(/\S*$/, "")}…` : sentence;
 };
 
-/** The words to practise, the most frequent first. */
+/** With a missing comma the word itself is right. Alone in the pile it would only confuse. */
+const looksWrong = ({ original, corrected }: Mistake) => {
+  const letters = (text: string) => text.replace(/[.,;:!?…()"“”„«»]/g, "").replace(/\s+/g, " ").trim();
+  return letters(original) !== letters(corrected);
+};
+
+/** The words to practise, the most frequent first. Missing marks come only when there is nothing else. */
 export const findMistakes = (texts: Pair[]): Mistake[] => {
   const found = new Map<string, Mistake>();
   for (const { original, corrected } of texts) {
@@ -82,7 +88,9 @@ export const findMistakes = (texts: Pair[]): Mistake[] => {
       });
     }
   }
-  return [...found.values()].sort((a, b) => b.times - a.times);
+  const all = [...found.values()].sort((a, b) => b.times - a.times);
+  const visible = all.filter(looksWrong);
+  return visible.length ? visible : all;
 };
 
 /** Spaces, quotation marks and dashes that look the same count as the same. */

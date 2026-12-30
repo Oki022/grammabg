@@ -75,11 +75,36 @@ test('all texts can be deleted at once', async ({ page }) => {
   expect(deleted).toHaveLength(1);
 });
 
-test('the end of a letter is copied with the name and the date', async ({ page, context }) => {
+test('the frame of a letter follows the reader and is copied', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openProfile(page, 1);
-  await page.getByRole('button', { name: 'Копирай', exact: true }).click();
-  await expect(page.getByText('Копирано', { exact: true })).toBeVisible();
-  const copied = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
-  expect(copied).toMatch(/^\d{2}\.\d{2}\.\d{4} г\.\n\nС уважение,\nТест$/);
+  const copied = async () => {
+    await page.getByRole('button', { name: 'Копирай', exact: true }).click();
+    await expect(page.getByText('Копирано', { exact: true })).toBeVisible();
+    return (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+  };
+  await page.getByLabel('Телефон').fill('0888 123 456');
+  const office = await copied();
+  expect(office).toMatch(/^Уважаеми госпожи и господа,\n/);
+  expect(office).toMatch(/\n\d{2}\.\d{2}\.\d{4} г\.\n\nС уважение,\nТест\nТел\.: 0888 123 456\nИмейл: /);
+
+  // Tanıdığa kısa son: telefon ve e-posta yok
+  await page.getByRole('button', { name: 'Познат' }).click();
+  expect(await copied()).toMatch(/^Здравей,\n[\s\S]*\n\nПоздрави,\nТест$/);
+
+  // Telefon bu tarayıcıda kalır
+  await page.reload();
+  await expect(page.getByLabel('Телефон')).toHaveValue('0888 123 456');
+});
+
+test('the pile shows few words, and only words that are visibly wrong', async ({ page }) => {
+  await signIn(page);
+  await fakeServer(page, (url) => url.includes('/rest/v1/history') ? { body: [{
+    id: 1, created_at: new Date().toISOString(), kind: 'text', title: '',
+    original_text: 'Моля обадете се. Незнам кога. Материялите са тук. Надявам се че идвате.',
+    fixed_text: 'Моля, обадете се. Не знам кога. Материалите са тук. Надявам се, че идвате.',
+  }] } : undefined);
+  await page.goto('/profile');
+  const pile = page.getByRole('group', { name: 'Вашите грешки' });
+  await expect(pile.getByRole('button')).toHaveText(['Незнам', 'Материялите'], { useInnerText: true });
 });

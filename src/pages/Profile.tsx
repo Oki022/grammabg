@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Account from "@/components/profile/Account";
-import LetterEnd from "@/components/profile/LetterEnd";
+import LetterFrame from "@/components/profile/LetterFrame";
 import Mistakes from "@/components/profile/Mistakes";
 import RecentTexts from "@/components/profile/RecentTexts";
 import { useAuth } from "@/hooks/useAuth";
@@ -67,7 +67,7 @@ const Profile = () => {
           </Section>
         )}
 
-        <Section title={t.profile.account} aside={<LetterEnd name={name} />}><Account name={name} onRemoved={() => { isRemoved.current = true; }} /></Section>
+        <Section title={t.profile.account} aside={<LetterFrame name={name} email={user.email} />}><Account name={name} onRemoved={() => { isRemoved.current = true; }} /></Section>
       </main>
       <Footer />
     </div>

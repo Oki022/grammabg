@@ -254,7 +254,7 @@ export const zh: Texts = {
   received: {
     tab: "收到的信",
     title: "这封信或邮件要您做什么？",
-    intro: "拍下信件或粘贴邮件。我们用中文告诉您是谁寄来的、您要做什么、最晚哪一天。如果像是假的，我们会提醒您。",
+    intro: "粘贴信件或邮件，我们用中文告诉您要做什么、最晚哪一天。如果像是假的，我们会提醒您。",
     placeholder: "在此粘贴信件或邮件内容…",
     choose: "选择照片或文件",
     explain: "解释这封信",
@@ -464,7 +464,7 @@ export const zh: Texts = {
     nameSaved: "姓名已保存。",
     mistakes: {
       title: "您的错误",
-      intro: "我们改过的每个词都会掉到这里。把它写对，它就会飞走。",
+      intro: "我们在您的文本中改过的词。写对一个，它就会飞走。",
       sampleIntro: "在我们校对您的第一篇文本之前，这里先放保加利亚语的常见错误。把词写对，它就会飞走。",
       left: { other: "还剩 {n} 个词" },
       task: "请改正句中的词",
@@ -485,7 +485,7 @@ export const zh: Texts = {
     deleteOne: "删除",
     deleteText: "要永久删除这篇文字吗？",
     deleteTexts: "要永久删除所有文字吗？",
-    letterEnd: "保加利亚语信件的现成结尾：今天的日期和您的姓名。",
+    letterFrame: { intro: "保加利亚语信件的开头和结尾。中间放您自己的内容。", to: "写给谁？", office: "政府机构", company: "公司", friend: "熟人", phone: "电话", phoneNote: "只保存在此浏览器中。" },
     kept: { title: "我们不改的词", remove: "从列表中移除“{word}”" },
     pagesUsed: "页已校对",
     currentPlan: "当前套餐",

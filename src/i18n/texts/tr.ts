@@ -254,7 +254,7 @@ export const tr: Texts = {
   received: {
     tab: "Mektup",
     title: "Size gelen mektup ya da e-posta ne istiyor?",
-    intro: "Mektubun fotoğrafını çekin ya da e-postayı yapıştırın. Kimden geldiğini, ne istediğini ve son günü Türkçe yazarız. Sahte görünüyorsa uyarırız.",
+    intro: "Mektubu ya da e-postayı yapıştırın, ne yapmanız gerektiğini ve son günü Türkçe yazalım. Sahte görünüyorsa uyarırız.",
     placeholder: "Mektubun ya da e-postanın metnini yapıştırın…",
     choose: "Fotoğraf veya dosya seç",
     explain: "Mektubu açıkla",
@@ -464,7 +464,7 @@ export const tr: Texts = {
     nameSaved: "Ad kaydedildi.",
     mistakes: {
       title: "Hatalarınız",
-      intro: "Düzelttiğimiz her kelime buraya düşer. Doğrusunu yazın, yığından uçup gitsin.",
+      intro: "Metinlerinizde düzelttiğimiz kelimeler. Birinin doğrusunu yazın, uçup gitsin.",
       sampleIntro: "İlk metninizi düzeltene kadar burada Bulgarcada sık yapılan hatalar var. Doğrusunu yazın, uçup gitsin.",
       left: { other: "{n} kelime kaldı" },
       task: "Cümledeki kelimeyi düzeltin",
@@ -485,7 +485,7 @@ export const tr: Texts = {
     deleteOne: "Sil",
     deleteText: "Bu metin kalıcı olarak silinsin mi?",
     deleteTexts: "Bütün metinler kalıcı olarak silinsin mi?",
-    letterEnd: "Bulgarca mektuplarınız için hazır son: bugünün tarihi ve adınız.",
+    letterFrame: { intro: "Bulgarca mektuplarınızın başı ve sonu hazır. Araya kendi metninizi koyun.", to: "Kime yazıyorsunuz?", office: "Resmî kurum", company: "Firma", friend: "Tanıdık", phone: "Telefon", phoneNote: "Yalnızca bu tarayıcıda saklanır." },
     kept: { title: "Dokunmadığımız kelimeler", remove: "“{word}” kelimesini listeden çıkar" },
     pagesUsed: "sayfa düzeltildi",
     currentPlan: "Şu anki plan",

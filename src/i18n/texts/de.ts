@@ -254,7 +254,7 @@ export const de: Texts = {
   received: {
     tab: "Brief",
     title: "Was will der Brief oder die E-Mail von Ihnen?",
-    intro: "Fotografieren Sie den Brief oder fügen Sie die E-Mail ein. Wir schreiben Ihnen auf Deutsch, von wem sie kommt, was Sie tun müssen und bis wann. Wirkt sie gefälscht, warnen wir Sie.",
+    intro: "Fügen Sie einen Brief oder eine E-Mail ein, und wir schreiben Ihnen auf Deutsch, was Sie tun müssen und bis wann. Wirkt etwas gefälscht, warnen wir Sie.",
     placeholder: "Text des Briefes oder der E-Mail hier einfügen…",
     choose: "Foto oder Datei wählen",
     explain: "Brief erklären",
@@ -464,7 +464,7 @@ export const de: Texts = {
     nameSaved: "Der Name ist gespeichert.",
     mistakes: {
       title: "Ihre Fehler",
-      intro: "Jedes Wort, das wir korrigiert haben, fällt hier hinein. Schreiben Sie es richtig, und es fliegt aus dem Stapel.",
+      intro: "Wörter, die wir in Ihren Texten korrigiert haben. Schreiben Sie eines richtig, und es fliegt davon.",
       sampleIntro: "Häufige Fehler im Bulgarischen, bis wir Ihren ersten Text korrigiert haben. Schreiben Sie ein Wort richtig, und es fliegt davon.",
       left: { one: "Noch {n} Wort", other: "Noch {n} Wörter" },
       task: "Korrigieren Sie das Wort im Satz",
@@ -485,7 +485,7 @@ export const de: Texts = {
     deleteOne: "Löschen",
     deleteText: "Diesen Text endgültig löschen?",
     deleteTexts: "Alle Texte endgültig löschen?",
-    letterEnd: "Ein fertiger Schluss für Ihre bulgarischen Briefe: das heutige Datum und Ihr Name.",
+    letterFrame: { intro: "Anfang und Ende für Ihre bulgarischen Briefe. Dazwischen kommt Ihr eigener Text.", to: "An wen schreiben Sie?", office: "Behörde", company: "Firma", friend: "Bekannte", phone: "Telefon", phoneNote: "Bleibt nur in diesem Browser gespeichert." },
     kept: { title: "Wörter, die wir nicht ändern", remove: "„{word}“ aus der Liste entfernen" },
     pagesUsed: "Seiten korrigiert",
     currentPlan: "Aktueller Tarif",

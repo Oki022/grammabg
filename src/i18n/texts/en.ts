@@ -110,7 +110,7 @@ export const en: Texts = {
       { q: "Can I rely on it for important documents?", a: "GrammaBG uses artificial intelligence and can be wrong. That is why every change is marked: look through them before you send the document." },
       { q: "Where does my document go?", a: "The file opens in your browser and is not uploaded anywhere. We send only the text to the language model provider to correct it, and we do not keep it afterwards. The history stays in this browser or, if you have an account, in your account. You can turn it off or delete it." },
       { q: "How much can I correct for free?", a: "10 checks a day, up to 10 pages each, whether it is text, Word or PDF. One page is 1800 characters." },
-      { q: "Can I cancel Pro at any time?", a: "Yes, from your profile. The plan stays active until the end of the paid period." },
+      { q: "Can I cancel Pro at any time?", a: "Yes, from your profile. The plan stays active until the end of the paid period. If you write to us within 14 days of your first payment, we refund the full amount." },
     ],
   },
   footer: {

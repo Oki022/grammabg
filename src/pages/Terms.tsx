@@ -59,7 +59,7 @@ const content: Record<"bg" | "en", {
         h: "5. Отмяна и възстановяване на суми",
         p: [
           "Можете да отмените абонамента си по всяко време от страницата на профила си. След отмяна Pro функциите остават активни до края на вече платения период, след което акаунтът преминава към безплатния план.",
-          "Съгласно чл. 16 от Директива 2011/83/ЕС правото на отказ отпада, когато цифровата услуга е започнала да се предоставя с изричното съгласие на потребителя. При първото използване на Pro функция вие давате такова съгласие.",
+          "Ако се откажете до 14 дни след първото плащане за Pro, връщаме цялата сума, дори вече да сте използвали плана. Не е нужно да посочвате причина. Пишете ни през формата за контакт от имейла на акаунта си. Връщаме парите по същия начин, по който сте платили, най-късно 14 дни след съобщението ви.",
           "При технически проблем, който ни е възпрепятствал да предоставим услугата, можем да възстановим платената сума изцяло или частично по наша преценка. Свържете се с нас през формата за контакт.",
         ],
       },
@@ -171,7 +171,7 @@ const content: Record<"bg" | "en", {
         h: "5. Cancellation and refunds",
         p: [
           "You may cancel your subscription at any time from your profile page. After cancellation, Pro features remain active until the end of the period already paid for, after which the account moves to the free plan.",
-          "Under Article 16 of Directive 2011/83/EU, the right of withdrawal lapses once the supply of a digital service has begun with the consumer's express consent. You give such consent when you first use a Pro feature.",
+          "If you change your mind within 14 days of your first payment for Pro, we refund the full amount, even if you have already used the plan. You do not have to give a reason. Write to us through the contact form from the email address of your account. We return the money the way you paid, no later than 14 days after your message.",
           "If a technical fault on our side prevented us from delivering the service, we may refund the amount paid in full or in part at our discretion. Contact us through the contact form.",
         ],
       },

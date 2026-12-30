@@ -11,6 +11,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { homePath } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { clearHistory, deleteFromHistory, loadHistory, MAX_ITEMS, type HistoryItem } from "@/lib/history";
+import { cn } from "@/lib/utils";
 
 /** Three things, one under the other: the own mistakes, the latest texts and the account. */
 const Profile = () => {
@@ -75,13 +76,11 @@ const Profile = () => {
 };
 
 const Section = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) => (
-  <section className="mt-14 grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]">
-    <div>
-      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-      {/* Only where the column beside the lines would be empty. */}
-      {aside && <div className="mt-6 hidden lg:block">{aside}</div>}
-    </div>
-    <div className="min-w-0">{children}</div>
+  <section className={cn("mt-14 grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]", aside && "lg:grid-rows-[auto_1fr]")}>
+    <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+    <div className={cn("min-w-0", aside && "lg:col-start-2 lg:row-span-2 lg:row-start-1")}>{children}</div>
+    {/* Beside the lines on a wide screen, under them on a phone. */}
+    {aside && <div className="mt-6 min-w-0 lg:col-start-1 lg:row-start-2 lg:mt-1">{aside}</div>}
   </section>
 );
 

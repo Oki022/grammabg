@@ -37,6 +37,7 @@ const bg = {
     note: "Броим от {date}. Сумите са приблизителни: смятаме ги по цените на OpenAI, без ДДС. Тестовете в Azure не влизат тук.",
     kinds: { text: "Текст", document: "Word и PDF", letter: "Обяснение на писмо", translation: "Контролен превод" },
   },
+  ready: { title: "Готови писма", rent: "Напускане на квартира", document: "Искане на документ", bill: "Оспорване на сметка", job: "Напускане на работа", action: "Отвори готово писмо", empty: "Още никой не е отварял готово писмо." },
   guard: {
     title: "Защита от спам днес", calm: "Няма нищо необичайно.", busy: "Необичайно много заявки. Вижте отбелязаното.",
     site: "Безплатни проверки в целия сайт", address: "Най-много от един адрес", accounts: "Нови акаунти от един адрес",
@@ -66,6 +67,7 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
       note: "Counted since {date}. The amounts are approximate: we work them out from OpenAI's prices, without VAT. The tests in Azure are not included.",
       kinds: { text: "Text", document: "Word and PDF", letter: "Letter explained", translation: "Check translation" },
     },
+    ready: { title: "Ready letters", rent: "Moving out", document: "Asking for a document", bill: "A wrong bill", job: "Leaving a job", action: "Opened a ready letter", empty: "Nobody has opened a ready letter yet." },
     guard: {
       title: "Spam protection today", calm: "Nothing unusual.", busy: "Unusually many requests. See what is marked.",
       site: "Free checks on the whole site", address: "Most from one address", accounts: "New accounts from one address",
@@ -91,6 +93,7 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
       note: "{date} tarihinden beri sayılıyor. Tutarlar yaklaşıktır: OpenAI fiyatlarıyla hesaplanır, KDV hariçtir. Azure'daki testler dahil değildir.",
       kinds: { text: "Metin", document: "Word ve PDF", letter: "Mektup açıklama", translation: "Kontrol çevirisi" },
     },
+    ready: { title: "Hazır mektuplar", rent: "Evden çıkma", document: "Belge isteme", bill: "Faturaya itiraz", job: "İşten ayrılma", action: "Hazır mektup açtı", empty: "Henüz kimse hazır mektup açmadı." },
     guard: {
       title: "Bugünkü spam koruması", calm: "Olağan dışı bir şey yok.", busy: "Olağandan çok istek var. İşaretli satıra bakın.",
       site: "Bütün sitede ücretsiz kontrol", address: "Tek adresten en çok kontrol", accounts: "Tek adresten açılan hesap",
@@ -116,6 +119,7 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
       note: "Считаем с {date}. Суммы приблизительные: по ценам OpenAI, без НДС. Тесты в Azure сюда не входят.",
       kinds: { text: "Текст", document: "Word и PDF", letter: "Объяснение письма", translation: "Контрольный перевод" },
     },
+    ready: { title: "Готовые письма", rent: "Выезд из квартиры", document: "Запрос справки", bill: "Ошибка в счёте", job: "Увольнение", action: "Готовое письмо", empty: "Готовые письма ещё никто не открывал." },
     guard: {
       title: "Защита от спама сегодня", calm: "Ничего необычного.", busy: "Необычно много запросов. Смотрите отмеченное.",
       site: "Бесплатные проверки на всём сайте", address: "Больше всего с одного адреса", accounts: "Новые аккаунты с одного адреса",
@@ -141,6 +145,7 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
       note: "Рахуємо з {date}. Суми приблизні: за цінами OpenAI, без ПДВ. Тести в Azure сюди не входять.",
       kinds: { text: "Текст", document: "Word і PDF", letter: "Пояснення листа", translation: "Контрольний переклад" },
     },
+    ready: { title: "Готові листи", rent: "Виїзд із квартири", document: "Запит довідки", bill: "Помилка в рахунку", job: "Звільнення", action: "Готовий лист", empty: "Готові листи ще ніхто не відкривав." },
     guard: {
       title: "Захист від спаму сьогодні", calm: "Нічого незвичного.", busy: "Незвично багато запитів. Дивіться позначене.",
       site: "Безкоштовні перевірки на всьому сайті", address: "Найбільше з однієї адреси", accounts: "Нові акаунти з однієї адреси",
@@ -166,6 +171,7 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
       note: "Gezählt seit {date}. Die Beträge sind ungefähr: berechnet mit den Preisen von OpenAI, ohne MwSt. Die Tests in Azure sind nicht enthalten.",
       kinds: { text: "Text", document: "Word und PDF", letter: "Brief erklärt", translation: "Kontrollübersetzung" },
     },
+    ready: { title: "Fertige Briefe", rent: "Wohnung kündigen", document: "Dokument beantragen", bill: "Falsche Rechnung", job: "Job kündigen", action: "Fertigen Brief geöffnet", empty: "Noch hat niemand einen fertigen Brief geöffnet." },
     guard: {
       title: "Spamschutz heute", calm: "Nichts Ungewöhnliches.", busy: "Ungewöhnlich viele Anfragen. Sehen Sie sich das Markierte an.",
       site: "Kostenlose Prüfungen auf der ganzen Seite", address: "Die meisten von einer Adresse", accounts: "Neue Konten von einer Adresse",
@@ -191,6 +197,7 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
       note: "نحسب منذ {date}. المبالغ تقريبية: وفق أسعار OpenAI ومن دون ضريبة. اختبارات Azure غير مشمولة.",
       kinds: { text: "نص", document: "Word وPDF", letter: "شرح رسالة", translation: "ترجمة للمراجعة" },
     },
+    ready: { title: "رسائل جاهزة", rent: "مغادرة السكن", document: "طلب وثيقة", bill: "فاتورة خاطئة", job: "ترك العمل", action: "فتح رسالة جاهزة", empty: "لم يفتح أحد رسالة جاهزة بعد." },
     guard: {
       title: "الحماية من الإزعاج اليوم", calm: "لا شيء غير معتاد.", busy: "طلبات أكثر من المعتاد. انظر إلى السطر المميز.",
       site: "التدقيقات المجانية في الموقع كله", address: "الأكثر من عنوان واحد", accounts: "حسابات جديدة من عنوان واحد",
@@ -216,6 +223,7 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
       note: "自 {date} 起统计。金额为估算：按 OpenAI 价格计算，不含增值税。Azure 中的测试不包括在内。",
       kinds: { text: "文本", document: "Word 和 PDF", letter: "解释信件", translation: "核对译文" },
     },
+    ready: { title: "现成信件", rent: "退租", document: "办证明", bill: "账单有误", job: "辞职", action: "打开了现成信件", empty: "还没有人打开过现成信件。" },
     guard: {
       title: "今日垃圾请求防护", calm: "没有异常。", busy: "请求异常多，请看标出的一行。",
       site: "全站免费检查", address: "单个地址最多", accounts: "单个地址的新账户",

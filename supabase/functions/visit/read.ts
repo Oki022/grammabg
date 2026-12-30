@@ -1,5 +1,5 @@
 /** Keeps from a sent visit only what belongs to one. Anybody can send anything here. */
-const ACTIONS = ['text', 'document', 'letter', 'copy', 'download', 'limit', 'failed', 'register', 'checkout', 'message']
+const ACTIONS = ['text', 'document', 'letter', 'copy', 'download', 'limit', 'failed', 'register', 'checkout', 'message', 'ready-rent', 'ready-document', 'ready-bill', 'ready-job']
 const MAX_STEPS = 60
 const DAY = 86_400
 

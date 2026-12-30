@@ -1,3 +1,4 @@
+import { SITUATION_IDS } from "@/content/situations";
 import { supabase } from "@/integrations/supabase/client";
 
 /** What the owner's page knows about the visits. The database gives it to the owner only. */
@@ -72,8 +73,13 @@ export const columnsOf = (days: number, now = new Date()) => {
 export const columnOf = (visit: Visit, days: number) => (days === 1 ? hourFormat.format(new Date(visit.started_at)) : dayOf(visit.started_at));
 
 const did = (visit: Visit, ...actions: string[]) => visit.steps.some(({ what }) => actions.includes(what));
-export const worked = (visit: Visit) => did(visit, "text", "document", "letter");
 export const tookResult = (visit: Visit) => did(visit, "copy", "download");
+export const isReady = (what: string) => what.startsWith("ready-");
+/** A ready letter needs no check. The work is done when it was taken. */
+export const worked = (visit: Visit) => did(visit, "text", "document", "letter") || (visit.steps.some(({ what }) => isReady(what)) && tookResult(visit));
+/** In how many visits each ready letter was used, the most used first. */
+export const readyLetters = (visits: Visit[]) =>
+  SITUATION_IDS.map((id) => ({ id, count: visits.filter((visit) => did(visit, `ready-${id}`)).length })).filter(({ count }) => count > 0).sort((x, y) => y.count - x.count);
 
 export type Look = "good" | "plain" | "bad";
 /** Somebody who got an error first and their result later left with their result. */

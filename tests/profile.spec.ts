@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import JSZip from 'jszip';
 import { test, expect, type Page } from '@playwright/test';
+import { SITUATION_IDS, SITUATIONS } from '../src/content/situations';
 import { fakeServer, signIn } from './signed-in';
 
 // Profildeki liste ve mektup sonu. Sunucu uydurma: hiçbir gerçek metin silinmez.
@@ -80,11 +81,13 @@ test('all texts can be deleted at once', async ({ page }) => {
 test('the frame of a letter follows the reader and is copied', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openProfile(page, 1);
+  await page.getByRole('button', { name: 'Свой текст' }).click();
   const copied = async () => {
     await page.getByRole('button', { name: 'Копирай', exact: true }).click();
     await expect(page.getByText('Копирано', { exact: true })).toBeVisible();
     return (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
   };
+  await page.getByText('Вашите данни').click();
   await page.getByLabel('Телефон').fill('0888 123 456');
   const office = await copied();
   expect(office).toMatch(/^Уважаеми госпожи и господа,\n/);
@@ -96,6 +99,7 @@ test('the frame of a letter follows the reader and is copied', async ({ page, co
 
   // Telefon bu tarayıcıda kalır
   await page.reload();
+  await page.getByText('Вашите данни').click();
   await expect(page.getByLabel('Телефон')).toHaveValue('0888 123 456');
 });
 
@@ -108,6 +112,7 @@ test('own words between the lines become a Bulgarian letter for Word', async ({ 
     return { body: { result: 'Не знам кога да дойда.\n\nС уважение,\nТест' } };
   });
   await page.goto('/profile');
+  await page.getByRole('button', { name: 'Свой текст' }).click();
   const sheet = page.getByLabel('Текст на писмото');
   await expect(page.getByRole('button', { name: 'Направи писмото' })).toBeDisabled();
   await sheet.fill('незнам кога да дойда');
@@ -123,6 +128,73 @@ test('own words between the lines become a Bulgarian letter for Word', async ({ 
 
   await sheet.fill('Друг текст');
   await expect(page.getByRole('button', { name: 'Направи писмото' })).toBeEnabled();
+});
+
+const wordText = async (page: Page) => {
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Изтегли за Word' }).click()]);
+  const zip = await JSZip.loadAsync(readFileSync(await file.path()));
+  return (await zip.file('word/document.xml')!.async('string')).replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, '');
+};
+
+test('a ready letter fills itself in and costs no check', async ({ page }) => {
+  const asked: string[] = [];
+  await signIn(page);
+  await fakeServer(page, (url) => { if (url.includes('/fix-text')) asked.push(url); return undefined; });
+  await page.goto('/profile');
+  // Boşluğa basınca alanına gider, adres kapalı bölümde olsa bile
+  await page.getByRole('button', { name: 'адрес', exact: true }).click();
+  await expect(page.getByLabel('Адрес')).toBeFocused();
+  await page.keyboard.type('София, ул. „Иван Вазов“ 12');
+  await page.getByLabel('Име и фамилия').fill('Иван Петров');
+  await page.getByLabel('Дата на напускане').fill('2027-01-31');
+
+  const half = await wordText(page);
+  expect(half).toContain('Пиша Ви за жилището на адрес: София, ул. „Иван Вазов“ 12.');
+  // Tarihteki "г." ile cümle sonu iki nokta yapmaz, boş yer elle doldurulur
+  expect(half).toMatch(/считано от 31\.01\.2027 г\.\n/);
+  expect(half).toContain('в размер на ............ евро.');
+  expect(half).toMatch(/С уважение,\s*Иван Петров/);
+
+  await page.getByLabel('Депозит (€)').fill('500');
+  expect(await wordText(page)).toContain('в размер на 500 евро.');
+
+  // Bilgiler bir kez yazılır, öbür mektupta ve yenileyince hazır durur
+  await page.reload();
+  await page.getByRole('button', { name: 'Искам документ' }).click();
+  await page.getByLabel('Община').fill('Пловдив');
+  await page.locator('#letter-document').selectOption('family');
+  const document = await wordText(page);
+  expect(document).toMatch(/^До община Пловдив\nУважаеми госпожи и господа,\nЖивея на адрес: София, ул\. „Иван Вазов“ 12\.\nМоля да ми издадете удостоверение за семейно положение\./);
+  expect(document).toContain('Иван Петров');
+  expect(asked).toEqual([]);
+});
+
+test('a ready letter can be changed by hand and taken without a check', async ({ page }) => {
+  await signIn(page);
+  await fakeServer(page, () => undefined);
+  await page.goto('/profile');
+  await page.getByRole('button', { name: 'Напускам работа' }).click();
+  await page.getByLabel('Работодател').fill('Пример ЕООД');
+  await page.getByRole('button', { name: 'Промени текста' }).click();
+  const sheet = page.getByLabel('Текст на писмото');
+  await expect(sheet).toHaveValue(/^Уважаеми госпожи и господа,\nУведомявам Ви/);
+  const letter = await wordText(page);
+  expect(letter).toMatch(/^До Пример ЕООД\nУважаеми госпожи и господа,\nУведомявам Ви/);
+  expect(letter.match(/Уважаеми/g)).toHaveLength(1);
+  // Değişen metin yeniden kontrol ister
+  await sheet.fill('Напускам.');
+  await expect(page.getByRole('button', { name: 'Направи писмото' })).toBeEnabled();
+});
+
+test('every language explains every line of the ready letters', async () => {
+  for (const code of ['en', 'tr', 'ru', 'uk', 'de', 'ar', 'zh']) {
+    const texts = (await import(`../src/i18n/texts/${code}`))[code].profile.letterFrame.situations;
+    for (const id of SITUATION_IDS) {
+      const { lines, closing } = SITUATIONS[id];
+      const gaps = (all: string[]) => all.map((line) => (line.match(/\{\w+\}/g) ?? []).sort());
+      expect(gaps(texts[id].lines), `${code} ${id}`).toEqual(gaps([...lines, closing]));
+    }
+  }
 });
 
 test('the pile shows few words, and only words that are visibly wrong', async ({ page }) => {

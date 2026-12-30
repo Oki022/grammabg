@@ -20,10 +20,34 @@ export interface Account {
   checks: number;
 }
 
+/** What one kind of work cost on one day. "refused" and "failed" only have a number of checks. */
+export interface Spending {
+  day: string;
+  kind: string;
+  checks: number;
+  input_tokens: number;
+  output_tokens: number;
+  /** Dollars. */
+  cost: number;
+}
+
 export interface Report {
   visits: Visit[];
   accounts: Account[];
+  spending: Spending[];
+  /** The first day that was counted. */
+  spending_since: string | null;
+  today: Today;
 }
+
+/** The highest numbers of today, next to the limits that use_check and limit_new_accounts set in the database. */
+export interface Today { site: number; address: number; accounts: number }
+export const LIMITS: Today = { site: 1000, address: 40, accounts: 5 };
+/** From here on a number deserves a look. A person alone does not get there. */
+export const UNUSUAL: Today = { site: 300, address: 30, accounts: 4 };
+
+export const COST_KINDS = ["text", "document", "letter", "translation"] as const;
+export const sumOf = (rows: Spending[], what: "checks" | "input_tokens" | "output_tokens" | "cost") => rows.reduce((sum, row) => sum + Number(row[what]), 0);
 
 export const loadReport = async (days: number): Promise<Report | "refused" | "failed"> => {
   // The database types were generated before this function existed.

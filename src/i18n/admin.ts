@@ -32,6 +32,16 @@ const bg = {
   joined: "Регистрация: {date}",
   failedToLoad: "Списъкът не се зареди.",
   retry: "Опитай пак",
+  spending: {
+    title: "Разход за изкуствен интелект", perCheck: "на проверка", tokens: "токени", empty: "Още няма разход. Първата проверка ще се появи тук.",
+    note: "Броим от {date}. Сумите са приблизителни: смятаме ги по цените на OpenAI, без ДДС. Тестовете в Azure не влизат тук.",
+    kinds: { text: "Текст", document: "Word и PDF", letter: "Обяснение на писмо", translation: "Контролен превод" },
+  },
+  guard: {
+    title: "Защита от спам днес", calm: "Няма нищо необичайно.", busy: "Необичайно много заявки. Вижте отбелязаното.",
+    site: "Безплатни проверки в целия сайт", address: "Най-много от един адрес", accounts: "Нови акаунти от един адрес",
+    refused: "Отказани заявки за периода", failed: "Неуспешни проверки за периода",
+  },
 };
 type AdminTexts = typeof bg;
 
@@ -51,6 +61,16 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
     note: "You, robots and people who declined statistics are not counted. One person who comes twice makes two visits. Records are kept for 90 days.",
     accounts: "Accounts", lastCheck: "Last check: {when}", checks: "In this period: {n}", quiet: "No check after 27 December 2026: {n}", joined: "Joined: {date}",
     failedToLoad: "The list did not load.", retry: "Try again",
+    spending: {
+      title: "AI cost", perCheck: "per check", tokens: "tokens", empty: "No cost yet. The first check will appear here.",
+      note: "Counted since {date}. The amounts are approximate: we work them out from OpenAI's prices, without VAT. The tests in Azure are not included.",
+      kinds: { text: "Text", document: "Word and PDF", letter: "Letter explained", translation: "Check translation" },
+    },
+    guard: {
+      title: "Spam protection today", calm: "Nothing unusual.", busy: "Unusually many requests. See what is marked.",
+      site: "Free checks on the whole site", address: "Most from one address", accounts: "New accounts from one address",
+      refused: "Refused requests in this period", failed: "Failed checks in this period",
+    },
   },
   tr: {
     title: "Ziyaretler", range: "Süre", today: "Bugün", week: "7 gün", month: "30 gün", visits: "Ziyaret", used: "Siteyi kullanan", took: "Sonucu alan",
@@ -66,6 +86,16 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
     note: "Siz, robotlar ve istatistiği reddedenler sayılmaz. Aynı kişi iki kez gelirse iki ziyarettir. Kayıtlar 90 gün saklanır.",
     accounts: "Hesaplar", lastCheck: "Son kontrol: {when}", checks: "Bu sürede: {n}", quiet: "27 Aralık 2026'dan sonra kontrol yapmayan: {n}", joined: "Kayıt: {date}",
     failedToLoad: "Liste yüklenmedi.", retry: "Yeniden dene",
+    spending: {
+      title: "Yapay zekâ harcaması", perCheck: "kontrol başına", tokens: "token", empty: "Henüz harcama yok. İlk kontrol burada görünecek.",
+      note: "{date} tarihinden beri sayılıyor. Tutarlar yaklaşıktır: OpenAI fiyatlarıyla hesaplanır, KDV hariçtir. Azure'daki testler dahil değildir.",
+      kinds: { text: "Metin", document: "Word ve PDF", letter: "Mektup açıklama", translation: "Kontrol çevirisi" },
+    },
+    guard: {
+      title: "Bugünkü spam koruması", calm: "Olağan dışı bir şey yok.", busy: "Olağandan çok istek var. İşaretli satıra bakın.",
+      site: "Bütün sitede ücretsiz kontrol", address: "Tek adresten en çok kontrol", accounts: "Tek adresten açılan hesap",
+      refused: "Bu sürede geri çevrilen istek", failed: "Bu sürede başarısız kontrol",
+    },
   },
   ru: {
     title: "Посещения", range: "Период", today: "Сегодня", week: "7 дней", month: "30 дней", visits: "Посещения", used: "Пользовались сайтом", took: "Забрали результат",
@@ -81,6 +111,16 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
     note: "Вы, роботы и те, кто отказался от статистики, не учитываются. Если один человек пришёл дважды, это два посещения. Записи хранятся 90 дней.",
     accounts: "Аккаунты", lastCheck: "Последняя проверка: {when}", checks: "За период: {n}", quiet: "Без проверок после 27 декабря 2026 г.: {n}", joined: "Регистрация: {date}",
     failedToLoad: "Список не загрузился.", retry: "Попробовать снова",
+    spending: {
+      title: "Расходы на ИИ", perCheck: "за проверку", tokens: "токенов", empty: "Расходов пока нет. Первая проверка появится здесь.",
+      note: "Считаем с {date}. Суммы приблизительные: по ценам OpenAI, без НДС. Тесты в Azure сюда не входят.",
+      kinds: { text: "Текст", document: "Word и PDF", letter: "Объяснение письма", translation: "Контрольный перевод" },
+    },
+    guard: {
+      title: "Защита от спама сегодня", calm: "Ничего необычного.", busy: "Необычно много запросов. Смотрите отмеченное.",
+      site: "Бесплатные проверки на всём сайте", address: "Больше всего с одного адреса", accounts: "Новые аккаунты с одного адреса",
+      refused: "Отклонённые запросы за период", failed: "Неудачные проверки за период",
+    },
   },
   uk: {
     title: "Відвідування", range: "Період", today: "Сьогодні", week: "7 днів", month: "30 днів", visits: "Відвідування", used: "Користувалися сайтом", took: "Забрали результат",
@@ -96,6 +136,16 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
     note: "Ви, роботи й ті, хто відмовився від статистики, не враховуються. Якщо одна людина прийшла двічі, це два відвідування. Записи зберігаються 90 днів.",
     accounts: "Акаунти", lastCheck: "Остання перевірка: {when}", checks: "За період: {n}", quiet: "Без перевірок після 27 грудня 2026 р.: {n}", joined: "Реєстрація: {date}",
     failedToLoad: "Список не завантажився.", retry: "Спробувати ще раз",
+    spending: {
+      title: "Витрати на ШІ", perCheck: "за перевірку", tokens: "токенів", empty: "Витрат поки немає. Перша перевірка з’явиться тут.",
+      note: "Рахуємо з {date}. Суми приблизні: за цінами OpenAI, без ПДВ. Тести в Azure сюди не входять.",
+      kinds: { text: "Текст", document: "Word і PDF", letter: "Пояснення листа", translation: "Контрольний переклад" },
+    },
+    guard: {
+      title: "Захист від спаму сьогодні", calm: "Нічого незвичного.", busy: "Незвично багато запитів. Дивіться позначене.",
+      site: "Безкоштовні перевірки на всьому сайті", address: "Найбільше з однієї адреси", accounts: "Нові акаунти з однієї адреси",
+      refused: "Відхилені запити за період", failed: "Невдалі перевірки за період",
+    },
   },
   de: {
     title: "Besuche", range: "Zeitraum", today: "Heute", week: "7 Tage", month: "30 Tage", visits: "Besuche", used: "Seite benutzt", took: "Ergebnis mitgenommen",
@@ -111,6 +161,16 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
     note: "Sie selbst, Roboter und alle, die Statistik abgelehnt haben, werden nicht gezählt. Kommt jemand zweimal, sind das zwei Besuche. Die Einträge bleiben 90 Tage.",
     accounts: "Konten", lastCheck: "Letzte Prüfung: {when}", checks: "In diesem Zeitraum: {n}", quiet: "Keine Prüfung nach dem 27. Dezember 2026: {n}", joined: "Registriert: {date}",
     failedToLoad: "Die Liste wurde nicht geladen.", retry: "Noch einmal versuchen",
+    spending: {
+      title: "KI-Kosten", perCheck: "pro Prüfung", tokens: "Tokens", empty: "Noch keine Kosten. Die erste Prüfung erscheint hier.",
+      note: "Gezählt seit {date}. Die Beträge sind ungefähr: berechnet mit den Preisen von OpenAI, ohne MwSt. Die Tests in Azure sind nicht enthalten.",
+      kinds: { text: "Text", document: "Word und PDF", letter: "Brief erklärt", translation: "Kontrollübersetzung" },
+    },
+    guard: {
+      title: "Spamschutz heute", calm: "Nichts Ungewöhnliches.", busy: "Ungewöhnlich viele Anfragen. Sehen Sie sich das Markierte an.",
+      site: "Kostenlose Prüfungen auf der ganzen Seite", address: "Die meisten von einer Adresse", accounts: "Neue Konten von einer Adresse",
+      refused: "Abgelehnte Anfragen in diesem Zeitraum", failed: "Fehlgeschlagene Prüfungen in diesem Zeitraum",
+    },
   },
   ar: {
     title: "الزيارات", range: "الفترة", today: "اليوم", week: "7 أيام", month: "30 يومًا", visits: "الزيارات", used: "استخدموا الموقع", took: "أخذوا النتيجة",
@@ -126,6 +186,16 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
     note: "لا نحسبك أنت ولا الروبوتات ولا من رفض الإحصاءات. إذا جاء الشخص نفسه مرتين فهاتان زيارتان. تُحفظ السجلات 90 يومًا.",
     accounts: "الحسابات", lastCheck: "آخر تدقيق: {when}", checks: "في هذه الفترة: {n}", quiet: "بلا تدقيق بعد 27 ديسمبر 2026: {n}", joined: "التسجيل: {date}",
     failedToLoad: "لم تُحمَّل القائمة.", retry: "حاول مجددًا",
+    spending: {
+      title: "تكلفة الذكاء الاصطناعي", perCheck: "لكل تدقيق", tokens: "رمز (token)", empty: "لا توجد تكلفة بعد. سيظهر أول تدقيق هنا.",
+      note: "نحسب منذ {date}. المبالغ تقريبية: وفق أسعار OpenAI ومن دون ضريبة. اختبارات Azure غير مشمولة.",
+      kinds: { text: "نص", document: "Word وPDF", letter: "شرح رسالة", translation: "ترجمة للمراجعة" },
+    },
+    guard: {
+      title: "الحماية من الإزعاج اليوم", calm: "لا شيء غير معتاد.", busy: "طلبات أكثر من المعتاد. انظر إلى السطر المميز.",
+      site: "التدقيقات المجانية في الموقع كله", address: "الأكثر من عنوان واحد", accounts: "حسابات جديدة من عنوان واحد",
+      refused: "الطلبات المرفوضة في هذه الفترة", failed: "التدقيقات الفاشلة في هذه الفترة",
+    },
   },
   zh: {
     title: "访问", range: "时间段", today: "今天", week: "7 天", month: "30 天", visits: "访问", used: "使用了网站", took: "取走了结果",
@@ -141,5 +211,15 @@ export const ADMIN_TEXTS: Record<Language, AdminTexts> = {
     note: "您自己、机器人和拒绝统计的人不计入。同一个人来两次算两次访问。记录保留 90 天。",
     accounts: "账户", lastCheck: "上次检查：{when}", checks: "本时段：{n}", quiet: "2026年12月27日之后没有检查：{n}", joined: "注册：{date}",
     failedToLoad: "列表未能加载。", retry: "重试",
+    spending: {
+      title: "AI 费用", perCheck: "每次检查", tokens: "个 token", empty: "还没有费用。第一次检查会显示在这里。",
+      note: "自 {date} 起统计。金额为估算：按 OpenAI 价格计算，不含增值税。Azure 中的测试不包括在内。",
+      kinds: { text: "文本", document: "Word 和 PDF", letter: "解释信件", translation: "核对译文" },
+    },
+    guard: {
+      title: "今日垃圾请求防护", calm: "没有异常。", busy: "请求异常多，请看标出的一行。",
+      site: "全站免费检查", address: "单个地址最多", accounts: "单个地址的新账户",
+      refused: "本时段被拒绝的请求", failed: "本时段失败的检查",
+    },
   },
 };

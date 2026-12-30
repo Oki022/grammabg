@@ -76,6 +76,8 @@ const report = {
     { email: 'quiet@example.com', created_at: '2026-12-01T10:00:00Z', plan: 'free', last_check: null, checks: 0 },
   ],
 };
+const spent = (day: string, kind: string, checks: number, cost: number) => ({ day, kind, checks, calls: checks, input_tokens: checks * 2000, output_tokens: checks * 1000, cost });
+const calm = { spending: [], spending_since: null, today: { site: 3, address: 2, accounts: 0 } };
 const openVisits = async (page: Page, answer: { status?: number; body: unknown }, isOwner = true) => {
   await page.clock.setFixedTime(new Date(NOW));
   const mine = session();
@@ -87,7 +89,7 @@ const openVisits = async (page: Page, answer: { status?: number; body: unknown }
 };
 
 test('the owner opens the visits from the menu and reads who did their work', async ({ page }) => {
-  await openVisits(page, { body: report });
+  await openVisits(page, { body: { ...report, ...calm } });
   await page.getByRole('link', { name: 'Админ' }).click();
   await expect(page.getByRole('heading', { name: 'Посещения', level: 1 })).toBeVisible();
   const best = page.getByRole('listitem').filter({ hasText: 'Свърши си работата и взе резултата' });
@@ -105,9 +107,20 @@ test('the owner opens the visits from the menu and reads who did their work', as
 
 test('the page of the owner speaks the language of the site', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('gramma_lang', 'de'));
-  await openVisits(page, { body: { visits: [], accounts: [] } });
+  await openVisits(page, { body: { visits: [], accounts: [], ...calm } });
   await page.goto('/visits');
   await expect(page.getByText('In diesem Zeitraum war noch niemand da.')).toBeVisible();
+});
+
+test('the owner sees the cost of the model and an address that uses it up', async ({ page }) => {
+  const spending = [spent('2026-12-30', 'text', 8, 0.006), spent('2026-12-29', 'document', 2, 0.014), spent('2026-12-30', 'refused', 25, 0)];
+  await openVisits(page, { body: { ...report, spending, spending_since: '2026-12-29', today: { site: 60, address: 40, accounts: 1 } } });
+  await page.goto('/visits');
+  // 0.02 долара за 10 проверки
+  await expect(page.getByText(/0,020/)).toBeVisible();
+  await expect(page.getByText(/0,00200.*на проверка/)).toBeVisible();
+  await expect(page.getByText('Необичайно много заявки. Вижте отбелязаното.')).toBeVisible();
+  await expect(page.getByText(/^40 \/ 40$/)).toBeVisible();
 });
 
 test('everybody else sees no button and a page that does not exist', async ({ page }) => {

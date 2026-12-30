@@ -9,8 +9,8 @@ import { isLanguage, LANGUAGES, languageOfHome } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { cn } from "@/lib/utils";
 import {
-  columnOf, columnsOf, dayOf, loadReport, lookOf, sourceName, TIME_ZONE, tookResult, worked,
-  type Account, type Look, type Report, type Visit,
+  COST_KINDS, columnOf, columnsOf, dayOf, LIMITS, loadReport, lookOf, sourceName, sumOf, TIME_ZONE, tookResult, UNUSUAL, worked,
+  type Account, type Look, type Report, type Today, type Visit,
 } from "@/lib/visitReport";
 import NotFound from "./NotFound";
 
@@ -99,6 +99,7 @@ const Visits = () => {
         ) : (
           <>
             <Overview visits={report.visits} days={loaded.days} column={column} onColumn={setColumn} />
+            <Costs report={report} days={loaded.days} />
             {column !== null && (
               <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-2xl font-bold tracking-tight">{loaded.days === 1 ? `${column}:00` : shortDay(column)}</h2>
@@ -240,6 +241,88 @@ const Overview = ({ visits, days, column, onColumn }: { visits: Visit[]; days: n
             </ul>
           </div>
         )}
+      </div>
+    </section>
+  );
+};
+
+const useMoney = () => {
+  const { locale } = useAdminTexts();
+  /** One check costs a small part of a cent, so small amounts show more digits. */
+  return (dollars: number, digits = dollars === 0 || dollars >= 1 ? 2 : dollars >= 0.01 ? 3 : 5) => {
+    return new Intl.NumberFormat(locale, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(dollars);
+  };
+};
+
+/** What the model cost, and whether somebody is using it up. */
+const Costs = ({ report, days }: { report: Report; days: number }) => {
+  const { a, locale, shortDay, fullDay } = useAdminTexts();
+  const money = useMoney();
+  const { spending, today } = report;
+  const paid = spending.filter(({ kind }) => (COST_KINDS as readonly string[]).includes(kind));
+  const total = sumOf(paid, "cost");
+  const checks = sumOf(paid, "checks");
+  const tokens = sumOf(paid, "input_tokens") + sumOf(paid, "output_tokens");
+  const kinds = COST_KINDS.map((kind) => ({ kind, cost: sumOf(paid.filter((row) => row.kind === kind), "cost") })).filter(({ cost }) => cost > 0).sort((x, y) => y.cost - x.cost);
+  const columns = days > 1 ? columnsOf(days).map((day) => ({ day, cost: sumOf(paid.filter((row) => row.day === day), "cost") })) : [];
+  const highest = Math.max(...columns.map(({ cost }) => cost));
+  const isNamed = (i: number) => days === 7 || (columns.length - 1 - i) % 7 === 0;
+  const unusual = (Object.keys(LIMITS) as (keyof Today)[]).filter((name) => today[name] >= UNUSUAL[name]);
+  const ofKind = (kind: string) => sumOf(spending.filter((row) => row.kind === kind), "checks");
+
+  return (
+    <section className="mt-6 grid rounded-2xl border border-border bg-card lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="min-w-0 p-5 sm:p-8">
+        <h2 className="text-xl font-bold tracking-tight">{a.spending.title}</h2>
+        {total === 0 ? <p className="mt-3 text-muted-foreground">{a.spending.empty}</p> : (
+          <>
+            <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-1">
+              <p className="font-display text-5xl font-bold leading-tight tabular-nums">{money(total)}</p>
+              {checks > 0 && <p className="text-muted-foreground"><span className="font-semibold text-foreground">{money(total / checks)}</span> {a.spending.perCheck}</p>}
+              <p className="text-muted-foreground"><span className="font-semibold text-foreground">{new Intl.NumberFormat(locale).format(tokens)}</span> {a.spending.tokens}</p>
+            </div>
+            {columns.length > 0 && (
+              <div dir="ltr" className="mt-6">
+                <div className="flex h-24 items-end gap-[2px] border-b border-border">
+                  {columns.map(({ day, cost }) => (
+                    <div key={day} tabIndex={cost > 0 ? 0 : undefined} role={cost > 0 ? "img" : undefined} aria-label={cost > 0 ? `${shortDay(day)}: ${money(cost)}` : undefined} className="group relative flex h-full flex-1 items-end justify-center rounded-t focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      {cost > 0 && (
+                        <>
+                          <span className="w-full max-w-6 rounded-t bg-primary" style={{ height: `max(3px, ${(cost / highest) * 100}%)` }} />
+                          <span className="pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs font-medium text-background group-hover:block group-focus-visible:block">{shortDay(day)}: {money(cost)}</span>
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div aria-hidden="true" className="flex gap-[2px] pt-1.5 text-xs tabular-nums text-muted-foreground">
+                  {columns.map(({ day }, i) => <span key={day} className="flex h-4 min-w-0 flex-1 justify-center"><span className="whitespace-nowrap">{isNamed(i) && shortDay(day)}</span></span>)}
+                </div>
+              </div>
+            )}
+            <dl className="mt-5 grid gap-x-10 gap-y-2 sm:grid-cols-2">
+              {kinds.map(({ kind, cost }) => <div key={kind} className="flex justify-between gap-4"><dt className="text-muted-foreground">{a.spending.kinds[kind]}</dt><dd className="font-semibold tabular-nums">{money(cost, cost >= 0.0005 ? 3 : 5)}</dd></div>)}
+            </dl>
+          </>
+        )}
+        {report.spending_since && <p className="mt-5 text-pretty text-sm text-muted-foreground">{a.spending.note.replace("{date}", () => fullDay(report.spending_since!)).replace("..", ".")}</p>}
+      </div>
+
+      <div className="min-w-0 border-t border-border p-5 sm:p-8 lg:border-s lg:border-t-0">
+        <h2 className="text-xl font-bold tracking-tight">{a.guard.title}</h2>
+        <p className="mt-3 flex items-center gap-2.5 font-medium"><Dot look={unusual.length ? "bad" : "good"} /> {unusual.length ? a.guard.busy : a.guard.calm}</p>
+        <dl className="mt-5 space-y-4">
+          {(Object.keys(LIMITS) as (keyof Today)[]).map((name) => (
+            <div key={name}>
+              <div className="flex justify-between gap-4">
+                <dt className={unusual.includes(name) ? "font-semibold" : "text-muted-foreground"}>{a.guard[name]}</dt>
+                <dd className="whitespace-nowrap tabular-nums"><span className="font-semibold">{today[name]}</span> <span className="text-muted-foreground">/ {LIMITS[name]}</span></dd>
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary"><div className={cn("h-full rounded-full", unusual.includes(name) ? "bg-destructive" : "bg-primary")} style={{ width: `${Math.min(100, (today[name] / LIMITS[name]) * 100)}%` }} /></div>
+            </div>
+          ))}
+          {(["refused", "failed"] as const).map((kind) => <div key={kind} className="flex justify-between gap-4"><dt className="text-muted-foreground">{a.guard[kind]}</dt><dd className="font-semibold tabular-nums">{ofKind(kind)}</dd></div>)}
+        </dl>
       </div>
     </section>
   );

@@ -80,7 +80,6 @@ const WordPile = forwardRef<WordPileHandle, Props>(({ words, gone, activeId, onP
               )}
             >
               {isGone ? word.corrected : word.original}
-              {!isGone && word.times > 1 && <span className="text-xs tabular-nums text-muted-foreground">×{word.times}</span>}
             </span>
           </button>
         );

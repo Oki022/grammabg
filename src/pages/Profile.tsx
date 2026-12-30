@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Account from "@/components/profile/Account";
-import LetterEnd from "@/components/profile/LetterEnd";
+import LetterFrame from "@/components/profile/LetterFrame";
 import Mistakes from "@/components/profile/Mistakes";
 import RecentTexts from "@/components/profile/RecentTexts";
 import { useAuth } from "@/hooks/useAuth";
@@ -52,6 +52,7 @@ const Profile = () => {
       <Header />
       <main className="page-width flex-1 pb-20 pt-24 lg:pt-32">
         <h1 className="mb-6 break-words text-3xl font-bold tracking-tight md:text-4xl">{t.profile.hello.replace("{name}", () => name)}</h1>
+        {user.app_metadata?.is_owner === true && <p className="-mt-3 mb-6"><Link to="/visits" className="font-medium text-primary hover:underline">Ziyaretler</Link></p>}
         {latest ? <Mistakes items={latest} /> : <div className="h-[430px] rounded-2xl border border-border bg-card" />}
 
         {!!items?.length && (
@@ -67,7 +68,7 @@ const Profile = () => {
           </Section>
         )}
 
-        <Section title={t.profile.account} aside={<LetterEnd name={name} />}><Account name={name} onRemoved={() => { isRemoved.current = true; }} /></Section>
+        <Section title={t.profile.account} aside={<LetterFrame name={name} email={user.email} />}><Account name={name} onRemoved={() => { isRemoved.current = true; }} /></Section>
       </main>
       <Footer />
     </div>

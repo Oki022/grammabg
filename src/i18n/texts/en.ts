@@ -254,7 +254,7 @@ export const en: Texts = {
   received: {
     tab: "Letter",
     title: "What does the letter or e-mail want from you?",
-    intro: "Take a photo of the letter or paste the e-mail. We tell you in English who sent it, what you have to do and by when. If it looks fake, we warn you.",
+    intro: "Paste a letter or an e-mail and find out in English what you have to do and by when. If it looks fake, we warn you.",
     placeholder: "Paste the text of the letter or e-mail here…",
     choose: "Choose a photo or file",
     explain: "Explain the letter",
@@ -464,7 +464,7 @@ export const en: Texts = {
     nameSaved: "The name is saved.",
     mistakes: {
       title: "Your mistakes",
-      intro: "Every word we corrected drops in here. Type it correctly and it flies out of the pile.",
+      intro: "Words we corrected in your texts. Type one correctly and it flies out.",
       sampleIntro: "Common mistakes in Bulgarian, until we correct your first text. Type a word correctly and it flies out.",
       left: { one: "{n} word left", other: "{n} words left" },
       task: "Correct the word in the sentence",
@@ -485,7 +485,7 @@ export const en: Texts = {
     deleteOne: "Delete",
     deleteText: "Delete this text for good?",
     deleteTexts: "Delete all texts for good?",
-    letterEnd: "A ready ending for your Bulgarian letters: today’s date and your name.",
+    letterFrame: { intro: "The beginning and the end of your Bulgarian letters. Put your own text in between.", to: "Who are you writing to?", office: "Office", company: "Company", friend: "Friend", phone: "Phone", phoneNote: "Kept only in this browser." },
     kept: { title: "Words we leave alone", remove: "Remove “{word}” from the list" },
     pagesUsed: "pages corrected",
     currentPlan: "Current plan",

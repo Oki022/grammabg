@@ -16,7 +16,7 @@ const content: Record<"bg" | "en", {
   bg: {
     title: "Политика за",
     titleAccent: "поверителност",
-    updated: "Последна актуализация: 26 декември 2026 г.",
+    updated: "Последна актуализация: 30 декември 2026 г.",
     intro:
       "GrammaBG („ние“, „нас“) предоставя онлайн услуга за езикова корекция на български текстове и документи на адрес grammabg.com. Тази политика обяснява какви лични данни събираме, защо ги събираме, с кого ги споделяме и какви права имате върху тях.",
     sections: [
@@ -29,6 +29,7 @@ const content: Record<"bg" | "en", {
           "Текст: текстът, който поставяте, и текстът на документите, които отваряте. Самите файлове, със снимките и подписите в тях, остават в браузъра ви.",
           "Технически данни: IP адрес, тип браузър, език и операционна система, събирани автоматично при посещение на сайта.",
           "Идентификатор на устройство: за потребители без акаунт генерираме анонимен технически идентификатор от характеристиките на браузъра (тип браузър, езикови настройки, резолюция, часова зона). Той служи единствено за прилагане на дневния безплатен лимит и не позволява да бъдете идентифицирани като личност.",
+          "Посещения: кога е отворен сайтът и за колко време, от кой сайт, от телефон или компютър, на какъв език, кои страници са отворени и кои функции са използвани. Не записваме кой сте, IP адреса ви или текста ви и не свързваме посещението с акаунта ви.",
           "Съобщения: когато ни пишете през формата за контакт, запазваме вашето име, имейл адрес и съдържанието на съобщението.",
         ],
       },
@@ -72,7 +73,7 @@ const content: Record<"bg" | "en", {
         h: "5. Срок на съхранение",
         p: [
           "Данните на акаунта се съхраняват, докато акаунтът ви е активен. Можете да го изтриете от страницата „Профил“, заедно с историята и данните за употреба.",
-          "Данните за употреба без акаунт и всички IP адреси, по които броим проверките, новите акаунти и съобщенията, се изтриват, след като денят изтече. Данните за употреба на акаунтите се пазят, докато акаунтът е активен.",
+          "Данните за употреба без акаунт и всички IP адреси, по които броим проверките, новите акаунти, съобщенията и посещенията, се изтриват, след като денят изтече. Записите за посещенията се изтриват след 90 дни. Данните за употреба на акаунтите се пазят, докато акаунтът е активен.",
           "Историята на поправките в акаунта ви се съхранява, докато не я изтриете или не закриете акаунта си.",
           "Съобщенията от формата за контакт се съхраняват до 12 месеца.",
           "Данните за фактуриране се съхраняват от Stripe съгласно приложимото счетоводно законодателство.",
@@ -100,6 +101,7 @@ const content: Record<"bg" | "en", {
         p: [
           "Използваме строго необходими бисквитки, за да поддържаме сесията ви след вход и да запомним избрания от вас език и тема.",
           "Използваме и аналитични бисквитки (Google Analytics) за анонимна статистика. Можете да откажете тяхното използване чрез банера за бисквитки при първото си посещение.",
+          "Собственото ни броене на посещенията не използва бисквитки и не оставя нищо в браузъра ви. Ако откажете статистиката в банера, спираме и него.",
           "Не използваме рекламни бисквитки на трети страни.",
         ],
       },
@@ -126,7 +128,7 @@ const content: Record<"bg" | "en", {
   en: {
     title: "Privacy",
     titleAccent: "Policy",
-    updated: "Last updated: 26 December 2026",
+    updated: "Last updated: 30 December 2026",
     intro:
       "GrammaBG (\"we\", \"us\") provides an online language correction service for Bulgarian text and documents at grammabg.com. This policy explains what personal data we collect, why we collect it, who we share it with, and what rights you have over it.",
     sections: [
@@ -139,6 +141,7 @@ const content: Record<"bg" | "en", {
           "Text: the text you paste and the text of the documents you open. The files themselves, with their pictures and signatures, stay in your browser.",
           "Technical data: IP address, browser type, language and operating system, collected automatically when you visit the site.",
           "Device identifier: for users without an account we generate an anonymous technical identifier from browser characteristics (browser type, language settings, screen resolution, time zone). It is used solely to enforce the daily free limit and does not allow you to be identified as an individual.",
+          "Visits: when the site was opened and for how long, from which site, on a phone or a computer, in which language, which pages were opened and which functions were used. We do not record who you are, your IP address or your text, and we do not connect the visit to your account.",
           "Messages: when you write to us through the contact form, we store your name, email address and the content of your message.",
         ],
       },
@@ -182,7 +185,7 @@ const content: Record<"bg" | "en", {
         h: "5. Retention period",
         p: [
           "Account data is kept for as long as your account is active. You can delete the account on the “Profile” page, together with its history and usage data.",
-          "Usage data of visitors without an account and all IP addresses, by which we count checks, new accounts and messages, are deleted after the day has passed. Usage data of accounts is kept while the account is active.",
+          "Usage data of visitors without an account and all IP addresses, by which we count checks, new accounts, messages and visits, are deleted after the day has passed. The records of visits are deleted after 90 days. Usage data of accounts is kept while the account is active.",
           "The history in your account is kept until you delete it or close your account.",
           "Contact form messages are kept for up to 12 months.",
           "Billing records are retained by Stripe in accordance with applicable accounting law.",
@@ -210,6 +213,7 @@ const content: Record<"bg" | "en", {
         p: [
           "We use strictly necessary cookies to keep you signed in and to remember your chosen language and theme.",
           "We also use analytics cookies (Google Analytics) for anonymous statistics. You can decline them through the cookie banner on your first visit.",
+          "Our own count of visits uses no cookies and leaves nothing in your browser. If you decline statistics in the banner, we stop it too.",
           "We do not use third-party advertising cookies.",
         ],
       },

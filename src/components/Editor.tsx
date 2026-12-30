@@ -14,6 +14,7 @@ import SourceField from "@/components/editor/SourceField";
 import { useAuth } from "@/hooks/useAuth";
 import { readerLanguage } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { visitAction } from "@/lib/visit";
 import { correctBlocks, correctText, LimitError, NetworkError, SignedOutError, SlowError } from "@/lib/corrector";
 import { touchesData } from "@/lib/document/changes";
 import { checkDocument } from "@/lib/document/checks";
@@ -342,6 +343,7 @@ const Editor = () => {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(finalText);
+      visitAction("copy");
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {

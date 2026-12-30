@@ -7,8 +7,8 @@ import { COMMON_MISTAKES, findMistakes, readLearned, saveLearned, type Mistake }
 import MistakeTask from "./MistakeTask";
 import WordPile, { type WordPileHandle } from "./WordPile";
 
-/** As many words as the box has room for. */
-const MAX_WORDS = window.matchMedia("(min-width: 1024px)").matches ? 32 : 14;
+/** Few enough that every word can be read. The next ones come with the next round. */
+const MAX_WORDS = window.matchMedia("(min-width: 1024px)").matches ? 10 : 7;
 
 /** The pile of the user's own mistakes. A word that they type correctly leaves it. */
 const Mistakes = ({ items }: { items: HistoryItem[] }) => {

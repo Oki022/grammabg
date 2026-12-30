@@ -9,13 +9,14 @@ import Auth from "./pages/Auth.tsx";
 import Profile from "./pages/Profile.tsx";
 import Password from "./pages/Password.tsx";
 import Contact from "./pages/Contact.tsx";
-import { AuthProvider } from "./hooks/useAuth.tsx";
+import { AuthProvider, useAuth } from "./hooks/useAuth.tsx";
 import { ThemeProvider } from "./hooks/useTheme.tsx";
 import PricingPage from "./pages/PricingPage";
 import CookieBanner from "./components/CookieBanner";
 import { homePath, LANGUAGE_CODES, languageOfHome } from "@/i18n/languages";
 import { LanguageProvider, useLanguage } from "@/i18n/LanguageContext";
 import type { LoadedLanguage } from "@/i18n/load";
+import { startVisit, visitPage } from "@/lib/visit";
 import Privacy from "./pages/Privacy";
 import Rules from "./pages/Rules";
 import Terms from "./pages/Terms";
@@ -23,6 +24,8 @@ import { lazy, Suspense, useEffect } from "react";
 
 /** The letters come with their texts in four languages, so they load only on their own pages. */
 const Letters = lazy(() => import("./pages/Letters"));
+/** Only the owner of the site ever opens it. */
+const Visits = lazy(() => import("./pages/Visits"));
 
 const queryClient = new QueryClient();
 const ScrollToTop = () => {
@@ -44,6 +47,17 @@ const HomeAddress = () => {
   useEffect(() => {
     if (languageOfHome(pathname) && pathname !== home) navigate(home + search + hash, { replace: true });
   }, [home, pathname, search, hash, navigate]);
+  return null;
+};
+
+/** Counts the visit without a name. The owner's own visits do not count. */
+const VisitCounter = () => {
+  const { user, loading } = useAuth();
+  const { language } = useLanguage();
+  const { pathname } = useLocation();
+  useEffect(() => visitPage(pathname, language), [pathname, language]);
+  const isVisitor = !loading && user?.app_metadata?.is_owner !== true;
+  useEffect(() => { if (isVisitor) startVisit(); }, [isVisitor]);
   return null;
 };
 
@@ -71,6 +85,7 @@ const App = ({ first }: { first: LoadedLanguage }) => {
               <AuthProvider>
                 <ScrollToTop />
                 <HomeAddress />
+                <VisitCounter />
                 <Routes>
                   {LANGUAGE_CODES.map((code) => <Route key={code} path={homePath(code)} element={<Index />} />)}
                   <Route path="/pricing" element={<PricingPage />} />
@@ -80,6 +95,7 @@ const App = ({ first }: { first: LoadedLanguage }) => {
                   <Route path="/forgot-password" element={<Password mode="forgot" />} />
                   <Route path="/new-password" element={<Password mode="new" />} />
                   <Route path="/profile" element={<Profile />} />
+                  <Route path="/visits" element={<Suspense fallback={null}><Visits /></Suspense>} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/terms" element={<Terms />} />

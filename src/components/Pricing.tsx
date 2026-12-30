@@ -10,6 +10,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice, FREE_PAGES, PRICES } from "@/lib/plans";
 import { cn } from "@/lib/utils";
+import { visitAction } from "@/lib/visit";
 
 const CHECKOUT_URL = "https://qpfrckcumebcvwljdxfw.supabase.co/functions/v1/create-checkout-session";
 
@@ -51,6 +52,7 @@ const Pricing = ({ heading: Heading = "h2" }: { heading?: "h1" | "h2" }) => {
       });
       const { url } = await response.json();
       if (!url) throw new Error("No checkout url");
+      visitAction("checkout");
       window.location.href = url;
     } catch {
       toast.error(p.checkoutError);

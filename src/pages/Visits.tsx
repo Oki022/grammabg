@@ -52,7 +52,7 @@ const TIME_ZONE = "Europe/Sofia";
 const dayOf = (date: string) => new Date(date).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", timeZone: TIME_ZONE });
 const shortDay = (date: string) => new Date(date).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric", timeZone: TIME_ZONE });
 const timeOf = (date: number | string) => new Date(date).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE });
-const lasted = (seconds: number) => (seconds < 60 ? `${seconds} sn` : `${Math.round(seconds / 60)} dk`);
+const lasted = (seconds: number) => (seconds < 5 ? "birkaç sn" : seconds < 60 ? `${seconds} sn` : `${Math.round(seconds / 60)} dk`);
 
 const pageName = (path: string) => PAGES[path] ?? (LANGUAGES[path.slice(1) as Language] ? "Ana sayfa" : path);
 const languageName = (code: string) => {

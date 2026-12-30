@@ -5,6 +5,8 @@ const VISIT_URL = "https://qpfrckcumebcvwljdxfw.supabase.co/functions/v1/visit";
 const MAX_STEPS = 60;
 /** Steps that follow each other quickly go together. */
 const WAIT_MS = 2000;
+/** A browser that leaves for another site often drops the last message, so the time is also sent on the way: after these seconds, then every minute. */
+const TELL_AFTER = [5, 10, 20, 40, 60];
 
 export type Action = "text" | "document" | "letter" | "copy" | "download" | "limit" | "failed" | "register" | "checkout" | "message";
 
@@ -28,11 +30,13 @@ const comesFrom = () => {
 };
 const source = comesFrom();
 
+const shownSeconds = () => Math.round((shownMs + (shownSince ? Date.now() - shownSince : 0)) / 1000);
+
 const send = () => {
   window.clearTimeout(timer);
   timer = 0;
   if (!id || readConsent() === "declined") return;
-  const seconds = Math.round((shownMs + (shownSince ? Date.now() - shownSince : 0)) / 1000);
+  const seconds = shownSeconds();
   const device = window.matchMedia("(pointer: coarse)").matches ? "phone" : "computer";
   navigator.sendBeacon?.(VISIT_URL, JSON.stringify({ id, seconds, device, language, source, steps }));
 };
@@ -61,4 +65,10 @@ export const startVisit = () => {
     send();
   });
   send();
+  let told = 0;
+  window.setInterval(() => {
+    if (!shownSince || shownSeconds() < (TELL_AFTER[told] ?? (told - TELL_AFTER.length + 2) * 60)) return;
+    told++;
+    send();
+  }, 1000);
 };

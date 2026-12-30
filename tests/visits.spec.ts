@@ -32,6 +32,12 @@ test('a visit says what was done, but never what was written', async ({ page }) 
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain(visit.id);
 });
 
+test('the time is told while the page is open', async ({ page }) => {
+  const sent = await collect(page);
+  await page.goto('/');
+  await expect.poll(() => (sent.length ? last(sent).seconds : 0), { timeout: 9000 }).toBeGreaterThanOrEqual(5);
+});
+
 test('nobody is counted who declined, and no automatic browser', async ({ page }) => {
   const sent = await collect(page);
   await page.addInitScript(() => localStorage.setItem('grammabg-cookie-consent', 'declined'));

@@ -169,6 +169,21 @@ test('a ready letter fills itself in and costs no check', async ({ page }) => {
   expect(asked).toEqual([]);
 });
 
+test('the ready letters work on a phone and stand under the account', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await signIn(page);
+  await fakeServer(page, () => undefined);
+  await page.goto('/profile');
+  await page.getByRole('button', { name: 'Оспорвам сметка' }).click();
+  await page.getByRole('button', { name: 'клиентски номер' }).click();
+  await expect(page.getByLabel('Клиентски номер')).toBeFocused();
+  await page.keyboard.type('100234');
+  expect(await wordText(page)).toContain('Клиентският ми номер е 100234.');
+  const top = async (name: string) => (await page.getByRole('button', { name }).boundingBox())!.y;
+  expect(await top('Оспорвам сметка')).toBeGreaterThan(await top('Изтрий акаунта'));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
 test('a ready letter can be changed by hand and taken without a check', async ({ page }) => {
   await signIn(page);
   await fakeServer(page, () => undefined);

@@ -60,8 +60,8 @@ test('the server keeps only what belongs to a visit', () => {
 
 const report = {
   visits: [
-    { id: '1', started_at: '2026-12-30T12:32:00Z', seconds: 190, device: 'phone', language: 'tr', source: 'facebook.com', country: 'BG', steps: [{ at: 0, what: '/tr' }, { at: 60, what: 'document' }, { at: 120, what: 'download' }] },
-    { id: '2', started_at: '2026-12-30T10:05:00Z', seconds: 8, device: 'computer', language: 'bg', source: null, country: null, steps: [{ at: 0, what: '/' }] },
+    { id: '1', started_at: '2026-12-30T12:32:00Z', seconds: 190, device: 'phone', language: 'tr', source: 'facebook.com', steps: [{ at: 0, what: '/tr' }, { at: 60, what: 'document' }, { at: 120, what: 'download' }] },
+    { id: '2', started_at: '2026-12-30T10:05:00Z', seconds: 8, device: 'computer', language: 'bg', source: null, steps: [{ at: 0, what: '/' }] },
   ],
   accounts: [{ email: 'someone@example.com', created_at: '2026-12-01T10:00:00Z', last_sign_in_at: null, plan: 'pro', last_check: '2026-12-30', checks: 4 }],
 };

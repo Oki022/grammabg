@@ -20,7 +20,6 @@ serve(async (req: Request) => {
     const visit = body.length <= MAX_BODY ? readVisit(body) : null
     if (!visit) return done(400)
 
-    const country = req.headers.get('cf-ipcountry') ?? ''
     const supabaseAdmin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SERVICE_ROLE_KEY')!)
     const { error } = await supabaseAdmin.rpc('record_visit', {
       p_id: visit.id,
@@ -29,7 +28,6 @@ serve(async (req: Request) => {
       p_device: visit.device,
       p_language: visit.language,
       p_source: visit.source,
-      p_country: /^[A-Z]{2}$/.test(country) && country !== 'XX' ? country : null,
       p_steps: visit.steps,
     })
     if (error) throw new Error(error.message)

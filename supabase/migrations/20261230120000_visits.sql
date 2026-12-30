@@ -11,7 +11,6 @@ CREATE TABLE IF NOT EXISTS public.visits (
   device     text,
   language   text,
   source     text,
-  country    text,
   -- [{ "at": seconds after the start, "what": "/pricing" or "text" }]
   steps      jsonb       NOT NULL DEFAULT '[]'
 );
@@ -23,7 +22,7 @@ REVOKE ALL ON public.visits FROM PUBLIC, anon, authenticated;
 
 -- The browser sends the whole visit again whenever something happened.
 CREATE OR REPLACE FUNCTION public.record_visit(
-  p_id uuid, p_ip text, p_seconds integer, p_device text, p_language text, p_source text, p_country text, p_steps jsonb
+  p_id uuid, p_ip text, p_seconds integer, p_device text, p_language text, p_source text, p_steps jsonb
 )
 RETURNS boolean
 LANGUAGE plpgsql
@@ -56,8 +55,8 @@ BEGIN
   DELETE FROM public.usage_days WHERE day < v_day AND subject LIKE 'v:%';
   DELETE FROM public.visits WHERE started_at < now() - interval '90 days';
 
-  INSERT INTO public.visits (id, seconds, device, language, source, country, steps)
-    VALUES (p_id, p_seconds, p_device, p_language, p_source, p_country, p_steps)
+  INSERT INTO public.visits (id, seconds, device, language, source, steps)
+    VALUES (p_id, p_seconds, p_device, p_language, p_source, p_steps)
     ON CONFLICT (id) DO NOTHING;
   RETURN true;
 END;
@@ -106,7 +105,7 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION public.record_visit(uuid, text, integer, text, text, text, text, jsonb) FROM PUBLIC, anon, authenticated;
-GRANT  EXECUTE ON FUNCTION public.record_visit(uuid, text, integer, text, text, text, text, jsonb) TO service_role;
+REVOKE EXECUTE ON FUNCTION public.record_visit(uuid, text, integer, text, text, text, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT  EXECUTE ON FUNCTION public.record_visit(uuid, text, integer, text, text, text, jsonb) TO service_role;
 REVOKE EXECUTE ON FUNCTION public.owner_report(integer) FROM PUBLIC, anon;
 GRANT  EXECUTE ON FUNCTION public.owner_report(integer) TO authenticated;

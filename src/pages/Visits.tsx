@@ -20,7 +20,6 @@ interface Visit {
   device: string | null;
   language: string | null;
   source: string | null;
-  country: string | null;
   steps: { at: number; what: string }[];
 }
 
@@ -56,8 +55,8 @@ const timeOf = (date: number | string) => new Date(date).toLocaleTimeString("tr-
 const lasted = (seconds: number) => (seconds < 60 ? `${seconds} sn` : `${Math.round(seconds / 60)} dk`);
 
 const pageName = (path: string) => PAGES[path] ?? (LANGUAGES[path.slice(1) as Language] ? "Ana sayfa" : path);
-const nameIn = (type: "region" | "language", code: string) => {
-  try { return new Intl.DisplayNames("tr", { type }).of(code) ?? code; } catch { return code; }
+const languageName = (code: string) => {
+  try { return new Intl.DisplayNames("tr", { type: "language" }).of(code) ?? code; } catch { return code; }
 };
 
 const has = (visit: Visit, ...actions: string[]) => visit.steps.some(({ what }) => actions.includes(what));
@@ -165,9 +164,8 @@ const Row = ({ visit }: { visit: Visit }) => {
   const start = new Date(visit.started_at).getTime();
   const facts = [
     visit.source ? `${visit.source} üzerinden` : "Doğrudan",
-    visit.country && nameIn("region", visit.country),
     visit.device === "phone" ? "telefon" : "bilgisayar",
-    visit.language && nameIn("language", visit.language),
+    visit.language && languageName(visit.language),
   ].filter(Boolean).join(", ");
   return (
     <li>

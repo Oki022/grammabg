@@ -486,7 +486,7 @@ export const zh: Texts = {
     deleteOne: "删除",
     deleteText: "要永久删除这篇文字吗？",
     deleteTexts: "要永久删除所有文字吗？",
-    letterFrame: { intro: "保加利亚语信件的开头和结尾。中间放您自己的内容。", to: "写给谁？", office: "政府机构", company: "公司", friend: "熟人", phone: "电话", phoneNote: "只保存在此浏览器中。" },
+    letterFrame: { intro: "用您的语言把内容写进信里，您会得到保加利亚语版本，可下载为 Word。", to: "写给谁？", office: "政府机构", company: "公司", friend: "熟人", phone: "电话", phoneNote: "只保存在此浏览器中。", body: "信件正文", placeholder: "在这里写…", make: "生成信件", word: "下载 Word 文件" },
     kept: { title: "我们不改的词", remove: "从列表中移除“{word}”" },
     pagesUsed: "页已校对",
     currentPlan: "当前套餐",

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import JSZip from 'jszip';
 import { test, expect, type Page } from '@playwright/test';
 import { fakeServer, signIn } from './signed-in';
 
@@ -95,6 +97,32 @@ test('the frame of a letter follows the reader and is copied', async ({ page, co
   // Telefon bu tarayıcıda kalır
   await page.reload();
   await expect(page.getByLabel('Телефон')).toHaveValue('0888 123 456');
+});
+
+test('own words between the lines become a Bulgarian letter for Word', async ({ page }) => {
+  const sent: string[] = [];
+  await signIn(page);
+  await fakeServer(page, (url, method, body) => {
+    if (!url.includes('/functions/v1/fix-text') || method !== 'POST') return undefined;
+    sent.push(JSON.parse(body!).text);
+    return { body: { result: 'Не знам кога да дойда.\n\nС уважение,\nТест' } };
+  });
+  await page.goto('/profile');
+  const sheet = page.getByLabel('Текст на писмото');
+  await expect(page.getByRole('button', { name: 'Направи писмото' })).toBeDisabled();
+  await sheet.fill('незнам кога да дойда');
+  await page.getByRole('button', { name: 'Направи писмото' }).click();
+  // Kendi yazdığı son satır mektupta iki kez durmaz
+  await expect(sheet).toHaveValue('Не знам кога да дойда.');
+  expect(sent).toEqual(['незнам кога да дойда']);
+
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Изтегли за Word' }).click()]);
+  expect(file.suggestedFilename()).toBe('Писмо.docx');
+  const zip = await JSZip.loadAsync(readFileSync(await file.path()));
+  expect((await zip.file('word/document.xml')!.async('string')).replace(/<[^>]+>/g, '|')).toMatch(/Уважаеми госпожи и господа,\|+Не знам кога да дойда\.\|+Моля да ми отговорите писмено\./);
+
+  await sheet.fill('Друг текст');
+  await expect(page.getByRole('button', { name: 'Направи писмото' })).toBeEnabled();
 });
 
 test('the pile shows few words, and only words that are visibly wrong', async ({ page }) => {

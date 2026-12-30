@@ -1,4 +1,5 @@
 import fontUrl from "@/assets/fonts/NotoSans-Cyrillic.ttf?url";
+import { visitAction } from "@/lib/visit";
 
 /** Saving results as files. */
 
@@ -8,6 +9,7 @@ export const saveBlob = (blob: Blob, name: string) => {
   link.href = url;
   link.download = name;
   link.click();
+  visitAction("download");
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
@@ -46,4 +48,5 @@ export const savePdf = async (text: string, name: string) => {
     }
   }
   doc.save(name);
+  visitAction("download");
 };

@@ -61,3 +61,10 @@ entrypoint = "./functions/cancel-subscription/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/cancel-subscription/*.html" ]
+
+[functions.visit]
+enabled = true
+# Visitors have no account. The function takes visits from the site itself only and limits them per address.
+verify_jwt = false
+import_map = "./functions/visit/deno.json"
+entrypoint = "./functions/visit/index.ts"

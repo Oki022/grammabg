@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { z } from "zod";
 import { toast } from "sonner";
+import { visitAction } from "@/lib/visit";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -59,6 +60,7 @@ const Auth = ({ mode }: Props) => {
           },
         });
         if (error) throw error;
+        visitAction("register");
         toast.success(t.auth.accountCreated);
         navigate("/", { replace: true });
       } else {

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Mail, Send } from "lucide-react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { toast } from "sonner";
+import { visitAction } from "@/lib/visit";
 import { z } from "zod";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -57,6 +58,7 @@ const Contact = () => {
         toast.error(isLimit ? t.contact.tooMany : t.errors.generic, { position: "top-center" });
         return;
       }
+      visitAction("message");
 
       toast.success(t.contact.successMessage, {
         position: "top-center",

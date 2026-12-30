@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { REQUEST_CHARS } from "@/lib/plans";
 import type { Explanation } from "@/lib/received";
 import { getFingerprint, type Remaining } from "@/lib/usage";
+import { visitAction } from "@/lib/visit";
 
 const FIX_TEXT_URL = "https://qpfrckcumebcvwljdxfw.supabase.co/functions/v1/fix-text";
 const PARALLEL_REQUESTS = 3;
@@ -63,7 +64,7 @@ const readAnswer = async (res: Response, onProgress: OnProgress): Promise<Answer
   return { ...answer, readBack: readLine().then(({ readBack }) => readBack || null).catch(() => null) };
 };
 
-const ask = async (body: Record<string, unknown>, onProgress?: OnProgress): Promise<Answer> => {
+const request = async (body: Record<string, unknown>, onProgress?: OnProgress): Promise<Answer> => {
   const { data: { session } } = await supabase.auth.getSession();
   const started = Date.now();
   const failed = () => (navigator.onLine && Date.now() - started > SLOW_MS ? new SlowError() : new NetworkError());
@@ -100,6 +101,17 @@ const ask = async (body: Record<string, unknown>, onProgress?: OnProgress): Prom
   if (res.status === 401 || res.status === 403) throw new SignedOutError();
   if (!res.ok || data.error) throw new Error(data.error ?? `Status ${res.status}`);
   return data;
+};
+
+const ask = async (body: Record<string, unknown>, onProgress?: OnProgress): Promise<Answer> => {
+  try {
+    const answer = await request(body, onProgress);
+    visitAction("explainIn" in body ? "letter" : "text" in body ? "text" : "document");
+    return answer;
+  } catch (error) {
+    visitAction(error instanceof LimitError ? "limit" : "failed");
+    throw error;
+  }
 };
 
 export const correctText = async (text: string, readBackIn?: Language) => {

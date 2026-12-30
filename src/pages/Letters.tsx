@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { BULGARIAN, LETTER_IDS, LETTERS, letterOfPath, letterText, lettersPath, type LetterId, type LetterTexts } from "@/content/letters";
+import { visitAction } from "@/lib/visit";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { homePath, type Language } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -72,6 +73,7 @@ const OneLetter = ({ language, texts, id }: { language: Language; texts: LetterT
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(letterText(id));
+      visitAction("copy");
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

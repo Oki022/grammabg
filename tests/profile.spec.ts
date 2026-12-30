@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import JSZip from 'jszip';
 import { test, expect, type Page } from '@playwright/test';
 import { fakeServer, signIn } from './signed-in';
 
@@ -75,26 +77,70 @@ test('all texts can be deleted at once', async ({ page }) => {
   expect(deleted).toHaveLength(1);
 });
 
-test('the frame of a letter follows the reader and is copied', async ({ page, context }) => {
+// Mektup yazma: düzeltici uydurma, gerçek hak harcamaz
+const openLetter = async (page: Page, answer: { status?: number; body: unknown }) => {
+  const sent: { text: string }[] = [];
+  await signIn(page);
+  await fakeServer(page, (url, method, body) => {
+    if (!url.includes('/functions/v1/fix-text') || method !== 'POST') return undefined;
+    sent.push(JSON.parse(body!));
+    return answer;
+  });
+  await page.goto('/profile');
+  return sent;
+};
+const sheet = (page: Page) => page.getByLabel('Текст на писмото');
+
+test('own words become a letter that can be copied and downloaded', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await openProfile(page, 1);
-  const copied = async () => {
-    await page.getByRole('button', { name: 'Копирай', exact: true }).click();
-    await expect(page.getByText('Копирано', { exact: true })).toBeVisible();
-    return (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
-  };
+  const sent = await openLetter(page, { body: { result: 'Искане за справка\n\nНе знам кога ще е готова справката.' } });
+  await expect(page.getByRole('button', { name: 'Направи писмото' })).toBeDisabled();
+  await page.getByLabel('До', { exact: true }).fill('Община Пловдив');
+  await page.getByLabel('Относно').fill('искане за справка');
   await page.getByLabel('Телефон').fill('0888 123 456');
-  const office = await copied();
-  expect(office).toMatch(/^Уважаеми госпожи и господа,\n/);
-  expect(office).toMatch(/\n\d{2}\.\d{2}\.\d{4} г\.\n\nС уважение,\nТест\nТел\.: 0888 123 456\nИмейл: /);
+  await sheet(page).fill('незнам кога ще е готова справката');
+  await page.getByRole('button', { name: 'Направи писмото' }).click();
+  await expect(sheet(page)).toHaveValue('Не знам кога ще е готова справката.');
+  expect(sent.map(({ text }) => text)).toEqual(['искане за справка\n\nнезнам кога ще е готова справката']);
 
-  // Tanıdığa kısa son: telefon ve e-posta yok
+  await page.getByRole('button', { name: 'Копирай', exact: true }).click();
+  await expect(page.getByText('Копирано', { exact: true })).toBeVisible();
+  const copied = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+  expect(copied).toMatch(/^До: Община Пловдив\n\nОтносно: Искане за справка\n\nУважаеми госпожи и господа,\n\nНе знам кога ще е готова справката\.\n\n/);
+  expect(copied).toMatch(/\n\d{2}\.\d{2}\.\d{4} г\.\n\nС уважение,\nТест\nТел\.: 0888 123 456\nИмейл: /);
+
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Изтегли за Word' }).click()]);
+  expect(file.suggestedFilename()).toBe('Писмо.docx');
+  const zip = await JSZip.loadAsync(readFileSync(await file.path()));
+  expect(await zip.file('word/document.xml')!.async('string')).toContain('Не знам кога ще е готова справката.');
+
+  // Değişen metin yeniden kontrol ister, kendi metni de geri gelir
+  await sheet(page).press('End');
+  await sheet(page).pressSequentially(' ok');
+  await expect(page.getByRole('button', { name: 'Направи писмото' })).toBeVisible();
+  await page.getByRole('button', { name: 'Върни моя текст' }).click();
+  await expect(sheet(page)).toHaveValue('незнам кога ще е готова справката');
+  await expect(page.getByLabel('Относно')).toHaveValue('искане за справка');
+});
+
+test('an own greeting and ending do not stand in the letter twice', async ({ page }) => {
+  await openLetter(page, { body: { result: 'Добър ден,\n\nНе знам кога да дойда.\n\nС уважение,\nТест' } });
+  await expect(page.getByText('Уважаеми госпожи и господа,')).toBeVisible();
+  await sheet(page).fill('добър ден');
+  await expect(page.getByText('Уважаеми госпожи и господа,')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Направи писмото' }).click();
+  await expect(sheet(page)).toHaveValue('Добър ден,\n\nНе знам кога да дойда.');
+});
+
+test('a letter that is not finished survives a reload and a used up day', async ({ page }) => {
+  await openLetter(page, { status: 429, body: { error: 'Limit reached', limitReason: 'daily' } });
   await page.getByRole('button', { name: 'Познат' }).click();
-  expect(await copied()).toMatch(/^Здравей,\n[\s\S]*\n\nПоздрави,\nТест$/);
-
-  // Telefon bu tarayıcıda kalır
+  await expect(page.getByLabel('Относно')).toHaveCount(0);
+  await sheet(page).fill('Незнам.');
+  await page.getByRole('button', { name: 'Направи писмото' }).click();
+  await expect(page.getByText('Безплатните проверки за днес свършиха')).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel('Телефон')).toHaveValue('0888 123 456');
+  await expect(sheet(page)).toHaveValue('Незнам.');
 });
 
 test('the pile shows few words, and only words that are visibly wrong', async ({ page }) => {

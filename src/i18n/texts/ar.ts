@@ -486,7 +486,12 @@ export const ar: Texts = {
     deleteOne: "حذف",
     deleteText: "هل تريد حذف هذا النص نهائيًا؟",
     deleteTexts: "هل تريد حذف كل النصوص نهائيًا؟",
-    letterFrame: { intro: "بداية ونهاية جاهزتان لرسائلك بالبلغارية. ضع نصك بينهما.", to: "لمن تكتب؟", office: "جهة رسمية", company: "شركة", friend: "أحد المعارف", phone: "الهاتف", phoneNote: "يُحفظ في هذا المتصفح فقط." },
+    letterWriter: {
+      title: "اكتب رسالة", intro: "اكتب بلغتك ما تريد قوله، وستحصل على رسالة جاهزة بالبلغارية.",
+      to: "لمن تكتب؟", office: "جهة رسمية", company: "شركة", friend: "أحد المعارف", phone: "الهاتف", phoneNote: "يُحفظ في هذا المتصفح فقط.",
+      recipient: "إلى", recipientExample: "مثلًا: Община Пловдив", subject: "الموضوع", subjectExample: "مثلًا: طلب شهادة",
+      body: "نص الرسالة", placeholder: "اكتب هنا…", make: "جهّز الرسالة", word: "تنزيل لبرنامج Word", undo: "أعد نصي", cost: "يستهلك تدقيقًا واحدًا.",
+    },
     kept: { title: "كلمات لا نغيرها", remove: "إزالة «{word}» من القائمة" },
     pagesUsed: "صفحات مصححة",
     currentPlan: "الخطة الحالية",

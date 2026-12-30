@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Account from "@/components/profile/Account";
-import LetterFrame from "@/components/profile/LetterFrame";
+import LetterWriter from "@/components/profile/LetterWriter";
 import Mistakes from "@/components/profile/Mistakes";
 import RecentTexts from "@/components/profile/RecentTexts";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,7 +12,7 @@ import { homePath } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { clearHistory, deleteFromHistory, loadHistory, MAX_ITEMS, type HistoryItem } from "@/lib/history";
 
-/** Three things, one under the other: the own mistakes, the latest texts and the account. */
+/** One under the other: the own mistakes, the latest texts, a sheet for a new letter and the account. */
 const Profile = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
@@ -67,20 +67,24 @@ const Profile = () => {
           </Section>
         )}
 
-        <Section title={t.profile.account} aside={<LetterFrame name={name} email={user.email} />}><Account name={name} onRemoved={() => { isRemoved.current = true; }} /></Section>
+        <section className="mt-16">
+          <h2 className="mb-3 text-2xl font-bold tracking-tight">{t.profile.letterWriter.title}</h2>
+          <LetterWriter key={user.id} userId={user.id} name={name} email={user.email} />
+        </section>
+
+        <section className="mt-16">
+          <h2 className="mb-5 text-2xl font-bold tracking-tight">{t.profile.account}</h2>
+          <Account name={name} onRemoved={() => { isRemoved.current = true; }} />
+        </section>
       </main>
       <Footer />
     </div>
   );
 };
 
-const Section = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) => (
+const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="mt-14 grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]">
-    <div>
-      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-      {/* Only where the column beside the lines would be empty. */}
-      {aside && <div className="mt-6 hidden lg:block">{aside}</div>}
-    </div>
+    <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
     <div className="min-w-0">{children}</div>
   </section>
 );

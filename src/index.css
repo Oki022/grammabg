@@ -326,6 +326,14 @@
       }
     }
   }
+  /* The lines of the sheet, one under each row of text. They go away when the letter is ready. */
+  .letter-lines {
+    background-image: repeating-linear-gradient(transparent 0 calc(2rem - 1px), hsl(var(--border)) calc(2rem - 1px) 2rem);
+  }
+  .letter-done {
+    background-image: none;
+  }
+
   /* The stamp under the last lines of a letter: it comes down once and stays. */
   .stamp {
     transform: rotate(-12deg);

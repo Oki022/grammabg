@@ -4,4 +4,8 @@ const PERSONAL_KEYS = ["grammabg-history", "grammabg-kept-words", "grammabg-lear
 /** The phone number for the end of a letter. */
 export const PHONE_KEY = "grammabg-phone";
 
-export const clearDevice = () => PERSONAL_KEYS.forEach((key) => localStorage.removeItem(key));
+export const clearDevice = () => {
+  PERSONAL_KEYS.forEach((key) => localStorage.removeItem(key));
+  // The letter that was being written.
+  sessionStorage.clear();
+};

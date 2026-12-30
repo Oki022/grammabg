@@ -486,7 +486,12 @@ export const de: Texts = {
     deleteOne: "Löschen",
     deleteText: "Diesen Text endgültig löschen?",
     deleteTexts: "Alle Texte endgültig löschen?",
-    letterFrame: { intro: "Anfang und Ende für Ihre bulgarischen Briefe. Dazwischen kommt Ihr eigener Text.", to: "An wen schreiben Sie?", office: "Behörde", company: "Firma", friend: "Bekannte", phone: "Telefon", phoneNote: "Bleibt nur in diesem Browser gespeichert." },
+    letterWriter: {
+      title: "Einen Brief schreiben", intro: "Schreiben Sie in Ihrer Sprache, was Sie sagen möchten. Sie bekommen einen fertigen Brief auf Bulgarisch.",
+      to: "An wen schreiben Sie?", office: "Behörde", company: "Firma", friend: "Bekannte", phone: "Telefon", phoneNote: "Bleibt nur in diesem Browser gespeichert.",
+      recipient: "An", recipientExample: "Zum Beispiel: Община Пловдив", subject: "Betreff", subjectExample: "Zum Beispiel: Antrag auf eine Bescheinigung",
+      body: "Text des Briefes", placeholder: "Hier schreiben…", make: "Brief erstellen", word: "Für Word herunterladen", undo: "Meinen Text zurückholen", cost: "Verbraucht eine Prüfung.",
+    },
     kept: { title: "Wörter, die wir nicht ändern", remove: "„{word}“ aus der Liste entfernen" },
     pagesUsed: "Seiten korrigiert",
     currentPlan: "Aktueller Tarif",

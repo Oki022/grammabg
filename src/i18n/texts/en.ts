@@ -486,7 +486,12 @@ export const en: Texts = {
     deleteOne: "Delete",
     deleteText: "Delete this text for good?",
     deleteTexts: "Delete all texts for good?",
-    letterFrame: { intro: "The beginning and the end of your Bulgarian letters. Put your own text in between.", to: "Who are you writing to?", office: "Office", company: "Company", friend: "Friend", phone: "Phone", phoneNote: "Kept only in this browser." },
+    letterWriter: {
+      title: "Write a letter", intro: "Write in your own language what you want to say. You get a finished letter in Bulgarian.",
+      to: "Who are you writing to?", office: "Office", company: "Company", friend: "Friend", phone: "Phone", phoneNote: "Kept only in this browser.",
+      recipient: "To", recipientExample: "For example: Община Пловдив", subject: "Subject", subjectExample: "For example: request for a certificate",
+      body: "Text of the letter", placeholder: "Write here…", make: "Make the letter", word: "Download for Word", undo: "Bring back my text", cost: "Uses one check.",
+    },
     kept: { title: "Words we leave alone", remove: "Remove “{word}” from the list" },
     pagesUsed: "pages corrected",
     currentPlan: "Current plan",

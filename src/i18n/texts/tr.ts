@@ -486,7 +486,12 @@ export const tr: Texts = {
     deleteOne: "Sil",
     deleteText: "Bu metin kalıcı olarak silinsin mi?",
     deleteTexts: "Bütün metinler kalıcı olarak silinsin mi?",
-    letterFrame: { intro: "Bulgarca mektuplarınızın başı ve sonu hazır. Araya kendi metninizi koyun.", to: "Kime yazıyorsunuz?", office: "Resmî kurum", company: "Firma", friend: "Tanıdık", phone: "Telefon", phoneNote: "Yalnızca bu tarayıcıda saklanır." },
+    letterWriter: {
+      title: "Mektup yazın", intro: "Söylemek istediğinizi kendi dilinizde yazın. Bulgarca, göndermeye hazır bir mektup alın.",
+      to: "Kime yazıyorsunuz?", office: "Resmî kurum", company: "Firma", friend: "Tanıdık", phone: "Telefon", phoneNote: "Yalnızca bu tarayıcıda saklanır.",
+      recipient: "Kime", recipientExample: "Örneğin: Община Пловдив", subject: "Konu", subjectExample: "Örneğin: belge talebi",
+      body: "Mektubun metni", placeholder: "Buraya yazın…", make: "Mektubu hazırla", word: "Word olarak indir", undo: "Metnimi geri getir", cost: "Bir kontrol hakkı kullanır.",
+    },
     kept: { title: "Dokunmadığımız kelimeler", remove: "“{word}” kelimesini listeden çıkar" },
     pagesUsed: "sayfa düzeltildi",
     currentPlan: "Şu anki plan",

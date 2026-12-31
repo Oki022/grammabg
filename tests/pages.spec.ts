@@ -26,6 +26,38 @@ test('every address of the sitemap opens', async ({ request }) => {
   for (const path of paths) expect((await request.get(path)).status(), path).toBe(200);
 });
 
+test('every page links to the home page of each language, and the menu still changes the language in place', async ({ page }) => {
+  for (const path of ['/', '/de', '/pricing', '/pravila/predvid', '/tr/bulgarca-dilekce-ornegi']) {
+    await page.goto(path);
+    await expect(page.locator('h1').first()).toBeVisible();
+    for (const [address, language] of HOMES) await expect(page.locator(`header nav a[hreflang="${language}"]`), path).toHaveAttribute('href', address);
+  }
+  await page.goto('/pricing');
+  await page.locator('header button[aria-haspopup="menu"]:visible').click();
+  await page.getByRole('menuitem', { name: 'Deutsch' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page).toHaveURL(/\/pricing$/);
+  await expect(page.getByRole('menuitem')).toHaveCount(0);
+  // Klavyeyle de çalışıyor
+  await page.locator('header button[aria-haspopup="menu"]:visible').focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'English' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('questions of rules and letters stand in the page before any script', async ({ page, request }) => {
+  for (const [path, question] of [
+    ['/pravila/predvid', 'Има ли запетая след „имам предвид“?'],
+    ['/en/bulgarian-request-letter', 'Where do I hand the letter in?'],
+    ['/ru/pisma-na-bolgarskom', 'Как начать и закончить письмо на болгарском'],
+  ]) {
+    expect(await (await request.get(path)).text(), path).toContain(question);
+    await page.goto(path);
+    await expect(page.getByText(question)).toBeVisible();
+  }
+});
+
 test('rule page opens with its exercise', async ({ page }) => {
   await page.goto('/pravila/ne-znam');
   await expect(page.locator('h1')).toBeVisible();

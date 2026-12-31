@@ -17,6 +17,19 @@ export const tr: LetterTexts = {
   phrases: "İşinize yarayacak cümleler",
   tips: "Göndermeden önce",
   more: "Diğer mektuplar",
+  questions: "Sık sorulanlar",
+  basics: {
+    title: "Bulgarca mektubun başı ve sonu",
+    text: "Dört mektupta da işinize yarar. Erkeğe ve kadına hitap farklıdır, hitaptan sonra virgül gelir.",
+    meanings: [
+      "Sayın [soyad] Hanım, (resmî, kadına)",
+      "Sayın [soyad] Bey, (resmî, erkeğe)",
+      "Sayın Bayanlar ve Baylar, (kime gittiğini bilmiyorsanız)",
+      "Merhaba, (e-posta ve mesaj için, kibar ve sade)",
+      "Şimdiden teşekkür ederim. (son cümle olarak)",
+      "Saygılarımla, (altına adınızı yazın)",
+    ],
+  },
   letters: {
     request: {
       slug: "bulgarca-dilekce-ornegi",
@@ -48,6 +61,11 @@ export const tr: LetterTexts = {
         "Belediye başkanı kadınsa „Уважаема госпожо Кмет,“ yazın.",
         "Kimlik numaranız istenirse onu kâğıda elle yazın, internet sitelerine yapıştırmayın.",
       ],
+      questions: [
+        { q: "Dilekçeyi nereye veririm?", a: "Belediyenin evrak kayıt masasına („деловодство“). İki nüsha götürün ve numarayı kendi nüshanıza yazmalarını isteyin. Postayla ya da internetten kabul edip etmediklerini de orada sorun." },
+        { q: "„Молба“, „заявление“ ve „жалба“ arasında ne fark var?", a: "„Молба“ ve „заявление“ ile bir şey istersiniz, birçok hazır formun başlığı „Заявление“dir. „Жалба“ ise şikâyettir." },
+        { q: "Türkçe yazabilir miyim?", a: "Bulgarca yazın. Ekleyeceğiniz belge başka bir dildeyse resmî çevirisinin gerekip gerekmediğini önceden sorun." },
+      ],
       draft: "Sayın Belediye Başkanı,\n\nEvimin önündeki sokak lambasının onarılmasını rica ederim. Lamba iki haftadır yanmıyor ve sokak akşamları karanlık. Fotoğraf ekliyorum.\n\nYapılan işlemi bana yazılı olarak bildirmenizi rica ederim.\n\nSaygılarımla,",
     },
     job: {
@@ -75,6 +93,11 @@ export const tr: LetterTexts = {
         "Bulgarca seviyenizi olduğu gibi yazın. Görüşme büyük ihtimalle Bulgarca olur.",
         "Özgeçmişi PDF olarak ekleyin, dosya adına adınızı yazın.",
       ],
+      questions: [
+        { q: "Kime yazacağımı bilmiyorsam?", a: "„Здравейте,“ ya da daha resmî olan „Уважаеми госпожи и господа,“ yazın." },
+        { q: "Ön yazı da göndermeli miyim?", a: "İlanda „мотивационно писмо“ geçiyorsa evet, bu ön yazı demektir. „Автобиография“ ya da „CV“ ise özgeçmiştir." },
+        { q: "Cevap gelmezse ne yazarım?", a: "Bir hafta sonra kısaca sorun: „Бих искал да попитам дали сте разгледали кандидатурата ми.“ (Başvurumu inceleyip incelemediğinizi sormak isterim.) Kadınsanız „Бих искала“ yazın." },
+      ],
       draft: "Merhaba,\n\nİnternette gördüğüm aşçı pozisyonuna başvuruyorum. Aşçı olarak beş yıl deneyimim var. Ana dilim Türkçe, Bulgarcam orta seviyede. Hemen başlayabilirim.\n\nÖzgeçmişimi ekliyorum. Görüşmek için buluşursak sevinirim.\n\nSaygılarımla,",
     },
     offer: {
@@ -101,6 +124,11 @@ export const tr: LetterTexts = {
         "Fiyatın KDV dahil mi, hariç mi olduğunu mutlaka yazın: „с ДДС“ dahil, „без ДДС“ hariç demektir.",
         "Müşteri erkekse „Уважаеми господин [фамилия],“ yazın.",
         "„Ви“ ve „Ваш“ kibar hitapta büyük harfle yazılır.",
+      ],
+      questions: [
+        { q: "„Оферта“ ile „фактура“ aynı şey mi?", a: "Hayır. „Оферта“ tekliftir, müşteri kabul edebilir de etmeyebilir de. „Фактура“ ise faturadır." },
+        { q: "Fiyat işi görünce değişebilirse?", a: "Bunu baştan yazın: „Ще потвърдя крайната цена след оглед.“ (Kesin fiyatı yerinde baktıktan sonra bildireceğim.)" },
+        { q: "Müşterinin kabul ettiğini nasıl yazılı alırım?", a: "Teklifin sonuna şunu ekleyin: „Моля да потвърдите офертата с отговор на този имейл.“ (Lütfen teklifi bu e-postaya cevap vererek onaylayın.)" },
       ],
       draft: "Sayın Petrova Hanım,\n\nTalebiniz için teşekkür ederim. Banyonuzun tadilatını KDV hariç 2400 euroya yapabiliriz. Fiyata malzeme ve işçilik dahildir. İş 15 iş gününde biter.\n\nÖdemenin yarısı peşin, yarısı iş bitince yapılır. Teklif ay sonuna kadar geçerlidir.\n\nSaygılarımla,",
     },
@@ -131,6 +159,11 @@ export const tr: LetterTexts = {
         "Bozulan yerin fotoğrafını ekleyin.",
         "Tamiri kimin ödeyeceği sözleşmede yazabilir, önce oraya bakın.",
         "Ev sahibi erkekse „Здравейте, господин [фамилия],“ yazın.",
+      ],
+      questions: [
+        { q: "Viber ya da WhatsApp mesajı yeter mi?", a: "Tamir için genellikle pratik yol budur. Sözleşmeyi bitirecekseniz önce sözleşmeye bakın, bildirimin nasıl yapılacağı orada yazabilir." },
+        { q: "Evden çıkacağımı ne kadar önce haber vermeliyim?", a: "Sözleşmenizde „предизвестие“ kelimesini arayın. Bildirim süresi demektir ve kaç gün ya da ay olduğu yanında yazar." },
+        { q: "Ev sahibi cevap vermezse?", a: "Yeniden yazın ve ilk mesajın tarihini belirtin: „Писах Ви на [дата], но още нямам отговор.“ (Size [tarih] tarihinde yazdım ama hâlâ cevap almadım.)" },
       ],
       draft: "Merhaba Ivanova Hanım,\n\nPazartesiden beri dairedeki şofben çalışmıyor ve sıcak suyumuz yok. Bu hafta bir tamirci göndermenizi rica ederim. Size daha uygunsa tamirciyi ben bulurum, tutarı kiradan düşeriz.\n\nHer gün saat 18'den sonra evdeyim. Lütfen bana yazılı cevap verin.\n\nSaygılarımla,",
     },

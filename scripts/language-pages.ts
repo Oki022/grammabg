@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import type { Plugin } from "vite";
-import { BULGARIAN, LETTER_IDS, LETTERS, lettersPath, type LetterId, type LetterTexts } from "../src/content/letters";
+import { BASICS, BULGARIAN, LETTER_IDS, LETTERS, lettersPath, type LetterId, type LetterTexts } from "../src/content/letters";
 import { relatedTo, RULES, RULES_TEXT, rulePath, type Rule } from "../src/content/rules";
 import { homePath, LANGUAGE_CODES, LANGUAGES, type Language } from "../src/i18n/languages";
 import { ar } from "../src/i18n/texts/ar";
@@ -118,9 +118,13 @@ const letterView = (language: Language, texts: LetterTexts, id?: LetterId) => {
     ? [
         `<a class="text-sm font-medium text-primary" href="${lettersPath(language)}">${escape(texts.all)}</a>`, h1(letter.heading), p(letter.intro),
         h2(texts.letterHeading), p(texts.brackets), ...pairs(BULGARIAN[id].lines, letter.lines),
-        h2(texts.tips), ...letter.tips.map(p), h2(texts.phrases), ...pairs(BULGARIAN[id].phrases, letter.phrases), h2(texts.more), ...links,
+        h2(texts.tips), ...letter.tips.map(p), h2(texts.phrases), ...pairs(BULGARIAN[id].phrases, letter.phrases),
+        h2(texts.questions), ...letter.questions.flatMap(({ q, a }) => [`<h3 class="mt-6 text-lg font-semibold">${escape(q)}</h3>`, p(a)]), h2(texts.more), ...links,
       ]
-    : [h1(texts.heading), p(texts.intro), ...links];
+    : [
+        h1(texts.heading), p(texts.intro), ...LETTER_IDS.map((other) => `<p class="mt-3 text-lg"><a href="${lettersPath(language, other)}">${escape(texts.letters[other].heading)}</a> ${escape(texts.letters[other].description)}</p>`),
+        h2(texts.basics.title), p(texts.basics.text), ...pairs(BASICS, texts.basics.meanings),
+      ];
   return `<div class="page-glow min-h-screen"><main class="page-width pb-20 pt-24 md:pt-28 lg:pt-32">\n${content.join("\n")}\n<p class="mt-10"><a href="${homePath(language)}">GrammaBG</a></p>\n</main></div>`;
 };
 
@@ -149,6 +153,7 @@ const ruleView = (rule?: Rule) => {
         h2(T.check), p(rule.check.text), ...rule.check.examples.map(p),
         h2(T.examples), ...rule.examples.map(({ original, corrected }) => p(`${T.wrong}: ${original} ${T.right}: ${corrected}`)),
         h2(T.exceptions), ...rule.exceptions.map(({ text, example }) => p(`${text} ${example}`)),
+        h2(T.questions), ...rule.questions.flatMap(({ q, a }) => [`<h3 class="mt-6 text-lg font-semibold">${escape(q)}</h3>`, p(a)]),
         p(`${T.source}: ${rule.source.text}`), h2(T.more), linksTo(relatedTo(rule)),
       ].join("\n")
     : [h1(T.heading), p(T.intro), ...T.groups.flatMap(({ id, title, text }) => [h2(title), p(text), linksTo(RULES.filter(({ group }) => group === id))])].join("\n");
@@ -218,6 +223,7 @@ export const languagePages = (): Plugin => ({
       for (const id of [undefined, ...LETTER_IDS]) {
         const letter = id && texts.letters[id];
         if (letter && (letter.lines.length !== BULGARIAN[id].lines.length || letter.phrases.length !== BULGARIAN[id].phrases.length)) throw new Error(`${language}/${id}: every Bulgarian line needs its translation.`);
+        if (texts.basics.meanings.length !== BASICS.length) throw new Error(`${language}: every line of BASICS needs its meaning.`);
         const path = lettersPath(language, id)!;
         serve(path);
         emit(`${path.slice(1)}.html`, letterPage(html, language, texts, id));

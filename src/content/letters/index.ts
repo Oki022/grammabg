@@ -94,6 +94,16 @@ export const BULGARIAN: Record<LetterId, { lines: string[]; phrases: string[] }>
   },
 };
 
+/** The beginnings and endings that every letter needs. They stand on the list of letters. */
+export const BASICS = [
+  "Уважаема госпожо [фамилия],",
+  "Уважаеми господин [фамилия],",
+  "Уважаеми госпожи и господа,",
+  "Здравейте,",
+  "Благодаря Ви предварително.",
+  "С уважение,",
+];
+
 export interface Letter {
   slug: string;
   title: string;
@@ -104,6 +114,7 @@ export interface Letter {
   lines: string[];
   phrases: string[];
   tips: string[];
+  questions: { q: string; a: string }[];
   /** The same letter in the reader's language, to be changed in the editor. */
   draft: string;
 }
@@ -125,6 +136,9 @@ export interface LetterTexts {
   phrases: string;
   tips: string;
   more: string;
+  questions: string;
+  /** One meaning for each line of BASICS, in the same order. */
+  basics: { title: string; text: string; meanings: string[] };
   letters: Record<LetterId, Letter>;
 }
 

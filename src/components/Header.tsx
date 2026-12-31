@@ -6,7 +6,7 @@ import ThemeToggle from "./ThemeToggle";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { homePath } from "@/i18n/languages";
+import { homePath, LANGUAGE_CODES, LANGUAGES } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { toast } from "sonner";
  
@@ -67,6 +67,11 @@ const Header = () => {
           ))}
         </nav>
  
+        {/* The menu of languages is empty until it opens. Search engines find the same addresses here. */}
+        <nav hidden>
+          {LANGUAGE_CODES.map((code) => <a key={code} href={homePath(code)} hrefLang={code} lang={code}>{LANGUAGES[code].name}</a>)}
+        </nav>
+
         {/* Desktop */}
         <div className="hidden lg:flex items-center xl:gap-2">
           <LanguageSwitcher />

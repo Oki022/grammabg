@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { BULGARIAN, LETTER_IDS, LETTERS, letterOfPath, letterText, lettersPath, type LetterId, type LetterTexts } from "@/content/letters";
+import { BASICS, BULGARIAN, LETTER_IDS, LETTERS, letterOfPath, letterText, lettersPath, type LetterId, type LetterTexts } from "@/content/letters";
 import { visitAction } from "@/lib/visit";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { homePath, type Language } from "@/i18n/languages";
@@ -60,6 +60,11 @@ const AllLetters = ({ language, texts }: { language: Language; texts: LetterText
       <h1 className={H1}>{texts.heading}</h1>
       <p className="mb-10 mt-4 max-w-2xl text-pretty text-lg text-muted-foreground">{texts.intro}</p>
       <LetterList language={language} texts={texts} ids={LETTER_IDS} />
+      <section className="mt-16 max-w-3xl">
+        <h2 className={H2}>{texts.basics.title}</h2>
+        <p className="mb-6 mt-2 text-pretty text-lg text-muted-foreground">{texts.basics.text}</p>
+        <Pairs lines={BASICS} meanings={texts.basics.meanings} />
+      </section>
     </div>
   );
 };
@@ -125,6 +130,15 @@ const OneLetter = ({ language, texts, id }: { language: Language; texts: LetterT
           </section>
         </div>
       </div>
+
+      <section className="mt-16 max-w-3xl">
+        <h2 className={H2}>{texts.questions}</h2>
+        <dl className="mt-5 space-y-6 text-lg">
+          {letter.questions.map(({ q, a }) => (
+            <div key={q}><dt className="font-semibold">{q}</dt><dd className="mt-1 text-pretty leading-relaxed text-muted-foreground">{a}</dd></div>
+          ))}
+        </dl>
+      </section>
 
       <section className="mt-16">
         <h2 className={`${H2} mb-5`}>{texts.more}</h2>

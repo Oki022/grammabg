@@ -111,6 +111,15 @@ const OneRule = ({ rule }: { rule: Rule }) => {
             </ul>
           </section>
 
+          <section>
+            <h2 className={H2}>{text.questions}</h2>
+            <dl className="mt-4 space-y-5 text-lg">
+              {rule.questions.map(({ q, a }) => (
+                <div key={q}><dt className="font-medium">{q}</dt><dd className="mt-1 text-pretty text-muted-foreground">{a}</dd></div>
+              ))}
+            </dl>
+          </section>
+
           <p className="text-sm text-muted-foreground">
             {text.source}: <a href={rule.source.url} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">{rule.source.text}</a>
           </p>

@@ -17,6 +17,19 @@ export const en: LetterTexts = {
   phrases: "Sentences you may need",
   tips: "Before you send it",
   more: "Other letters",
+  questions: "Common questions",
+  basics: {
+    title: "How a Bulgarian letter starts and ends",
+    text: "You can use these in all four letters. The greeting is different for a man and a woman, and it ends with a comma.",
+    meanings: [
+      "Dear Ms [last name], (formal, to a woman)",
+      "Dear Mr [last name], (formal, to a man)",
+      "Dear Sir or Madam, (when you do not know who will read it)",
+      "Hello, (for emails and messages, polite and simple)",
+      "Thank you in advance. (as the last sentence)",
+      "Yours sincerely, (your name goes under it)",
+    ],
+  },
   letters: {
     request: {
       slug: "bulgarian-request-letter",
@@ -48,6 +61,11 @@ export const en: LetterTexts = {
         "If the mayor is a woman, write „Уважаема госпожо Кмет,“.",
         "If your personal number is required, write it on the paper by hand and do not paste it into websites.",
       ],
+      questions: [
+        { q: "Where do I hand the letter in?", a: "At the registry desk of the municipality („деловодство“). Take two copies and ask them to write the number on yours. Ask there whether they also accept letters by post or online." },
+        { q: "What is the difference between „молба“, „заявление“ and „жалба“?", a: "With „молба“ and „заявление“ you ask for something, and many ready forms are called „Заявление“. „Жалба“ is a complaint." },
+        { q: "Can I write in English?", a: "Write in Bulgarian. If you attach a document in another language, ask first whether it needs an official translation." },
+      ],
       draft: "Dear Mr Mayor,\n\nI would like to ask for the street light in front of my house to be repaired. It has been out for two weeks and the street is dark in the evening. I attach a photo.\n\nPlease let me know in writing what has been done.\n\nYours sincerely,",
     },
     job: {
@@ -75,6 +93,11 @@ export const en: LetterTexts = {
         "State your real level of Bulgarian. The interview will probably be in Bulgarian.",
         "Attach your CV as a PDF with your name in the file name.",
       ],
+      questions: [
+        { q: "What if I do not know who will read it?", a: "Write „Здравейте,“ or the more formal „Уважаеми госпожи и господа,“." },
+        { q: "Should I send a cover letter too?", a: "Yes, if the advertisement asks for a „мотивационно писмо“, which means a cover letter. „Автобиография“ and „CV“ both mean a CV." },
+        { q: "What do I write if nobody answers?", a: "Ask briefly after a week: „Бих искал да попитам дали сте разгледали кандидатурата ми.“ (I would like to ask whether you have looked at my application.) If you are a woman, write „Бих искала“." },
+      ],
       draft: "Hello,\n\nI am applying for the position of cook that I saw online. I have five years of experience as a cook. My native language is English and I speak Bulgarian at an intermediate level. I can start right away.\n\nI attach my CV and would be glad to meet for an interview.\n\nKind regards,",
     },
     offer: {
@@ -101,6 +124,11 @@ export const en: LetterTexts = {
         "Always say whether the price includes VAT: „с ДДС“ means with VAT, „без ДДС“ without it.",
         "If the customer is a man, write „Уважаеми господин [фамилия],“.",
         "„Ви“ and „Ваш“ have a capital letter when you address someone politely.",
+      ],
+      questions: [
+        { q: "Is „оферта“ the same as „фактура“?", a: "No. „Оферта“ is an offer that the customer can accept or refuse. „Фактура“ is an invoice." },
+        { q: "What if the price may change after I see the work?", a: "Say so from the start: „Ще потвърдя крайната цена след оглед.“ (I will confirm the final price after an inspection.)" },
+        { q: "How do I get the customer's yes in writing?", a: "Add this at the end: „Моля да потвърдите офертата с отговор на този имейл.“ (Please confirm the offer by replying to this email.)" },
       ],
       draft: "Dear Ms Petrova,\n\nThank you for your enquiry. We can renovate your bathroom for 2400 euros without VAT. The price includes materials and labour. The work takes 15 working days.\n\nHalf is paid in advance and half when the work is finished. The offer is valid until the end of the month.\n\nKind regards,",
     },
@@ -131,6 +159,11 @@ export const en: LetterTexts = {
         "Attach a photo of what is broken.",
         "Your contract may say who pays for repairs, so check it first.",
         "If your landlord is a man, write „Здравейте, господин [фамилия],“.",
+      ],
+      questions: [
+        { q: "Is a message on Viber or WhatsApp enough?", a: "For a repair it is usually the practical way. If you want to end the contract, read it first: it may say how you have to give notice." },
+        { q: "How early do I have to say that I am moving out?", a: "Look for the word „предизвестие“ in your contract. It means notice period, and the number of days or months stands next to it." },
+        { q: "What if the landlord does not answer?", a: "Write again and mention the date of your first message: „Писах Ви на [дата], но още нямам отговор.“ (I wrote to you on [date] but I still have no answer.)" },
       ],
       draft: "Hello, Ms Ivanova,\n\nThe water heater in the flat has not been working since Monday and we have no hot water. Please send a technician this week. If it is easier for you, I will find a technician and we will deduct the cost from the rent.\n\nI am at home every day after 6 pm. Please answer me in writing.\n\nKind regards,",
     },

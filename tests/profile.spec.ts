@@ -55,8 +55,10 @@ test('one text is deleted only after the question', async ({ page }) => {
   await remove.click();
   await page.getByRole('button', { name: 'Да, изтрий' }).click();
   await expect(remove).toHaveCount(0);
+  // Soru açıkken satır zaten listede yok, o yüzden önce isteğin gitmesi beklenir
+  await expect.poll(() => deleted.length).toBe(1);
+  await expect(texts(page)).toHaveCount(3);
   await expect(texts(page).nth(1)).toContainText('Файл 3.docx');
-  expect(deleted).toHaveLength(1);
   expect(deleted[0]).toContain('id=eq.4');
 });
 

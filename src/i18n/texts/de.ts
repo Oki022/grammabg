@@ -487,8 +487,8 @@ export const de: Texts = {
     deleteText: "Diesen Text endgültig löschen?",
     deleteTexts: "Alle Texte endgültig löschen?",
     letterFrame: {
-      intro: "Wählen Sie Ihren Fall. Der Brief ist fertig, Sie füllen nur die Lücken aus.", topic: "Worum geht es im Brief?", own: "Eigener Text", mine: "Ihre Angaben", mineNote: "Einmal schreiben genügt. Sie bleiben nur in diesem Browser.", fullName: "Vor- und Nachname", address: "Adresse", edit: "Text ändern", meaning: "Was im Brief steht",
-      ownIntro: "Schreiben Sie Ihren Text in den Brief, in Ihrer Sprache. Sie bekommen ihn auf Bulgarisch, fertig für Word.", to: "An wen schreiben Sie?", office: "Behörde", company: "Firma", friend: "Bekannte", phone: "Telefon", body: "Text des Briefes", placeholder: "Hier schreiben…", make: "Brief erstellen", word: "Für Word laden",
+      topic: "Worum geht es im Brief?", own: "Eigener Text", mineNote: "Einmal schreiben genügt. Sie bleiben nur in diesem Browser.", fullName: "Vor- und Nachname", address: "Adresse", edit: "Text ändern", meaning: "Was im Brief steht",
+      office: "Behörde", company: "Firma", friend: "Bekannte", phone: "Telefon", body: "Text des Briefes", placeholder: "Hier schreiben…", make: "Brief erstellen", word: "Für Word laden",
       gaps: { leaveDay: "Auszugsdatum", deposit: "Kaution (€)", city: "Gemeinde", document: "Dokument", company: "Firma", billDay: "Datum der Rechnung", amount: "Betrag (€)", number: "Kundennummer", employer: "Arbeitgeber", lastDay: "Letzter Arbeitstag" },
       documents: { address: "Bescheinigung der aktuellen Adresse", permanent: "Bescheinigung der ständigen Adresse", family: "Familienstandsbescheinigung", birth: "Zweitschrift der Geburtsurkunde" },
       situations: {

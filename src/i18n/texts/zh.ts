@@ -487,8 +487,8 @@ export const zh: Texts = {
     deleteText: "要永久删除这篇文字吗？",
     deleteTexts: "要永久删除所有文字吗？",
     letterFrame: {
-      intro: "选择您的情况。信已写好，您只需填空。", topic: "这封信是关于什么的？", own: "自己写", mine: "您的信息", mineNote: "只需填写一次，仅保存在此浏览器中。", fullName: "姓名", address: "地址", edit: "修改内容", meaning: "信里写了什么",
-      ownIntro: "用您的语言把内容写进信里，您会得到保加利亚语版本，可下载为 Word。", to: "写给谁？", office: "政府机构", company: "公司", friend: "熟人", phone: "电话", body: "信件正文", placeholder: "在这里写…", make: "生成信件", word: "下载 Word 文件",
+      topic: "这封信是关于什么的？", own: "自己写", mineNote: "只需填写一次，仅保存在此浏览器中。", fullName: "姓名", address: "地址", edit: "修改内容", meaning: "信里写了什么",
+      office: "政府机构", company: "公司", friend: "熟人", phone: "电话", body: "信件正文", placeholder: "在这里写…", make: "生成信件", word: "下载 Word 文件",
       gaps: { leaveDay: "搬出日期", deposit: "押金 (€)", city: "市政府", document: "证明", company: "公司", billDay: "账单日期", amount: "金额 (€)", number: "客户编号", employer: "雇主", lastDay: "最后工作日" },
       documents: { address: "现住址证明", permanent: "永久地址证明", family: "婚姻状况证明", birth: "出生证明副本" },
       situations: {

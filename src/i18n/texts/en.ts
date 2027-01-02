@@ -487,8 +487,8 @@ export const en: Texts = {
     deleteText: "Delete this text for good?",
     deleteTexts: "Delete all texts for good?",
     letterFrame: {
-      intro: "Choose your situation. The letter is ready, you only fill in the gaps.", topic: "What is the letter about?", own: "My own text", mine: "Your details", mineNote: "Write them once. They are kept only in this browser.", fullName: "First and last name", address: "Address", edit: "Change the text", meaning: "What the letter says",
-      ownIntro: "Write your text into the letter, in any language. You get it in Bulgarian, ready for Word.", to: "Who are you writing to?", office: "Office", company: "Company", friend: "Friend", phone: "Phone", body: "Text of the letter", placeholder: "Write here…", make: "Make the letter", word: "Download for Word",
+      topic: "What is the letter about?", own: "My own text", mineNote: "Write them once. They are kept only in this browser.", fullName: "First and last name", address: "Address", edit: "Change the text", meaning: "What the letter says",
+      office: "Office", company: "Company", friend: "Friend", phone: "Phone", body: "Text of the letter", placeholder: "Write here…", make: "Make the letter", word: "Download for Word",
       gaps: { leaveDay: "Moving out date", deposit: "Deposit (€)", city: "Municipality", document: "Document", company: "Company", billDay: "Date of the bill", amount: "Amount (€)", number: "Customer number", employer: "Employer", lastDay: "Last working day" },
       documents: { address: "Certificate of current address", permanent: "Certificate of permanent address", family: "Certificate of marital status", birth: "Duplicate birth certificate" },
       situations: {

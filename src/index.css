@@ -326,6 +326,29 @@
       }
     }
   }
+  /* A letter with a back: both sides lie in the same place and turn together. */
+  .sheet {
+    display: grid;
+    perspective: 1400px;
+  }
+  .sheet > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    backface-visibility: hidden;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sheet > :last-child,
+  .sheet[data-turned="true"] > :first-child {
+    transform: rotateY(180deg);
+  }
+  .sheet[data-turned="true"] > :last-child {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet > * {
+      transition: none;
+    }
+  }
   /* The stamp under the last lines of a letter: it comes down once and stays. */
   .stamp {
     transform: rotate(-12deg);

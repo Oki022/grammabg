@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import JSZip from 'jszip';
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { SITUATION_IDS, SITUATIONS } from '../src/content/situations';
 import { fakeServer, signIn } from './signed-in';
 
@@ -83,25 +83,25 @@ test('all texts can be deleted at once', async ({ page }) => {
 test('the frame of a letter follows the reader and is copied', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openProfile(page, 1);
-  await page.getByRole('button', { name: 'Свой текст' }).click();
+  await about(page, 'Свой текст: Институция');
   const copied = async () => {
     await page.getByRole('button', { name: 'Копирай', exact: true }).click();
-    await expect(page.getByText('Копирано', { exact: true })).toBeVisible();
-    return (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+    await expect(page.getByRole('button', { name: 'Копирано' })).toBeVisible();
+    const text = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+    await expect(page.getByRole('button', { name: 'Копирай', exact: true })).toBeVisible();
+    return text;
   };
-  await page.getByText('Вашите данни').click();
   await page.getByLabel('Телефон').fill('0888 123 456');
   const office = await copied();
   expect(office).toMatch(/^Уважаеми госпожи и господа,\n/);
   expect(office).toMatch(/\n\d{2}\.\d{2}\.\d{4} г\.\n\nС уважение,\nТест\nТел\.: 0888 123 456\nИмейл: /);
 
   // Tanıdığa kısa son: telefon ve e-posta yok
-  await page.getByRole('button', { name: 'Познат' }).click();
+  await about(page, 'Свой текст: Познат');
   expect(await copied()).toMatch(/^Здравей,\n[\s\S]*\n\nПоздрави,\nТест$/);
 
   // Telefon bu tarayıcıda kalır
   await page.reload();
-  await page.getByText('Вашите данни').click();
   await expect(page.getByLabel('Телефон')).toHaveValue('0888 123 456');
 });
 
@@ -114,7 +114,7 @@ test('own words between the lines become a Bulgarian letter for Word', async ({ 
     return { body: { result: 'Не знам кога да дойда.\n\nС уважение,\nТест' } };
   });
   await page.goto('/profile');
-  await page.getByRole('button', { name: 'Свой текст' }).click();
+  await about(page, 'Свой текст: Институция');
   const sheet = page.getByLabel('Текст на писмото');
   await expect(page.getByRole('button', { name: 'Направи писмото' })).toBeDisabled();
   await sheet.fill('незнам кога да дойда');
@@ -132,6 +132,9 @@ test('own words between the lines become a Bulgarian letter for Word', async ({ 
   await expect(page.getByRole('button', { name: 'Направи писмото' })).toBeEnabled();
 });
 
+/** Mektubun konusu tek listeden seçilir. */
+const about = (page: Page, name: string) => page.getByLabel('За какво е писмото?').selectOption({ label: name });
+
 const wordText = async (page: Page) => {
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Изтегли за Word' }).click()]);
   const zip = await JSZip.loadAsync(readFileSync(await file.path()));
@@ -143,10 +146,13 @@ test('a ready letter fills itself in and costs no check', async ({ page }) => {
   await signIn(page);
   await fakeServer(page, (url) => { if (url.includes('/fix-text')) asked.push(url); return undefined; });
   await page.goto('/profile');
-  // Boşluğa basınca alanına gider, adres kapalı bölümde olsa bile
-  await page.getByRole('button', { name: 'адрес', exact: true }).click();
-  await expect(page.getByLabel('Адрес')).toBeFocused();
+  // Boşluk mektubun içinde doldurulur, Enter sıradaki boş yere geçer
+  await page.getByLabel('Адрес').click();
+  await expect(page.getByText('Пазят се само в този браузър.')).toBeVisible();
   await page.keyboard.type('София, ул. „Иван Вазов“ 12');
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Дата на напускане')).toBeFocused();
+  await expect(page.locator('.stamp')).toHaveCount(0);
   await page.getByLabel('Име и фамилия').fill('Иван Петров');
   await page.getByLabel('Дата на напускане').fill('2027-01-31');
 
@@ -159,12 +165,14 @@ test('a ready letter fills itself in and costs no check', async ({ page }) => {
 
   await page.getByLabel('Депозит (€)').fill('500');
   expect(await wordText(page)).toContain('в размер на 500 евро.');
+  // Mühür, mektup tamamlanınca iner
+  await expect(page.locator('.stamp')).toBeVisible();
 
   // Bilgiler bir kez yazılır, öbür mektupta ve yenileyince hazır durur
   await page.reload();
-  await page.getByRole('button', { name: 'Искам документ' }).click();
+  await about(page, 'Искам документ');
   await page.getByLabel('Община').fill('Пловдив');
-  await page.locator('#letter-document').selectOption('family');
+  await page.getByLabel('Документ', { exact: true }).selectOption('family');
   const document = await wordText(page);
   expect(document).toMatch(/^До община Пловдив\nУважаеми госпожи и господа,\nЖивея на адрес: София, ул\. „Иван Вазов“ 12\.\nМоля да ми издадете удостоверение за семейно положение\./);
   expect(document).toContain('Иван Петров');
@@ -176,13 +184,14 @@ test('the ready letters work on a phone and stand under the account', async ({ p
   await signIn(page);
   await fakeServer(page, () => undefined);
   await page.goto('/profile');
-  await page.getByRole('button', { name: 'Оспорвам сметка' }).click();
-  await page.getByRole('button', { name: 'клиентски номер' }).click();
-  await expect(page.getByLabel('Клиентски номер')).toBeFocused();
+  await about(page, 'Оспорвам сметка');
+  await page.getByLabel('Клиентски номер').click();
   await page.keyboard.type('100234');
   expect(await wordText(page)).toContain('Клиентският ми номер е 100234.');
-  const top = async (name: string) => (await page.getByRole('button', { name }).boundingBox())!.y;
-  expect(await top('Оспорвам сметка')).toBeGreaterThan(await top('Изтрий акаунта'));
+  const top = async (place: Locator) => (await place.boundingBox())!.y;
+  expect(await top(page.getByLabel('За какво е писмото?'))).toBeGreaterThan(await top(page.getByRole('button', { name: 'Изтрий акаунта' })));
+  // Uzun adres kâğıttan taşmaz
+  await page.getByLabel('Адрес').fill('гр. Велико Търново, ул. „Никола Габровски“ 1234, бл. 56, вх. Б, ет. 12, ап. 345');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
@@ -190,7 +199,7 @@ test('a ready letter can be changed by hand and taken without a check', async ({
   await signIn(page);
   await fakeServer(page, () => undefined);
   await page.goto('/profile');
-  await page.getByRole('button', { name: 'Напускам работа' }).click();
+  await about(page, 'Напускам работа');
   await page.getByLabel('Работодател').fill('Пример ЕООД');
   await page.getByRole('button', { name: 'Промени текста' }).click();
   const sheet = page.getByLabel('Текст на писмото');
@@ -201,6 +210,25 @@ test('a ready letter can be changed by hand and taken without a check', async ({
   // Değişen metin yeniden kontrol ister
   await sheet.fill('Напускам.');
   await expect(page.getByRole('button', { name: 'Направи писмото' })).toBeEnabled();
+});
+
+test('the back of the sheet says what the letter means', async ({ page }) => {
+  await signIn(page);
+  await fakeServer(page, () => undefined);
+  await page.addInitScript(() => localStorage.setItem('gramma_lang', 'tr'));
+  await page.goto('/profile');
+  await page.getByLabel('Depozito (€)').fill('500');
+  const turn = page.getByRole('button', { name: 'Mektupta ne yazıyor' });
+  const back = page.locator('.sheet > :last-child');
+  await expect(back).toHaveAttribute('inert', '');
+  await turn.click();
+  await expect(turn).toHaveAttribute('aria-pressed', 'true');
+  await expect(back).not.toHaveAttribute('inert', '');
+  await expect(back).toContainText('500 euro tutarındaki depozitomu geri vermenizi rica ederim.');
+  // Başka mektup seçilince ön yüz görünür
+  await page.getByLabel('Mektup ne hakkında?').selectOption('job');
+  await expect(turn).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByLabel('İşveren')).toBeEnabled();
 });
 
 test('every language explains every line of the ready letters', async () => {

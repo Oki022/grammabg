@@ -487,8 +487,8 @@ export const tr: Texts = {
     deleteText: "Bu metin kalıcı olarak silinsin mi?",
     deleteTexts: "Bütün metinler kalıcı olarak silinsin mi?",
     letterFrame: {
-      intro: "Durumunuzu seçin. Mektup hazır, siz yalnızca boşlukları doldurursunuz.", topic: "Mektup ne hakkında?", own: "Kendi metnim", mine: "Bilgileriniz", mineNote: "Bir kez yazın. Yalnızca bu tarayıcıda saklanır.", fullName: "Ad ve soyad", address: "Adres", edit: "Metni değiştir", meaning: "Mektupta ne yazıyor",
-      ownIntro: "Metninizi mektubun içine kendi dilinizde yazın. Bulgarcası Word için hazır olur.", to: "Kime yazıyorsunuz?", office: "Resmî kurum", company: "Firma", friend: "Tanıdık", phone: "Telefon", body: "Mektubun metni", placeholder: "Buraya yazın…", make: "Mektubu hazırla", word: "Word olarak indir",
+      topic: "Mektup ne hakkında?", own: "Kendi metnim", mineNote: "Bir kez yazın. Yalnızca bu tarayıcıda saklanır.", fullName: "Ad ve soyad", address: "Adres", edit: "Metni değiştir", meaning: "Mektupta ne yazıyor",
+      office: "Resmî kurum", company: "Firma", friend: "Tanıdık", phone: "Telefon", body: "Mektubun metni", placeholder: "Buraya yazın…", make: "Mektubu hazırla", word: "Word olarak indir",
       gaps: { leaveDay: "Çıkış tarihi", deposit: "Depozito (€)", city: "Belediye", document: "Belge", company: "Firma", billDay: "Fatura tarihi", amount: "Tutar (€)", number: "Müşteri numarası", employer: "İşveren", lastDay: "Son iş günü" },
       documents: { address: "Güncel adres belgesi", permanent: "Daimî adres belgesi", family: "Medeni hâl belgesi", birth: "Doğum belgesi sureti" },
       situations: {

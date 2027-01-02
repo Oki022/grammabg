@@ -68,7 +68,7 @@ test('a ready letter is counted without what was written in it', async ({ page }
   const sent = await collect(page);
   await page.addInitScript((value) => localStorage.setItem('sb-qpfrckcumebcvwljdxfw-auth-token', value), JSON.stringify(session()));
   await page.goto('/profile');
-  await page.getByRole('button', { name: 'Оспорвам сметка' }).click();
+  await page.getByLabel('За какво е писмото?').selectOption({ label: 'Оспорвам сметка' });
   await page.getByLabel('Фирма', { exact: true }).fill('Тайна ЕООД');
   await expect.poll(() => (sent.length ? last(sent).steps.map(({ what }) => what) : [])).toEqual(['/profile', 'ready-bill']);
   expect(sent.join()).not.toContain('Тайна');

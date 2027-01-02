@@ -1,10 +1,9 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Copy, Download, Loader2, Pencil } from "lucide-react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Check, ChevronDown, Copy, Download, Loader2, Pencil, RotateCw } from "lucide-react";
 import { toast } from "sonner";
 import LimitDialog, { type LimitKind } from "@/components/editor/LimitDialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { bulgarianDay, DAY_FIELDS, DOCUMENTS, fill, piecesOf, SITUATION_IDS, SITUATIONS, type DocumentId, type FieldId, type GapId, type SituationId, type Values } from "@/content/situations";
+import { bulgarianDay, DAY_FIELDS, DOCUMENTS, fill, piecesOf, SITUATION_IDS, SITUATIONS, type DocumentId, type GapId, type SituationId, type Values } from "@/content/situations";
 import { LANGUAGES, readerLanguage, type Language } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { correctText, LimitError, NetworkError, SignedOutError, SlowError } from "@/lib/corrector";
@@ -19,10 +18,6 @@ import { visitAction } from "@/lib/visit";
 const MAX_NAME = 15;
 const MAX_CHARS = 3000;
 const MAX_FIELD = 80;
-/** They stand in half a line. */
-const SHORT_FIELDS: FieldId[] = ["leaveDay", "deposit", "billDay", "amount"];
-const fieldId = (gap: GapId) => `letter-${gap}`;
-
 /** Something about the person that this browser remembers. */
 const useRemembered = (key: string, first = "") => {
   const [value, setValue] = useState(() => localStorage.getItem(key) ?? first);
@@ -54,13 +49,14 @@ const withoutEnding = (text: string) => {
   return last === undefined ? text : lines.slice(0, last).join("\n").trim();
 };
 
-/** A Bulgarian letter that is ready for a situation and only has gaps to fill in, or a frame around the own text, which becomes Bulgarian. */
+/**
+ * A Bulgarian letter that is ready for a situation, or a frame around the own text, which becomes Bulgarian.
+ * The sheet is the form: everything is written where it stands in the letter, and its back says what the letter means.
+ */
 const LetterFrame = ({ name: accountName, email, userId }: { name: string; email?: string; userId: string }) => {
   const { t, language } = useLanguage();
   const f = t.profile.letterFrame;
-  const paper = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
-  const details = useRef<HTMLDetailsElement>(null);
   /** null = the own text. */
   const [situation, setSituation] = useState<SituationId | null>("rent");
   const [values, setValues] = useState<Values>({});
@@ -77,8 +73,10 @@ const LetterFrame = ({ name: accountName, email, userId }: { name: string; email
   const [limit, setLimit] = useState<LimitKind | null>(null);
   const [reader, setReader] = useState<Reader>("office");
   const [phone, setPhone] = useRemembered(PHONE_KEY);
-  /** Every change stamps again. 0 = not seen yet. */
-  const [stamped, setStamped] = useState(0);
+  /** The back of the sheet is up. */
+  const [turned, setTurned] = useState(false);
+  /** Name, address or phone is being written: then the line under the sheet says where they are kept. */
+  const [inDetails, setInDetails] = useState(false);
   const [copied, setCopied] = useState(false);
   const date = bulgarianDay(new Date());
   const name = fullName.trim() || accountName;
@@ -92,22 +90,11 @@ const LetterFrame = ({ name: accountName, email, userId }: { name: string; email
   const hasDate = !!ready || reader === "office";
   const isDone = !!body.trim() && body === done;
   const hasGreeting = GREETING.test(body.trim().split("\n", 1)[0].trim());
-  const contacts = isFormal ? [ready && !lines.some((line) => line.includes("{address}")) && address.trim() && `Адрес: ${address.trim()}`, phone.trim() && `Тел.: ${phone.trim()}`, email && `Имейл: ${email}`].filter(Boolean) : [];
-
-  useEffect(() => {
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setStamped(1);
-      seen.disconnect();
-    }, { threshold: 0.9 });
-    seen.observe(paper.current!);
-    return () => seen.disconnect();
-  }, []);
-
-  // The stamp comes down again when the last gap is filled.
-  useEffect(() => {
-    if (isComplete) setStamped((times) => times + 1);
-  }, [isComplete]);
+  const hasAddressLine = !!ready && !lines.some((line) => line.includes("{address}"));
+  const contacts = isFormal ? [hasAddressLine && address.trim() && `Адрес: ${address.trim()}`, phone.trim() && `Тел.: ${phone.trim()}`, email && `Имейл: ${email}`].filter(Boolean) : [];
+  const meaningLines = situation ? f.situations[situation].lines.map((line) => piecesOf(line, allValues, f.documents).map((piece) => piece.text || (piece.gap ? "…" : "")).join("")) : meaning && isDone ? [meaning.text] : [];
+  const isTurned = turned && meaningLines.length > 0;
+  const note = inDetails ? f.mineNote : situation ? f.situations[situation].hint : "";
 
   // The sheet grows with the text.
   useLayoutEffect(() => {
@@ -127,19 +114,15 @@ const LetterFrame = ({ name: accountName, email, userId }: { name: string; email
     if (next) visitAction(`ready-${next}`);
     setSituation(next);
     setCopied(false);
-    setStamped((times) => times + 1);
+    setTurned(false);
   };
 
-  const setValue = (gap: FieldId, value: string) => {
+  const setValue = (gap: GapId, value: string) => {
     // The first situation is open from the start, so it counts only when somebody uses it.
     if (situation) visitAction(`ready-${situation}`);
-    setValues((known) => ({ ...known, [gap]: value }));
+    if (gap === "address") setAddress(value);
+    else setValues((known) => ({ ...known, [gap]: value }));
     setCopied(false);
-  };
-
-  const goTo = (gap: GapId) => {
-    if (gap === "address" && details.current) details.current.open = true;
-    document.getElementById(fieldId(gap))?.focus();
   };
 
   /** The ready letter becomes an own text. It is already Bulgarian, so it can be taken without a check. */
@@ -154,10 +137,10 @@ const LetterFrame = ({ name: accountName, email, userId }: { name: string; email
     chooseSituation(null);
   };
 
-  const choose = (next: Reader) => {
-    setReader(next);
-    setCopied(false);
-    setStamped((times) => times + 1);
+  const choose = (next: string) => {
+    if (next in SITUATIONS) return chooseSituation(next as SituationId);
+    setReader(next as Reader);
+    chooseSituation(null);
   };
 
   const write = (text: string) => {
@@ -176,7 +159,6 @@ const LetterFrame = ({ name: accountName, email, userId }: { name: string; email
       const letter = withoutEnding(output);
       setBody(letter);
       setDone(letter);
-      setStamped((times) => times + 1);
       if (back) answer.readBack?.then((text) => { if (text) setMeaning({ language: back, text }); });
       saveToHistory({ kind: "text", original: source, corrected: output }, userId);
     } catch (error) {
@@ -217,40 +199,43 @@ const LetterFrame = ({ name: accountName, email, userId }: { name: string; email
       await navigator.clipboard.writeText([...paragraphs(), signature.join("\n")].join("\n\n"));
       setCopied(true);
       visitAction("copy");
-      setStamped((times) => times + 1);
     } catch {
       toast.error(t.errors.generic);
     }
   };
 
+  const line = (text: string) => <Line line={text} values={allValues} onChange={setValue} onDetails={setInDetails} />;
+
   return (
     <div className="max-w-[22rem]">
-      <p className="text-pretty text-muted-foreground">{ready ? f.intro : f.ownIntro}</p>
-      <div role="group" aria-label={f.topic} className="mt-4 flex flex-wrap gap-2">
-        {SITUATION_IDS.map((id) => <Chip key={id} isOn={id === situation} onClick={() => chooseSituation(id)}>{f.situations[id].name}</Chip>)}
-        <Chip isOn={!situation} onClick={() => chooseSituation(null)}>{f.own}</Chip>
+      <div className="relative">
+        <select
+          aria-label={f.topic}
+          value={situation ?? reader}
+          disabled={working}
+          onChange={(event) => choose(event.target.value)}
+          className="h-11 w-full cursor-pointer appearance-none truncate rounded-lg border border-border bg-card pe-10 ps-4 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {SITUATION_IDS.map((id) => <option key={id} value={id}>{f.situations[id].name}</option>)}
+          {READERS.map((key) => <option key={key} value={key}>{f.own}: {f[key]}</option>)}
+        </select>
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute end-3.5 top-3.5 h-4 w-4 text-muted-foreground" />
       </div>
-      {!ready && (
-        <div role="group" aria-label={f.to} className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
-          {READERS.map((key) => <Chip key={key} isOn={key === reader} onClick={() => choose(key)}>{f[key]}</Chip>)}
-        </div>
-      )}
 
-      <div ref={paper} lang="bg" dir="ltr" className="mt-4 overflow-hidden rounded-md border border-border bg-card px-6 py-6 text-left shadow-card-premium">
-        {ready ? (
-          <>
-            {ready.to && <p className="mb-3 font-medium"><Line line={ready.to} values={allValues} onGap={goTo} /></p>}
-            <p>{greeting}</p>
-            <div className="my-3 space-y-2">
-              {ready.lines.map((line) => <p key={line} className="text-pretty"><Line line={line} values={allValues} onGap={goTo} /></p>)}
-            </div>
-          </>
-        ) : (
-          <>
-            {ownTo && <p className="mb-3 font-medium">{ownTo}</p>}
-            {!hasGreeting && <p>{greeting}</p>}
-            {/* The place of the own text. The grey lines stand there until something is written. */}
-            <div className="relative my-3">
+      <div className="sheet mt-4" data-turned={isTurned}>
+        <div lang="bg" dir="ltr" {...hidden(isTurned)} className="rounded-md border border-border bg-card px-6 py-6 text-left shadow-card-premium">
+          {ready ? (
+            <>
+              {ready.to && <p className="mb-3 font-medium">{line(ready.to)}</p>}
+              <p>{greeting}</p>
+              <div className="my-3 space-y-2">
+                {ready.lines.map((text) => <p key={text} className="text-pretty">{line(text)}</p>)}
+              </div>
+            </>
+          ) : (
+            <>
+              {ownTo && <p className="mb-3 font-medium">{ownTo}</p>}
+              {!hasGreeting && <p>{greeting}</p>}
               <textarea
                 ref={field}
                 dir="auto"
@@ -261,94 +246,40 @@ const LetterFrame = ({ name: accountName, email, userId }: { name: string; email
                 aria-label={f.body}
                 placeholder={f.placeholder}
                 onChange={(event) => write(event.target.value)}
-                className={cn("block w-full resize-none overflow-hidden rounded-sm bg-transparent outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card", working && "animate-pulse")}
+                className={cn("my-3 block w-full resize-none overflow-hidden rounded-sm bg-transparent outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card", working && "animate-pulse")}
               />
-              {!body && (
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-1.5 space-y-2.5">
-                  {["94%", "56%"].map((width) => <div key={width} className="h-1.5 rounded-full bg-foreground/10" style={{ width }} />)}
-                </div>
-              )}
+            </>
+          )}
+          <p className="text-pretty">{closing}</p>
+          <div className="relative mt-4 min-h-24 pe-24">
+            {hasDate && <p className="mb-3">{date}</p>}
+            <p>{end}</p>
+            <div className={cn("font-semibold", name.length > MAX_NAME ? "text-base" : "text-lg")}>
+              <Gap label={f.fullName} max={60} value={fullName} onChange={setFullName} onDetails={setInDetails} onLeave={() => { if (!fullName.trim()) setFullName(accountName); }} isPlain />
             </div>
-          </>
-        )}
-        <p className="text-pretty">{closing}</p>
-        <div className="relative mt-4 min-h-24 pe-28">
-          {hasDate && <p className="mb-3">{date}</p>}
-          <p>{end}</p>
-          <p className={cn("break-words font-semibold", name.length > MAX_NAME ? "text-sm" : "text-lg")}>{name}</p>
-          {stamped > 0 && <Stamp key={stamped} name={name} />}
+            {(isComplete || isDone) && <Stamp key={situation ?? "own"} name={name} />}
+          </div>
+          {isFormal && (
+            <div className="mt-2 space-y-1 text-base text-muted-foreground md:text-sm">
+              {hasAddressLine && <p>Адрес: <Gap label={f.address} max={120} value={address} onChange={setAddress} onDetails={setInDetails} /></p>}
+              <p>Тел.: <Gap label={f.phone} max={25} mode="tel" value={phone} onChange={setPhone} onDetails={setInDetails} /></p>
+              {email && <p className="break-all">Имейл: {email}</p>}
+            </div>
+          )}
         </div>
-        {contacts.length > 0 && <div className="mt-2 space-y-0.5 text-sm text-muted-foreground">{contacts.map((line) => <p key={line as string} className="break-all">{line}</p>)}</div>}
+        <div {...hidden(!isTurned)} lang={meaning && !situation ? meaning.language : language} dir={LANGUAGES[meaning && !situation ? meaning.language : language].dir} className="space-y-3 overflow-y-auto rounded-md border border-border bg-accent px-6 py-6 shadow-card-premium">
+          <p className="font-semibold">{situation ? f.meaning : t.editor.readBack.title}</p>
+          {meaningLines.map((text) => <p key={text} className="whitespace-pre-wrap break-words">{text}</p>)}
+        </div>
       </div>
 
-      {ready && situation && (
-        <>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            {ready.fields.map((gap) => (
-              <label key={gap} className={cn("block text-sm font-medium", !SHORT_FIELDS.includes(gap) && "col-span-2")}>
-                {f.gaps[gap]}
-                {gap === "document" ? (
-                  <select
-                    id={fieldId(gap)}
-                    value={values[gap] ?? ""}
-                    onChange={(event) => setValue(gap, event.target.value)}
-                    className="mt-1.5 block h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <option value="" />
-                    {(Object.keys(DOCUMENTS) as DocumentId[]).map((id) => <option key={id} value={id}>{f.documents[id]}</option>)}
-                  </select>
-                ) : (
-                  <Input
-                    id={fieldId(gap)}
-                    type={DAY_FIELDS.includes(gap) ? "date" : "text"}
-                    inputMode={gap === "deposit" || gap === "amount" ? "decimal" : undefined}
-                    dir="auto"
-                    maxLength={MAX_FIELD}
-                    value={values[gap] ?? ""}
-                    onChange={(event) => setValue(gap, event.target.value)}
-                    className="mt-1.5 font-normal"
-                  />
-                )}
-              </label>
-            ))}
-          </div>
-          <p className="mt-3 text-pretty text-sm text-muted-foreground">{f.situations[situation].hint}</p>
-          {f.situations[situation].lines.length > 0 && (
-            <details className="group mt-3 text-sm">
-              <Summary>{f.meaning}</Summary>
-              <div className="mt-2 space-y-1 text-muted-foreground">
-                {f.situations[situation].lines.map((line) => <p key={line}>{piecesOf(line, allValues, f.documents).map((piece) => piece.text || (piece.gap ? "…" : "")).join("")}</p>)}
-              </div>
-            </details>
-          )}
-        </>
+      {meaningLines.length > 0 && (
+        <button type="button" aria-pressed={isTurned} onClick={() => setTurned(!isTurned)} className="mt-3 flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <RotateCw aria-hidden="true" className={cn("h-4 w-4 transition-transform duration-500", isTurned && "rotate-180")} /> {situation ? f.meaning : t.editor.readBack.title}
+        </button>
       )}
+      {note && <p aria-live="polite" className="mt-3 text-pretty text-sm text-muted-foreground">{note}</p>}
 
-      {!ready && meaning && isDone && (
-        <div className="mt-4 text-sm">
-          <p className="font-medium">{t.editor.readBack.title}</p>
-          <p lang={meaning.language} dir={LANGUAGES[meaning.language].dir} className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{meaning.text}</p>
-        </div>
-      )}
-
-      <details ref={details} className="group mt-3 text-sm">
-        <Summary>{f.mine}</Summary>
-        <div className="mt-2 space-y-3">
-          <p className="text-pretty text-muted-foreground">{f.mineNote}</p>
-          <label className="block font-medium">
-            {f.fullName}
-            <Input dir="auto" autoComplete="name" maxLength={60} value={fullName} onChange={(event) => setFullName(event.target.value)} className="mt-1.5 font-normal" />
-          </label>
-          <label className="block font-medium">
-            {f.address}
-            <Input id={fieldId("address")} dir="auto" autoComplete="street-address" maxLength={120} value={address} onChange={(event) => setAddress(event.target.value)} className="mt-1.5 font-normal" />
-          </label>
-          <label className="block font-medium">
-            {f.phone}
-            <Input type="tel" dir="ltr" autoComplete="tel" maxLength={25} value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-1.5 font-normal" />
-          </label>
-        </div>
-      </details>
       <div className="mt-4 flex flex-wrap gap-2">
         {ready || isDone ? (
           <Button onClick={download}><Download aria-hidden="true" /> {f.word}</Button>
@@ -357,61 +288,135 @@ const LetterFrame = ({ name: accountName, email, userId }: { name: string; email
             {working && <Loader2 className="animate-spin" aria-hidden="true" />} {working ? t.editor.fixing : f.make}
           </Button>
         )}
-        <Button variant="outline" disabled={working} onClick={copy}>
-          {copied ? <Check className="me-1 h-4 w-4" aria-hidden="true" /> : <Copy className="me-1 h-4 w-4" aria-hidden="true" />}
-          <span aria-live="polite">{copied ? t.editor.copied : t.buttons.copy}</span>
+        <Button variant="outline" size="icon" disabled={working} onClick={copy} aria-label={copied ? t.editor.copied : t.buttons.copy} title={t.buttons.copy}>
+          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         </Button>
-        {ready && <Button variant="ghost" onClick={openForChanges}><Pencil aria-hidden="true" /> {f.edit}</Button>}
+        {ready && <Button variant="outline" size="icon" onClick={openForChanges} aria-label={f.edit} title={f.edit}><Pencil aria-hidden="true" /></Button>}
       </div>
+      <span role="status" className="sr-only">{copied && t.editor.copied}</span>
       <LimitDialog kind={limit} onClose={() => setLimit(null)} />
     </div>
   );
 };
 
-const Chip = ({ isOn, onClick, children }: { isOn: boolean; onClick: () => void; children: ReactNode }) => (
-  <button
-    type="button"
-    aria-pressed={isOn}
-    onClick={onClick}
-    className={cn(
-      "rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      isOn ? "border-primary bg-accent text-accent-foreground" : "border-border bg-card hover:border-primary/50",
-    )}
-  >
-    {children}
-  </button>
-);
+/** The side that is turned away cannot be reached. The types of React 18 do not know the attribute yet. */
+const hidden = (isHidden: boolean) => (isHidden ? { inert: "" } : {});
 
-const Summary = ({ children }: { children: ReactNode }) => (
-  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-    {children} <ChevronDown aria-hidden="true" className="h-4 w-4 transition-transform group-open:rotate-180" />
-  </summary>
-);
+/** Enter goes to the next empty place of the letter, so that it can be filled in without the mouse. */
+const goOn = (event: KeyboardEvent<HTMLElement>) => {
+  if (event.key !== "Enter" || event.nativeEvent.isComposing || event.currentTarget instanceof HTMLSelectElement) return;
+  event.preventDefault();
+  const places = [...(event.currentTarget.closest(".sheet")?.querySelectorAll<HTMLInputElement>("[data-gap]") ?? [])];
+  const at = places.indexOf(event.currentTarget as HTMLInputElement);
+  const next = [...places.slice(at + 1), ...places.slice(0, at)].find((place) => !place.value);
+  if (next) next.focus();
+  else event.currentTarget.blur();
+};
 
-/** A sentence with its gaps. An empty gap says what belongs there and leads to its field. */
-const Line = ({ line, values, onGap }: { line: string; values: Values; onGap: (gap: GapId) => void }) => {
+interface GapProps {
+  label: string;
+  /** What stands there while it is empty. */
+  hint?: string;
+  value: string;
+  /** How the value is written in the letter, when that is different. */
+  shown?: string;
+  max?: number;
+  mode?: "text" | "decimal" | "tel" | "date";
+  options?: Record<string, string>;
+  /** The full stop of the sentence. It follows the last word, also when that stands in the next line. */
+  mark?: string;
+  /** Without a line under it. */
+  isPlain?: boolean;
+  onChange: (value: string) => void;
+  onLeave?: () => void;
+  onDetails?: (isIn: boolean) => void;
+}
+
+/** A place in the letter that is written in directly. The field itself is see-through and lies over the words, so they break into lines like the rest. */
+const Gap = ({ label, hint = label, value, shown = value, max, mode = "text", options, mark, isPlain, onChange, onLeave, onDetails }: GapProps) => {
+  const { language } = useLanguage();
+  /** A day typed with the keyboard needs the field of the browser. */
+  const [typing, setTyping] = useState(false);
+  const common = {
+    "data-gap": true, "aria-label": label, value,
+    onFocus: () => onDetails?.(true),
+    onBlur: () => { setTyping(false); onDetails?.(false); onLeave?.(); },
+  };
+  const place = "absolute inset-0 h-full w-full cursor-pointer";
+  return (
+    <span className={cn("relative inline-block max-w-full rounded-sm align-bottom focus-within:ring-2 focus-within:ring-ring", typing && "min-w-36")}>
+      <span aria-hidden="true" className={cn("block whitespace-pre-wrap break-words", typing && "invisible")}>
+        <span
+          lang={value ? undefined : language}
+          className={value ? cn(!isPlain && "font-medium text-primary") : "border-b border-dashed border-muted-foreground text-muted-foreground"}
+        >
+          {/* A space at the end would not count for the width. */}
+          {(shown || hint).replace(/ $/, "\u00a0")}
+        </span>
+        {mark}
+      </span>
+      {options ? (
+        <select {...common} onChange={(event) => onChange(event.target.value)} className={cn(place, "opacity-0")}>
+          <option value="" />
+          {Object.entries(options).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      ) : mode === "date" ? (
+        <input
+          {...common}
+          type="date"
+          onChange={(event) => onChange(event.target.value)}
+          onClick={(event) => { try { event.currentTarget.showPicker(); } catch { setTyping(true); } }}
+          onKeyDown={(event) => { if (/^[\d]$/.test(event.key)) setTyping(true); goOn(event); }}
+          className={cn(place, "bg-transparent text-foreground outline-none dark:[color-scheme:dark]", !typing && "opacity-0")}
+        />
+      ) : (
+        <textarea
+          {...common}
+          rows={1}
+          inputMode={mode === "text" ? undefined : mode}
+          maxLength={max}
+          onChange={(event) => onChange(event.target.value.replace(/\s*\n\s*/g, " "))}
+          onKeyDown={goOn}
+          className={cn("absolute inset-0 block h-full w-full resize-none overflow-hidden break-words bg-transparent text-transparent caret-foreground outline-none", value && !isPlain && "font-medium")}
+        />
+      )}
+    </span>
+  );
+};
+
+/** A sentence with its gaps. An empty gap says what belongs there. */
+const Line = ({ line, values, onChange, onDetails }: { line: string; values: Values; onChange: (gap: GapId, value: string) => void; onDetails: (isIn: boolean) => void }) => {
   const { t, language } = useLanguage();
   const f = t.profile.letterFrame;
   /** Inside a sentence the name of a field begins small, but not in German. The euro already stands in the sentence. */
-  const label = (gap: GapId) => {
-    const text = (gap === "address" ? f.address : f.gaps[gap]).replace(" (€)", "");
+  const small = (label: string) => {
+    const text = label.replace(" (€)", "");
     return language === "de" ? text : text.charAt(0).toLocaleLowerCase(language) + text.slice(1);
   };
+  const pieces = piecesOf(line, values);
+  /** The full stop stays with the gap before it. */
+  const mark = (text = "") => text.match(/^[.,?]/)?.[0] ?? "";
   return (
     <>
-      {piecesOf(line, values).map(({ gap, text }, i) => gap ? (
-        <button
-          key={i}
-          type="button"
-          onClick={() => onGap(gap)}
-          className={cn(
-            "inline rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            text ? "break-words font-medium text-primary" : "border-b border-dashed border-muted-foreground text-muted-foreground hover:border-primary hover:text-primary",
-          )}
-        >
-          {text || label(gap)}
-        </button>
-      ) : <Fragment key={i}>{text}</Fragment>)}
+      {pieces.map(({ gap, text }, i) => {
+        if (!gap) return <Fragment key={i}>{i ? text.slice(mark(text).length) : text}</Fragment>;
+        const label = gap === "address" ? f.address : f.gaps[gap];
+        return (
+          <Gap
+            key={i}
+            label={label}
+            hint={small(label)}
+            value={values[gap] ?? ""}
+            shown={text}
+            mark={mark(pieces[i + 1]?.text)}
+            max={gap === "address" ? 120 : MAX_FIELD}
+            mode={DAY_FIELDS.includes(gap) ? "date" : gap === "deposit" || gap === "amount" ? "decimal" : "text"}
+            options={gap === "document" ? f.documents : undefined}
+            onChange={(value) => onChange(gap, value)}
+            onDetails={gap === "address" ? onDetails : undefined}
+          />
+        );
+      })}
     </>
   );
 };
